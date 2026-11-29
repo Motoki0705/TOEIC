@@ -4,6 +4,7 @@ rem First run: installs uv, which then downloads Python and the libraries automa
 rem Later runs: just starts the app. Python does not need to be installed beforehand.
 rem Keep this file ASCII-only: cmd.exe can misread UTF-8 text in batch files.
 setlocal
+title TOEIC Trainer
 cd /d "%~dp0"
 set PYTHONUTF8=1
 if defined UV_INSTALL_DIR set "PATH=%UV_INSTALL_DIR%;%PATH%"
