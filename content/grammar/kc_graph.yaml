@@ -1,0 +1,380 @@
+# 文法の Knowledge Component（KC）と前提関係
+#
+# - weight: Part 5/6 の文法問題での出題比率の見積もり（相対値。合計が 1 である必要はない）
+# - prerequisites: 先に身につけておきたい KC。学習エンジンは「前提がそろった未習熟の KC」を優先して出題する
+# - summary / tips: 解答後の解説や KC マップに表示する
+#
+# 語彙問題（Part 5 の約 4 割）は単語側（語彙カード + 例文の穴埋め）で扱うのでここには含めない。
+
+categories:
+  - {id: pos, name: 品詞}
+  - {id: verb, name: 動詞の形}
+  - {id: verbal, name: 準動詞}
+  - {id: pron, name: 代名詞}
+  - {id: conn, name: 接続・前置詞}
+  - {id: rel, name: 関係詞}
+  - {id: comp, name: 比較}
+  - {id: quant, name: 数量・限定}
+  - {id: usage, name: 語法・構文}
+
+kcs:
+  # ------------------------------------------------------------------ 品詞
+  - id: g.pos.noun_slot
+    name: 名詞が入る位置
+    category: pos
+    weight: 0.08
+    summary: 冠詞・所有格・形容詞の後ろ、前置詞の後ろ、主語・目的語の位置には名詞が入る。
+    tips:
+      - "a / the / 所有格 (his, the company's) + ___ + 前置詞 → 名詞"
+      - "形容詞 + ___ の形でも名詞"
+      - "-tion, -ment, -ness, -ity, -ance, -ence は名詞の語尾"
+
+  - id: g.pos.adj_slot
+    name: 形容詞が入る位置
+    category: pos
+    weight: 0.06
+    summary: 名詞の直前、be / become / remain / seem などの補語、SVOC の C には形容詞が入る。
+    tips:
+      - "冠詞 + ___ + 名詞 → 形容詞"
+      - "be / remain / stay / become + ___ → 形容詞（副詞は入らない）"
+      - "make / keep / find + O + ___ → 形容詞"
+
+  - id: g.pos.adv_slot
+    name: 副詞が入る位置
+    category: pos
+    weight: 0.08
+    prerequisites: [g.pos.adj_slot]
+    summary: 動詞・形容詞・分詞・文全体を修飾する位置には副詞が入る。「なくても文が成り立つ」場所が目印。
+    tips:
+      - "be + ___ + 過去分詞 / have + ___ + 過去分詞 → 副詞"
+      - "___ + 形容詞（highly qualified）→ 副詞"
+      - "完全な文の最後や文頭 → 副詞"
+
+  - id: g.pos.verb_slot
+    name: 述語動詞が入る位置
+    category: pos
+    weight: 0.03
+    summary: 文に述語動詞が欠けていれば、空欄には（準動詞ではなく）時制のある動詞が入る。
+    tips:
+      - "主語 + ___ + 目的語 で動詞が他に無い → 述語動詞"
+      - "to do / doing / done だけでは文の動詞にならない"
+
+  - id: g.pos.noun_form
+    name: 名詞の形（人と物・可算と不可算）
+    category: pos
+    weight: 0.02
+    prerequisites: [g.pos.noun_slot]
+    summary: 名詞が入るとわかったら、人名詞か物名詞か（applicant / application）、単数か複数か、冠詞の有無で絞る。
+    tips:
+      - "a / an の後ろは可算名詞の単数形"
+      - "冠詞なしの単数可算名詞は置けない → 複数形か不可算名詞"
+      - "人を表す -er, -or, -ant, -ee（attendee / attendance）"
+
+  - id: g.pos.compound_noun
+    name: 複合名詞
+    category: pos
+    weight: 0.02
+    prerequisites: [g.pos.noun_slot]
+    summary: 名詞 + 名詞で 1 つの名詞になる形（safety regulations, customer satisfaction）。形容詞が入りそうでも名詞が正解になる。
+    tips:
+      - "よく出る形: sales representative, application form, expiration date, retail sales"
+
+  - id: g.pos.participle_adj
+    name: 分詞形容詞（-ing と -ed）
+    category: pos
+    weight: 0.03
+    prerequisites: [g.pos.adj_slot]
+    summary: 修飾される名詞が「〜させる」側なら -ing、「〜される」側なら -ed。
+    tips:
+      - "interesting results / interested customers"
+      - "existing customers, experienced staff, updated version は定番"
+
+  # ------------------------------------------------------------------ 動詞の形
+  - id: g.verb.agreement
+    name: 主語と動詞の一致
+    category: verb
+    weight: 0.03
+    prerequisites: [g.pos.verb_slot]
+    summary: 修飾語句をはさんでも、動詞の形は文の主語（中心の名詞）に合わせる。
+    tips:
+      - "The list of candidates ___ → list に合わせて is / was"
+      - "each / every / either + 単数名詞 → 単数扱い"
+
+  - id: g.verb.tense
+    name: 時制と時の表現
+    category: verb
+    weight: 0.05
+    prerequisites: [g.pos.verb_slot]
+    summary: 時を表す語句（since / for / by / next / ago / currently）から時制を決める。
+    tips:
+      - "since + 過去の時点 / for + 期間 → 現在完了"
+      - "by + 未来の時点 → 未来完了 will have done"
+      - "時・条件の副詞節（when / if / once / as soon as）の中は未来でも現在形"
+
+  - id: g.verb.voice
+    name: 能動態と受動態
+    category: verb
+    weight: 0.05
+    prerequisites: [g.pos.verb_slot]
+    summary: 他動詞の後ろに目的語があれば能動態、無ければ受動態。主語が「する側」か「される側」かも確認する。
+    tips:
+      - "空欄の後ろが前置詞や副詞で終わる → 受動態の可能性が高い"
+      - "自動詞（arrive, occur, rise）は受動態にならない"
+
+  - id: g.verb.subjunctive_that
+    name: 提案・要求の that 節（動詞の原形）
+    category: verb
+    weight: 0.015
+    prerequisites: [g.verb.agreement]
+    summary: request / require / suggest / recommend / It is essential that などの that 節の動詞は原形。
+    tips:
+      - "The manager requested that every employee submit ... （submits ではない）"
+      - "受動態なら be + 過去分詞（that the report be revised）"
+
+  - id: g.verb.conditional
+    name: 仮定法と条件の倒置
+    category: verb
+    weight: 0.015
+    prerequisites: [g.verb.tense]
+    summary: 事実と違う仮定は時制を 1 つ過去にずらす。if を省略すると Should / Had / Were が文頭に出る。
+    tips:
+      - "If S had done, S would have done（過去の事実と反対）"
+      - "Should you have any questions, ... = If you should have ..."
+
+  - id: g.verb.modal_base
+    name: 助動詞・to の後ろの動詞の形
+    category: verb
+    weight: 0.02
+    prerequisites: [g.pos.verb_slot]
+    summary: 助動詞と不定詞の to の後ろは原形。ただし look forward to / be committed to の to は前置詞なので -ing。
+    tips:
+      - "will / can / must / should + 原形"
+      - "look forward to -ing, be dedicated to -ing, in addition to -ing"
+
+  # ------------------------------------------------------------------ 準動詞
+  - id: g.verbal.to_vs_ing
+    name: 不定詞か動名詞か（動詞の目的語）
+    category: verbal
+    weight: 0.03
+    prerequisites: [g.verb.modal_base]
+    summary: 動詞によって目的語に to do をとるか doing をとるかが決まっている。
+    tips:
+      - "to do: decide, plan, hope, agree, aim, intend, fail, afford"
+      - "doing: consider, avoid, suggest, finish, postpone, recommend, mind"
+
+  - id: g.verbal.purpose_to
+    name: 目的を表す不定詞
+    category: verbal
+    weight: 0.015
+    prerequisites: [g.verbal.to_vs_ing]
+    summary: 「〜するために」は to do / in order to do / so that S can。完全な文の後ろに続く。
+    tips:
+      - "To ensure ..., all visitors must ... （文頭の To do）"
+      - "so as to do, in order to do"
+
+  - id: g.verbal.gerund_after_prep
+    name: 前置詞の後ろの動名詞
+    category: verbal
+    weight: 0.02
+    prerequisites: [g.verbal.to_vs_ing]
+    summary: 前置詞の後ろに動詞を置くときは -ing 形にする。
+    tips:
+      - "before leaving, by using, upon receiving, without notifying"
+
+  - id: g.verbal.participle_modifier
+    name: 分詞の後置修飾
+    category: verbal
+    weight: 0.03
+    prerequisites: [g.verb.voice, g.pos.participle_adj]
+    summary: 名詞の後ろから分詞が修飾する。名詞が「する側」なら -ing、「される側」なら -ed。
+    tips:
+      - "the report submitted by the team / employees working at the branch"
+      - "文に述語動詞がすでにあれば、空欄は分詞（修飾）の可能性"
+
+  - id: g.verbal.participle_clause
+    name: 分詞構文
+    category: verbal
+    weight: 0.015
+    prerequisites: [g.verbal.participle_modifier]
+    summary: 接続詞と主語を省き、分詞で始める副詞句。主語との関係（する / される）で -ing と -ed を決める。
+    tips:
+      - "When / While / After + doing / done の形も多い"
+      - "Having + 過去分詞 は主節より前のこと"
+
+  # ------------------------------------------------------------------ 代名詞
+  - id: g.pron.case
+    name: 人称代名詞の格
+    category: pron
+    weight: 0.04
+    summary: 主語の位置は主格、名詞の前は所有格、動詞・前置詞の後ろは目的格、名詞の代わりは所有代名詞。
+    tips:
+      - "___ + 名詞 → 所有格（their, its）"
+      - "前置詞の後ろ → 目的格（them, him）"
+      - "名詞が無く「〜のもの」→ 所有代名詞（theirs, ours）"
+
+  - id: g.pron.reflexive
+    name: 再帰代名詞
+    category: pron
+    weight: 0.02
+    prerequisites: [g.pron.case]
+    summary: 目的語が主語と同じ人なら再帰代名詞。by oneself（独力で）や強調の用法もある。
+    tips:
+      - "familiarize oneself with, by himself, the CEO herself"
+
+  - id: g.pron.indefinite
+    name: 不定代名詞・those who
+    category: pron
+    weight: 0.02
+    prerequisites: [g.pron.case]
+    summary: another（もう 1 つ）/ the other（残りの 1 つ）/ others / one / those（those who = 〜する人々）を区別する。
+    tips:
+      - "those who wish to attend → 複数の人々"
+      - "one ... the other（2 つのうち）"
+
+  # ------------------------------------------------------------------ 接続・前置詞
+  - id: g.conn.prep_vs_conj
+    name: 前置詞・接続詞・副詞の区別
+    category: conn
+    weight: 0.07
+    prerequisites: [g.pos.verb_slot]
+    summary: 後ろが名詞（句）なら前置詞、主語と動詞のある節なら接続詞、文と文をつなぐ位置にないなら副詞。
+    tips:
+      - "because（接）/ because of・due to（前）/ therefore（副）"
+      - "although（接）/ despite・in spite of（前）/ however（副）"
+      - "while（接）/ during（前）"
+
+  - id: g.conn.subordinate
+    name: 従属接続詞の意味
+    category: conn
+    weight: 0.04
+    prerequisites: [g.conn.prep_vs_conj]
+    summary: 接続詞が入るとわかったら、2 つの節の意味関係（条件・時・譲歩・理由）で選ぶ。
+    tips:
+      - "unless（〜しない限り）, provided that（〜という条件で）, in case（〜の場合に備えて）"
+      - "once（いったん〜すれば）, as soon as, by the time, until"
+
+  - id: g.conn.correlative
+    name: 相関接続詞
+    category: conn
+    weight: 0.02
+    summary: both A and B / either A or B / neither A nor B / not only A but also B / whether A or B は組で覚える。
+    tips:
+      - "空欄の後ろに and / or / nor / but also があればペアを探す"
+
+  - id: g.conn.preposition
+    name: 前置詞の意味と群前置詞
+    category: conn
+    weight: 0.05
+    summary: 時・場所・期限・関連などの意味で前置詞を選ぶ。複数語で 1 つの前置詞になる形も多い。
+    tips:
+      - "by（期限）/ until（継続）, within（以内）, throughout（の間ずっと）"
+      - "prior to, in addition to, regarding, according to, on behalf of"
+
+  - id: g.conn.noun_clause
+    name: 名詞節を導く接続詞
+    category: conn
+    weight: 0.015
+    prerequisites: [g.conn.prep_vs_conj]
+    summary: that（〜ということ）/ whether・if（〜かどうか）/ 疑問詞 が導く節は、主語や目的語になる。
+    tips:
+      - "whether or not, whether A or B"
+      - "前置詞の後ろの名詞節には if ではなく whether"
+
+  # ------------------------------------------------------------------ 関係詞
+  - id: g.rel.pronoun
+    name: 関係代名詞の選択
+    category: rel
+    weight: 0.025
+    prerequisites: [g.pron.case, g.conn.prep_vs_conj]
+    summary: 先行詞が人か物か、関係詞節の中で主語か目的語かで who / whom / which / that を選ぶ。
+    tips:
+      - "人 + ___ + 動詞 → who"
+      - "カンマの後ろに that は置けない"
+
+  - id: g.rel.whose
+    name: 所有格の関係代名詞 whose
+    category: rel
+    weight: 0.015
+    prerequisites: [g.rel.pronoun]
+    summary: 空欄の直後に冠詞の無い名詞があり、先行詞の「〜の」を表すなら whose。
+    tips:
+      - "a company whose headquarters are in Tokyo"
+
+  - id: g.rel.what_ever
+    name: what と複合関係詞
+    category: rel
+    weight: 0.015
+    prerequisites: [g.rel.pronoun]
+    summary: 先行詞が無ければ what（〜すること・もの）。whoever / whichever / whatever も先行詞を含む。
+    tips:
+      - "what the customer needs（先行詞なし）"
+      - "whoever arrives first（〜する人は誰でも）"
+
+  - id: g.rel.adverb
+    name: 関係副詞と前置詞 + 関係代名詞
+    category: rel
+    weight: 0.015
+    prerequisites: [g.rel.pronoun]
+    summary: 関係詞節が完全な文なら where / when（= 前置詞 + which）、不完全なら which / that。
+    tips:
+      - "the hotel where we stayed = the hotel at which we stayed"
+
+  # ------------------------------------------------------------------ 比較
+  - id: g.comp.forms
+    name: 原級・比較級・最上級の形
+    category: comp
+    weight: 0.025
+    prerequisites: [g.pos.adj_slot]
+    summary: than があれば比較級、the + 〜 of / in / ever があれば最上級、as 〜 as は原級。
+    tips:
+      - "more efficiently than, the most popular of all"
+
+  - id: g.comp.modifiers
+    name: 比較の強調と定型
+    category: comp
+    weight: 0.01
+    prerequisites: [g.comp.forms]
+    summary: 比較級の強調は much / far / even / still（very は不可）。one of the + 最上級 + 複数名詞。
+    tips:
+      - "the + 比較級 ..., the + 比較級 ...（〜すればするほど）"
+
+  # ------------------------------------------------------------------ 数量・限定
+  - id: g.quant.agreement
+    name: 数量詞と名詞の数
+    category: quant
+    weight: 0.03
+    prerequisites: [g.pos.noun_slot]
+    summary: each / every / another + 単数、many / few / several / both + 複数、much / little + 不可算。
+    tips:
+      - "most of the + 名詞 / almost all + 名詞（almost + 名詞 は不可）"
+      - "a number of + 複数（複数扱い）/ the number of + 複数（単数扱い）"
+
+  - id: g.quant.so_such_too
+    name: so / such / too / enough の語順
+    category: quant
+    weight: 0.01
+    prerequisites: [g.pos.adj_slot]
+    summary: so + 形容詞 / such + (a) + 形容詞 + 名詞、too + 形容詞 + to do、形容詞 + enough + to do。
+    tips:
+      - "so ... that / such ... that（とても〜なので）"
+
+  # ------------------------------------------------------------------ 語法・構文
+  - id: g.usage.verb_patterns
+    name: 動詞の語法（自動詞・他動詞・文型）
+    category: usage
+    weight: 0.03
+    prerequisites: [g.verb.voice]
+    summary: 後ろに前置詞が要る自動詞か、直接目的語をとる他動詞かを区別する。SVOO / SVOC をとる動詞も覚える。
+    tips:
+      - "discuss X（about 不要）/ respond to X / comply with X"
+      - "remind A of B, inform A of B / inform A that, notify A of B"
+
+  - id: g.usage.inversion
+    name: 倒置と定型構文
+    category: usage
+    weight: 0.01
+    prerequisites: [g.verb.agreement]
+    summary: 否定語や Only を文頭に出すと語順が倒置する。Attached / Enclosed is ... の倒置も定番。
+    tips:
+      - "Only after ... did S V, Not until ... did S V"
+      - "Enclosed is a copy of ...（主語は a copy）"

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | TOEIC Trainer{% endblock %}
+{% block main_class %}wrap narrow{% endblock %}
+{% block content %}
+<div id="study" data-kind="{{ kind }}" data-mode="{{ mode }}" data-size="{{ size }}">
+  <div class="study-head">
+    <h1>{{ title }}</h1>
+    <div class="progress" aria-live="polite"><span id="count">0</span> / {{ size }}</div>
+  </div>
+  <div class="progress-track"><span id="progress-fill"></span></div>
+
+  <article id="question" class="qcard" aria-live="polite">
+    <p class="muted">読み込み中…</p>
+  </article>
+
+  <section id="feedback" class="feedback" hidden></section>
+
+  {% if kind == 'vocab' %}
+  <p class="keys muted">キー操作: <kbd>1</kbd>〜<kbd>4</kbd> 選択（○× は <kbd>O</kbd> / <kbd>X</kbd> も可）・ <kbd>0</kbd> わからない ・ 並べ替えは文字キーと <kbd>Backspace</kbd> ・ <kbd>Enter</kbd> 答える / 次へ</p>
+  {% else %}
+  <p class="keys muted">キー操作: <kbd>1</kbd>〜<kbd>4</kbd> 選択 ・ <kbd>0</kbd> わからない ・ <kbd>Enter</kbd> 次へ</p>
+  {% endif %}
+</div>
+
+{% endblock %}

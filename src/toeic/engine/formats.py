@@ -1,0 +1,182 @@
+"""単語の出題形式。
+
+学習の単位（FSRS のカード）は「語義 × 段階」で、段階は 3 つ:
+
+- recognize（意味がわかる）: 意味を選ぶ / ○× / 聞いて意味を選ぶ / 例文の中の意味
+- recall（英語が出てくる）: 英語を選ぶ / 文字の並べ替え / スペルを書く / 聞いて書く
+- use（文の中で使える）: 例文の穴埋め（選択・入力）/ 派生語を選ぶ / 作成済みの例文問題
+
+同じカードでも毎回ちがう形式で出す。覚えたて（安定度が低い）のうちは易しい形式、
+定着してきたら手がかりの少ない形式を多めにする。採点の時間の基準は形式ごとに持つ。
+"""
+
+from __future__ import annotations
+
+import random
+import re
+from dataclasses import dataclass
+
+from fsrs import Rating
+
+from toeic.content.loader import Content
+from toeic.models import Lexeme, Sense
+
+
+@dataclass(frozen=True)
+class Format:
+    id: str
+    facet: str
+    name: str
+    fast_ms: int  # これより速い正解は Easy
+    slow_ms: int  # これより遅い正解は Hard
+    needs: tuple[str, ...] = ()  # example | family | items | audio
+    max_rating: Rating = Rating.Easy  # 勘で当たりやすい形式は Good まで
+    weight_new: float = 1.0  # 覚えたて（学習中・安定度 7 日未満）での出やすさ
+    weight_old: float = 1.0  # 定着してきてからの出やすさ
+
+
+FORMATS: dict[str, Format] = {
+    f.id: f
+    for f in [
+        Format("meaning", "recognize", "意味を選ぶ", 2500, 8000, weight_new=3, weight_old=1),
+        Format("judge", "recognize", "○×で答える", 1500, 5000, max_rating=Rating.Good, weight_new=1.5, weight_old=0.5),
+        Format("listen", "recognize", "聞いて意味を選ぶ", 3500, 10000, ("audio",), weight_new=1, weight_old=2),
+        Format("context", "recognize", "例文の中の意味", 5000, 15000, ("example",), weight_new=1, weight_old=2),
+        Format("pick_en", "recall", "英語を選ぶ", 3000, 9000, max_rating=Rating.Good, weight_new=3, weight_old=0.5),
+        Format("scramble", "recall", "文字の並べ替え", 6000, 20000, weight_new=2, weight_old=1),
+        Format("spell", "recall", "スペルを書く", 4000, 15000, weight_new=1, weight_old=3),
+        Format("dictation", "recall", "聞いて書く", 6000, 20000, ("audio",), weight_new=0.5, weight_old=2),
+        Format("cloze", "use", "例文の穴埋め（選択）", 6000, 20000, ("example",), weight_new=3, weight_old=1),
+        Format("cloze_type", "use", "例文の穴埋め（入力）", 8000, 25000, ("example",), weight_new=1, weight_old=2.5),
+        Format("family", "use", "派生語を選ぶ", 6000, 20000, ("family",), weight_new=1.5, weight_old=1.5),
+        Format("item", "use", "例文問題", 6000, 25000, ("items",), weight_new=2, weight_old=2),
+    ]
+}
+
+# 形式を記録していなかった頃の解答の形式
+DEFAULT_FORMAT = {"recognize": "meaning", "recall": "spell", "use": "item"}
+# どの形式も作れなかったときの最後の手段（教材がなくても必ず作れる）
+FALLBACK = {"recognize": "meaning", "recall": "spell", "use": "spell"}
+
+FACET_FORMATS: dict[str, list[str]] = {}
+for _f in FORMATS.values():
+    FACET_FORMATS.setdefault(_f.facet, []).append(_f.id)
+
+
+def format_of(payload: dict | None, facet: str | None) -> str:
+    fmt = (payload or {}).get("format")
+    if fmt in FORMATS:
+        return fmt
+    return DEFAULT_FORMAT.get(facet or "", "meaning")
+
+
+def format_name(fmt: str) -> str:
+    return FORMATS[fmt].name if fmt in FORMATS else fmt
+
+
+# --------------------------------------------------------------------------- 教材から作れるか
+
+
+@dataclass(frozen=True)
+class ExampleSpan:
+    """例文の中で見出し語が現れる位置。"""
+
+    text: str
+    start: int
+    end: int
+    translation: str | None
+
+    @property
+    def surface(self) -> str:
+        return self.text[self.start : self.end]
+
+    @property
+    def before(self) -> str:
+        return self.text[: self.start]
+
+    @property
+    def after(self) -> str:
+        return self.text[self.end :]
+
+
+def find_example(lx: Lexeme, sense: Sense) -> ExampleSpan | None:
+    """語義の例文から見出し語（または活用形）を探す。見つからなければ例文の形式は使わない。"""
+    if not sense.example:
+        return None
+    candidates = sorted({lx.lemma, *lx.forms}, key=len, reverse=True)
+    for c in candidates:
+        if not c:
+            continue
+        m = re.search(r"(?<![A-Za-z])" + re.escape(c) + r"(?![A-Za-z])", sense.example, flags=re.IGNORECASE)
+        if m:
+            return ExampleSpan(sense.example, m.start(), m.end(), sense.example_ja)
+    return None
+
+
+def family_choices(lx: Lexeme, span: ExampleSpan) -> list[str]:
+    """派生語の選択肢（品詞がちがうものだけ。品詞が同じだと文法で正解が決まらない）。"""
+    surface = span.surface.lower()
+    out: list[str] = []
+    for f in lx.family:
+        lemma = f.lemma.strip()
+        if f.pos == lx.pos or " " in lemma or lemma.lower() == surface or lemma.lower() == lx.lemma.lower():
+            continue
+        if lemma.lower() not in {o.lower() for o in out}:
+            out.append(lemma)
+    return out
+
+
+def material(content: Content, sense_id: str) -> set[str]:
+    """この語義で使える教材（example / family / items）。"""
+    lx, sense = content.senses[sense_id]
+    have: set[str] = set()
+    span = find_example(lx, sense)
+    if span:
+        have.add("example")
+        if len(family_choices(lx, span)) >= 2:
+            have.add("family")
+    if content.items_by_sense.get(sense_id):
+        have.add("items")
+    return have
+
+
+def use_available(content: Content, sense_id: str) -> bool:
+    """「用法」の段階を出せるか（例文か、作成済みの例文問題がある）。"""
+    if sense_id not in content.senses:
+        return False
+    return bool(material(content, sense_id) & {"example", "items"})
+
+
+def choose_formats(
+    facet: str,
+    available: set[str],
+    settled: bool,
+    rng: random.Random,
+    avoid: tuple[str | None, ...] = (),
+) -> list[str]:
+    """出す形式の候補を、重み付きでランダムな順に並べて返す（先頭から作れたものを使う）。"""
+    cands = []
+    for fid in FACET_FORMATS[facet]:
+        f = FORMATS[fid]
+        if not set(f.needs) <= available:
+            continue
+        w = f.weight_old if settled else f.weight_new
+        if avoid and fid == avoid[0]:
+            w *= 0.25  # 同じカードで前回と同じ形式は避ける
+        elif fid in avoid:
+            w *= 0.5  # 直前の問題と同じ形式も少し避ける
+        cands.append((fid, w))
+    order: list[str] = []
+    while cands:
+        total = sum(w for _, w in cands)
+        x = rng.random() * total
+        for i, (fid, w) in enumerate(cands):
+            x -= w
+            if x <= 0 or i == len(cands) - 1:
+                order.append(fid)
+                cands.pop(i)
+                break
+    fb = FALLBACK[facet]
+    if fb not in order:
+        order.append(fb)
+    return order

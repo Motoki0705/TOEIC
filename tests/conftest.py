@@ -1,0 +1,129 @@
+from __future__ import annotations
+
+import json
+from datetime import UTC, datetime
+from pathlib import Path
+
+import pytest
+import yaml
+
+from toeic import config, store
+from toeic.content.loader import load_content
+
+WORDS = [
+    ("invoice", "noun", "請求書"),
+    ("receipt", "noun", "領収書"),
+    ("warehouse", "noun", "倉庫"),
+    ("merchandise", "noun", "商品"),
+    ("refund", "noun", "払い戻し"),
+    ("deadline", "noun", "締め切り"),
+    ("budget", "noun", "予算"),
+    ("venue", "noun", "会場"),
+    ("submit", "verb", "提出する"),
+    ("postpone", "verb", "延期する"),
+    ("renovate", "verb", "改装する"),
+    ("reimburse", "verb", "払い戻す"),
+    ("attend", "verb", "出席する"),
+    ("hire", "verb", "雇う"),
+]
+
+KCS = {
+    "categories": [{"id": "pos", "name": "品詞"}, {"id": "verb", "name": "動詞の形"}],
+    "kcs": [
+        {"id": "g.pos.adj_slot", "name": "形容詞", "category": "pos", "weight": 0.06, "summary": "名詞の前は形容詞"},
+        {"id": "g.pos.adv_slot", "name": "副詞", "category": "pos", "weight": 0.08, "summary": "動詞を修飾",
+         "prerequisites": ["g.pos.adj_slot"]},
+        {"id": "g.verb.voice", "name": "態", "category": "verb", "weight": 0.05, "summary": "目的語の有無"},
+    ],
+}
+
+PROV = {"generator": "test", "batch": "t", "created_at": "2026-01-01", "verified_by": "test"}
+
+
+def grammar_item(stem: str, choices: list[str], answer: int, kc: str, **kw) -> dict:
+    return {
+        "type": "part5_grammar", "stem": stem, "choices": choices, "answer": answer, "kcs": [kc],
+        "explanation_ja": "解説", "provenance": PROV, "status": "approved", **kw,
+    }
+
+
+ITEMS = {
+    "g.pos.adj_slot": [
+        grammar_item("The hotel offers a ------- view of the harbor from every room.", ["beautiful", "beautifully", "beauty", "beautify"], 0, "g.pos.adj_slot"),
+        grammar_item("Ms. Tanaka gave a ------- presentation at the annual meeting.", ["success", "successful", "successfully", "succeed"], 1, "g.pos.adj_slot"),
+        grammar_item("Our staff remain ------- to helping customers with any request.", ["commit", "commitment", "committed", "committing"], 2, "g.pos.adj_slot"),
+    ],
+    "g.pos.adv_slot": [
+        grammar_item("The new software has been ------- installed on all office computers.", ["success", "successful", "successfully", "succeed"], 2, "g.pos.adv_slot",
+                     distractor_kcs={"1": "g.pos.adj_slot"}),
+        grammar_item("Sales increased ------- after the advertising campaign was launched.", ["dramatic", "dramatically", "drama", "dramatize"], 1, "g.pos.adv_slot"),
+    ],
+    "g.verb.voice": [
+        grammar_item("The conference room ------- by the facilities team every Friday.", ["cleans", "is cleaned", "cleaning", "has cleaned"], 1, "g.verb.voice"),
+    ],
+}
+
+NOW = datetime(2026, 3, 2, 1, 0, tzinfo=UTC)  # 10:00 JST
+
+# 補強済みの語（例文と派生語がある → 例文・派生語を使う出題形式が使える）
+ENRICH = [
+    {
+        "id": "w.attend", "pos": "verb",
+        "senses": [{"id": "w.attend.1", "ja": "出席する", "example": "All staff are required to attend the training session.",
+                    "example_ja": "全社員が研修に出席する必要がある。"}],
+        "family": [{"lemma": "attendance", "pos": "noun"}, {"lemma": "attendee", "pos": "noun"}, {"lemma": "attentive", "pos": "adj"}],
+        "collocations": ["attend a meeting"],
+    },
+    {
+        "id": "w.submit", "pos": "verb",
+        "senses": [{"id": "w.submit.1", "ja": "提出する", "example": "Please submit the form by Friday.",
+                    "example_ja": "金曜日までに用紙を提出してください。"}],
+        "family": [{"lemma": "submission", "pos": "noun"}],
+    },
+]
+
+
+@pytest.fixture
+def content_dir(tmp_path: Path) -> Path:
+    root = tmp_path / "content"
+    (root / "lexicon").mkdir(parents=True)
+    with (root / "lexicon" / "tsl.jsonl").open("w", encoding="utf-8") as f:
+        for i, (lemma, pos, ja) in enumerate(WORDS, start=1):
+            f.write(json.dumps({
+                "id": f"w.{lemma}", "lemma": lemma, "pos": pos,
+                "senses": [{"id": f"w.{lemma}.1", "ja": ja}],
+                "forms": [lemma + "s"], "decks": {"tsl": i},
+            }, ensure_ascii=False) + "\n")
+    (root / "grammar").mkdir()
+    (root / "grammar" / "kc_graph.yaml").write_text(yaml.safe_dump(KCS, allow_unicode=True), encoding="utf-8")
+    (root / "items" / "grammar").mkdir(parents=True)
+    for kc, items in ITEMS.items():
+        with (root / "items" / "grammar" / f"{kc}.jsonl").open("w", encoding="utf-8") as f:
+            for it in items:
+                f.write(json.dumps(it, ensure_ascii=False) + "\n")
+    (root / "lexicon" / "enrich").mkdir()
+    with (root / "lexicon" / "enrich" / "test.jsonl").open("w", encoding="utf-8") as f:
+        for row in ENRICH:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    return root
+
+
+@pytest.fixture(autouse=True)
+def _isolate_user_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """テストが本物の var/（自分の本・自分で足す語）を読まないようにする。"""
+    monkeypatch.setattr(config, "VAR_DIR", tmp_path / "var")
+
+
+@pytest.fixture
+def content(content_dir: Path):
+    c = load_content(content_dir)
+    assert not c.errors, c.errors
+    return c
+
+
+@pytest.fixture
+def conn(tmp_path: Path):
+    c = store.connect(tmp_path / "test.db")
+    store.save_settings(c, {"vocab_decks": ["tsl"]})
+    yield c
+    c.close()

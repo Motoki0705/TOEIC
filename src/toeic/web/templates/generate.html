@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+{% block title %}教材の生成 | TOEIC Trainer{% endblock %}
+{% block main_class %}wrap wide{% endblock %}
+{% macro cmd(text) -%}
+<span class="cmd"><code>{{ text }}</code><button class="btn small ghost copy" type="button" data-copy="{{ text }}" aria-label="{{ text }} をコピー">コピー</button></span>
+{%- endmacro %}
+{% block content %}
+{% set g = st.grammar %}{% set v = st.vocab %}{% set c = st.constants %}
+<div class="dash gen">
+  <header class="gen-head">
+    <h1>教材の生成</h1>
+    <p>問題と単語データは <strong>Claude Code のサブエージェント</strong>が作ります（API キー不要）。スキルを実行すると、検証を通ったものだけが <code>content/</code> に追加され、このアプリが自動で読み込みます。</p>
+    <span class="gen-help">
+      <button class="btn small" type="button" data-detail="t-howto" aria-haspopup="dialog">実行のしかた</button>
+      <button class="btn small" type="button" data-detail="t-commands" aria-haspopup="dialog">コマンド一覧</button>
+    </span>
+  </header>
+
+  <section class="tiles eight compact gen-tiles" aria-label="教材の数">
+    <div class="tile kind-g"><p class="label">文法 ・ 問題数</p><p class="value">{{ g.item_total }}<small> 問</small></p><p class="sub">検証を通った問題</p></div>
+    <div class="tile kind-g"><p class="label">文法 ・ 問題がある項目</p><p class="value">{{ g.kcs_with_items }}<small> / {{ g.kcs }}</small></p>
+      <span class="meter" role="meter" aria-valuemin="0" aria-valuemax="{{ g.kcs }}" aria-valuenow="{{ g.kcs_with_items }}" aria-label="問題がある項目の割合"><span style="width: {{ (100 * g.kcs_with_items / g.kcs) | round(1) }}%"></span></span></div>
+    <div class="tile kind-g"><p class="label">文法 ・ 補充が必要</p><p class="value">{{ g.kcs_needing }}<small> 項目</small></p><p class="sub">未出題が {{ c.pool_target }} 問未満</p></div>
+    <div class="tile kind-g"><p class="label">文法 ・ 次の実行</p><p class="value">約 {{ g.next_total }}<small> 問</small></p><p class="sub">{{ g.next | length }} 項目に追加</p></div>
+    <div class="tile kind-v"><p class="label">単語 ・ 収録語</p><p class="value">{{ v.lexemes }}</p><p class="sub">TSL・NGSL＋英和辞書</p></div>
+    <div class="tile kind-v"><p class="label">単語 ・ 補強済み</p><p class="value">{{ v.enriched }}<small> / {{ v.lexemes }}</small></p><p class="sub">TOEIC 向けの意味・例文つき</p></div>
+    <div class="tile kind-v"><p class="label">単語 ・ 学習中の補強</p><p class="value">{{ v.intro_lexemes - v.learning_unenriched }}<small> / {{ v.intro_lexemes }}</small></p>
+      {% if v.intro_lexemes %}<span class="meter" role="meter" aria-valuemin="0" aria-valuemax="{{ v.intro_lexemes }}" aria-valuenow="{{ v.intro_lexemes - v.learning_unenriched }}" aria-label="学習中の語の補強済みの割合"><span style="width: {{ (100 * (v.intro_lexemes - v.learning_unenriched) / v.intro_lexemes) | round(1) }}%"></span></span>{% endif %}</div>
+    <div class="tile kind-v"><p class="label">単語 ・ 例文問題</p><p class="value">{{ v.vocab_items }}<small> 問</small></p><p class="sub">/generate-items cloze で作成</p></div>
+  </section>
+
+  {# ---------------------------------------------------------------- 左: 次にやること #}
+  <section class="panel gen-todo">
+    <header class="panel-head"><h2>次にやること</h2><span class="sub">上から順に</span></header>
+    <div class="panel-body">
+      {% if st.todo %}
+      <ol class="todo-list">
+        {% for t in st.todo %}
+        <li>
+          <span class="step">{{ loop.index }}</span>
+          <div>
+            <button class="link-btn todo-title" type="button" data-detail="t-todo-{{ loop.index }}" aria-haspopup="dialog">{{ t.title }} ›</button>
+            {{ cmd(t.cmd) }}
+          </div>
+        </li>
+        {% endfor %}
+      </ol>
+      <p class="muted small">項目名を押すと、理由と実行したときに起きることを表示します。1 回で全部は終わらないので、学習を進めながら何度か実行してください。</p>
+      {% else %}
+      <p>今のところ追加が必要な教材はありません。</p>
+      {% endif %}
+
+      {% if st.flagged %}
+      <div class="flag-box">
+        <p><strong class="ng-ink">報告された問題 {{ st.flagged | length }} 問</strong> — 処理するまで出題されません。</p>
+        <p>{{ cmd('/fix-flagged') }} <button class="link-btn" type="button" data-detail="t-flagged" aria-haspopup="dialog">問題を見る ›</button></p>
+      </div>
+      {% endif %}
+
+      <h3>しくみ</h3>
+      <ul class="plain link-list">
+        <li><button class="link-btn" type="button" data-detail="t-flow-items" aria-haspopup="dialog"><code>/generate-items</code> の中で起きること ›</button></li>
+        <li><button class="link-btn" type="button" data-detail="t-flow-enrich" aria-haspopup="dialog"><code>/enrich-lexicon</code> の中で起きること ›</button></li>
+        <li><button class="link-btn" type="button" data-detail="t-howto" aria-haspopup="dialog">実行のしかた（手順） ›</button></li>
+        <li><button class="link-btn" type="button" data-detail="t-commands" aria-haspopup="dialog">コマンド一覧・ファイルの置き場所 ›</button></li>
+      </ul>
+    </div>
+  </section>
+
+  {# ---------------------------------------------------------------- 中央: 文法問題の現状 #}
+  <section class="panel gen-kcs">
+    <header class="panel-head">
+      <h2>文法問題の現状</h2>
+      <span class="sub"><span class="fill-key" aria-hidden="true"><span></span></span> 未出題 / 問題数（帯は未出題が目標 {{ c.pool_target }} 問に対してどれだけあるか）</span>
+    </header>
+    <div class="panel-body">
+      <div class="kc-cols">
+        {% for grp in g.groups %}
+        <div class="kc-group">
+          <h3>{{ grp.name }} <span class="muted small">{{ grp.total }} 問{% if grp.needing %} ・ <span class="ng-ink">補充 {{ grp.needing }}</span>{% endif %}</span></h3>
+          <ul class="kc-list">
+            {% for r in grp.rows %}
+            <li><button type="button" class="kc-cell{% if r.need %} short{% endif %}" data-detail="kc-{{ r.id }}" aria-haspopup="dialog"
+                data-tip="{{ r.name }}: 問題 {{ r.total }} 問 ・ 未出題 {{ r.unseen }} 問{% if r.need %} ・ 不足 {{ r.need }} 問{% endif %}"
+                aria-label="{{ r.name }}: 問題 {{ r.total }} 問、未出題 {{ r.unseen }} 問{% if r.need %}、不足 {{ r.need }} 問{% endif %}">
+              <span class="name"><span class="txt">{{ r.name }}</span>{% if r.next %}<span class="badge">+{{ r.next }}</span>{% elif r.need %}<span class="badge warn">不足 {{ r.need }}</span>{% endif %}</span>
+              <span class="fill" aria-hidden="true"><span style="width: {{ r.fill }}%"></span></span>
+              <span class="num">{{ r.unseen }}/{{ r.total }}</span>
+            </button></li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  {# ---------------------------------------------------------------- 右: 単語データの現状 #}
+  <section class="panel gen-vocab">
+    <header class="panel-head">
+      <h2>単語データの現状</h2>
+      <button class="link-btn" type="button" data-detail="t-formats" aria-haspopup="dialog">必要なもの ›</button>
+    </header>
+    <div class="panel-body">
+      <p class="muted small">学習中の {{ v.introduced }} 語義のうち、各出題形式で出題できる数</p>
+      <table class="formats compact">
+        <tbody>
+        {% for f in v.formats %}
+        <tr data-tip="{{ f.name }}: {{ f.ok }} / {{ v.introduced }} 語義 ・ 必要なもの: {{ f.needs }}">
+          <td>{{ f.name }}</td>
+          <td class="meter-col"><span class="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ f.pct }}" aria-label="{{ f.name }} を使える語の割合"><span style="width: {{ f.pct }}%"></span></span><span class="num">{{ f.ok }}</span></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+
+      <div class="next-box">
+        <h3><code>/enrich-lexicon</code> で次に補強する語 <span class="muted small">{{ v.enrich_next | length }} 語{% if v.enrich_next %}（うち学習中 {{ v.enrich_next_learning }}）{% endif %}</span></h3>
+        {% if v.enrich_next %}
+        <p class="word-cloud en clamp">{% for w in v.enrich_next %}<span>{{ w }}</span>{% endfor %}</p>
+        <p>{{ cmd('/enrich-lexicon') }} <button class="link-btn" type="button" data-detail="t-enrich" aria-haspopup="dialog">すべて見る ›</button></p>
+        {% else %}<p class="muted">補強が必要な語はありません。</p>{% endif %}
+      </div>
+
+      <div class="next-box">
+        <h3><code>/generate-items cloze</code> の対象 <span class="muted small">{{ v.cloze | length }} 語</span></h3>
+        {% if v.cloze %}
+        <p class="word-cloud en clamp">{% for w in v.cloze %}<span>{{ w.lemma }}</span>{% endfor %}</p>
+        <p>{{ cmd('/generate-items cloze') }}</p>
+        {% else %}<p class="muted small">対象の語はありません（単語を学習すると対象になります）。</p>{% endif %}
+      </div>
+    </div>
+  </section>
+</div>
+
+{# ================================================================ 詳細（押すと右に出る） #}
+{% for t in st.todo %}
+<template id="t-todo-{{ loop.index }}" data-title="{{ loop.index }}. {{ t.title }}">
+  <p>{{ cmd(t.cmd) }}</p>
+  <dl class="kv">
+    <dt>なぜ</dt><dd>{{ t.why }}</dd>
+    <dt>実行すると</dt><dd>{{ t.result }}</dd>
+  </dl>
+  <p class="muted small">毎回、そのときの学習状況から作る対象を計算し直します。<button class="link-btn" type="button" data-detail="t-howto">実行のしかた ›</button></p>
+</template>
+{% endfor %}
+
+{% for grp in g.groups %}{% for r in grp.rows %}
+<template id="kc-{{ r.id }}" data-title="{{ r.name }}">
+  <p class="muted small">{{ grp.name }} ・ <code>{{ r.id }}</code></p>
+  <dl class="kv">
+    <dt>問題数</dt><dd>{{ r.total }} 問（まだ解いていない問題 {{ r.unseen }} 問）</dd>
+    <dt>補充</dt><dd>{% if r.need %}<span class="ng-ink">あと {{ r.need }} 問</span>（未出題を {{ c.pool_target }} 問にするため）{% else %}不要（未出題が {{ c.pool_target }} 問以上あります）{% endif %}</dd>
+    <dt>次の実行</dt><dd>{% if r.next %}<code>/generate-items</code> で +{{ r.next }} 問{% elif r.rank %}優先度 {{ r.rank }} 番目（次の 1 回の対象外）{% else %}対象外{% endif %}</dd>
+    <dt>習熟度</dt><dd><span class="status {{ r.status }}">{{ r.mark }} {{ r.status_ja }}</span>{% if r.n %} {{ r.pct }}%（{{ r.n }} 問解答）{% else %} <span class="muted">まだ解いていない</span>{% endif %}</dd>
+  </dl>
+  {% if r.need %}<h3>この項目だけ作る</h3><p>{{ cmd('/generate-items ' ~ r.id) }}</p>{% endif %}
+  <p><a class="btn small" href="/kcs/{{ r.id }}">項目の詳細（問題・解答の履歴）</a></p>
+</template>
+{% endfor %}{% endfor %}
+
+<template id="t-formats" data-title="出題形式と、使える語の数">
+  <p class="muted small">学習中の {{ v.introduced }} 語義のうち、各形式で出題できる数です。例文や派生語が必要な形式は、補強した語でだけ出ます。</p>
+  <table class="formats">
+    <thead><tr><th>形式</th><th>段階</th><th class="meter-col">使える語</th><th>必要なもの</th></tr></thead>
+    <tbody>
+    {% for f in v.formats %}
+    <tr><td>{{ f.name }}</td><td>{{ f.facet_ja }}</td>
+      <td class="meter-col"><span class="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ f.pct }}" aria-label="{{ f.name }} を使える語の割合"><span style="width: {{ f.pct }}%"></span></span><span class="num">{{ f.ok }}</span></td>
+      <td class="small">{{ f.needs }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="muted small">例文と派生語が付くと、その語で「例文の中の意味」「例文の穴埋め」「派生語を選ぶ」の出題形式が使えるようになります。</p>
+</template>
+
+<template id="t-enrich" data-title="次の /enrich-lexicon で補強する語">
+  <p>{{ v.enrich_next | length }} 語（うち学習中 {{ v.enrich_next_learning }} 語）。補強が必要な語は全部で {{ v.enrich_pending }} 語です（学習中の語と、次に出る 100 語のうち）。</p>
+  <p class="word-cloud en">{% for w in v.enrich_next %}<span>{{ w }}</span>{% endfor %}</p>
+  <p>{{ cmd('/enrich-lexicon') }}</p>
+</template>
+
+{% if st.flagged %}
+<template id="t-flagged" data-title="報告された問題（{{ st.flagged | length }} 問）">
+  <p>学習中に「この問題を報告」した問題です。処理するまで出題されません。 {{ cmd('/fix-flagged') }}</p>
+  <ul class="flagged">
+    {% for f in st.flagged %}<li><span class="stem">{{ f.stem }}</span>{% for n in f.notes %}<br><span class="muted small">報告: {{ n }}</span>{% endfor %}<br><code class="small muted">{{ f.id }}</code></li>{% endfor %}
+  </ul>
+</template>
+{% endif %}
+
+<template id="t-howto" data-title="実行のしかた">
+  <p>このアプリの問題と単語データは、<strong>Claude Code のサブエージェント</strong>が作ります（Claude API・API キーは使いません）。
+  このリポジトリで Claude Code を開いてスキル（<code>/generate-items</code> など）を実行すると、作成 → 機械チェック → 別のエージェントによる検証を通ったものだけが <code>content/</code> に追加され、起動中の Web アプリが自動で読み込みます（再起動は不要）。</p>
+  <ol class="steps">
+    <li><strong>ターミナルでこのリポジトリを開き、Claude Code を起動します。</strong>
+      <pre><code>cd {{ root }}
+claude</code></pre>
+      Web アプリ（<code>uv run toeic serve</code>）は起動したままで構いません。</li>
+    <li><strong>スキルを入力します。</strong> 例: {{ cmd('/generate-items') }}
+      <br><span class="muted small">「文法問題を増やして」のように日本語で頼んでも同じスキルが動きます。途中でコマンド実行の許可を求められたら許可してください。</span></li>
+    <li><strong>終わるまで待ちます。</strong> 作成役が並列で書き、検証役が解き直すので、1 回あたり数分〜十数分かかります。最後に「追加した問題数・不合格の数と理由」が報告されます。</li>
+    <li><strong>このページを再読み込みします。</strong> 問題数・次にやることが更新されます。新しい問題はすぐに出題対象になります。</li>
+    <li><strong>（任意）コミットします。</strong> 追加された教材はファイル（<code>content/</code>）なので、残したければ Claude Code に「コミットして」と頼んでください（頼まない限りコミットはしません）。</li>
+  </ol>
+</template>
+
+<template id="t-flow-items" data-title="/generate-items の中で起きること">
+  <ol class="flow">
+    <li><b>計画</b> 学習状況から、問題が足りない文法項目を優先度順に選ぶ（上位 {{ c.max_kcs }} 項目、各 {{ c.per_kc }} 問まで）。あなたの習熟度に合わせて難易度も決める</li>
+    <li><b>作成</b> 作成役 <code>toeic-item-writer</code> が項目ごとに並列で下書きを書く（<code>var/gen/&lt;バッチ&gt;/</code> にだけ書く）</li>
+    <li><b>機械チェック</b> 形式・選択肢の重複・既存問題との重複・英文の長さを確認</li>
+    <li><b>検証</b> 検証役 <code>toeic-item-verifier</code> が<strong>正解・解説を見ずに</strong>問題だけを解く</li>
+    <li><b>取り込み</b> 検証役の答えが想定の正解と一致し、正解が一つに決まり、英文が自然で、確信度 3 以上のものだけを <code>content/items/</code> に追加。不合格は理由つきで <code>rejected.jsonl</code> に残る</li>
+    <li><b>確認</b> <code>toeic validate</code> で教材全体を検査</li>
+  </ol>
+  <p class="muted small">各項目で「まだ解いていない問題」が {{ c.pool_target }} 問ある状態を目標にしています。足りない分を、優先度（出題比率 × 習熟していない度合い × 前提を満たしているか）の高い項目から作ります。</p>
+</template>
+
+<template id="t-flow-enrich" data-title="/enrich-lexicon の中で起きること">
+  <ol class="flow">
+    <li><b>対象</b> 学習中の語 → これから出る語の順に、自動生成の意味のままの語を {{ c.enrich_default }} 語選ぶ</li>
+    <li><b>補強</b> 補強役 <code>toeic-lexicon-enricher</code> が 20 語ずつ並列で、TOEIC で使う意味・品詞・ビジネスの例文と和訳・派生語・よく使う形を書く</li>
+    <li><b>チェック</b> 学習カードの id（語義 id）を消していないか、品詞が正しいかを確認</li>
+    <li><b>保存</b> <code>content/lexicon/enrich/&lt;バッチ&gt;.jsonl</code> に保存（元の辞書データは書き換えない）。学習の記録はそのまま引き継がれる</li>
+  </ol>
+  <p class="muted small">例文と派生語が付くと、その語で「例文の中の意味」「例文の穴埋め」「派生語を選ぶ」の出題形式が使えるようになります。</p>
+</template>
+
+<template id="t-commands" data-title="コマンド一覧">
+  <h3>Claude Code で実行するスキル</h3>
+  <table>
+    <thead><tr><th>コマンド</th><th>作るもの</th></tr></thead>
+    <tbody>
+      <tr><td>{{ cmd('/generate-items') }}</td><td>文法問題。優先度の高い {{ c.max_kcs }} 項目に、各最大 {{ c.per_kc }} 問</td></tr>
+      <tr><td>{{ cmd('/generate-items 12') }}</td><td>数字を付けると 1 項目あたりの問題数を変えられる</td></tr>
+      <tr><td><span class="cmd"><code>/generate-items g.pos.adv_slot</code></span></td><td>項目の id を付けると、その項目だけ（id は各項目の詳細に表示）</td></tr>
+      <tr><td>{{ cmd('/generate-items cloze') }}</td><td>単語の例文問題（学習中の語、最大 30 語）</td></tr>
+      <tr><td>{{ cmd('/enrich-lexicon') }}</td><td>単語の意味・品詞・例文・派生語（{{ c.enrich_default }} 語）。<code>/enrich-lexicon 80</code> のように語数も指定できる</td></tr>
+      <tr><td>{{ cmd('/fix-flagged') }}</td><td>報告された問題の処理（直す・取り下げる・問題なしにする）</td></tr>
+    </tbody>
+  </table>
+  <h3>確認用（ターミナルで実行）</h3>
+  <table>
+    <tbody>
+      <tr><td>{{ cmd('uv run toeic gen-plan --text') }}</td><td>次に作る対象（このページの計算と同じ）</td></tr>
+      <tr><td>{{ cmd('uv run toeic lexicon pending --limit 10') }}</td><td>補強待ちの語</td></tr>
+      <tr><td>{{ cmd('uv run toeic items flagged') }}</td><td>報告された問題</td></tr>
+      <tr><td>{{ cmd('uv run toeic validate') }}</td><td>教材全体の検査</td></tr>
+    </tbody>
+  </table>
+  <h3>ファイルの置き場所</h3>
+  <ul class="plain small">
+    <li><code>content/items/grammar/&lt;項目の id&gt;.jsonl</code> — 文法問題（1 行 1 問）</li>
+    <li><code>content/items/vocab/&lt;頭文字&gt;.jsonl</code> — 単語の例文問題</li>
+    <li><code>content/lexicon/enrich/&lt;バッチ&gt;.jsonl</code> — 単語の補強データ</li>
+    <li><code>var/gen/&lt;バッチ&gt;/</code> — 作成途中の下書き・検証結果・不合格（<code>rejected.jsonl</code>）。git には入りません</li>
+  </ul>
+</template>
+{% endblock %}

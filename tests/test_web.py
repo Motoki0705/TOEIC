@@ -1,0 +1,115 @@
+from __future__ import annotations
+
+import pytest
+from fastapi.testclient import TestClient
+
+from toeic import store
+from toeic.web import app as webapp
+
+
+@pytest.fixture
+def client(tmp_path, content):
+    db = tmp_path / "web.db"
+    c0 = store.connect(db)
+    store.save_settings(c0, {"vocab_decks": ["tsl"]})
+    c0.close()
+
+    def conn_override():
+        c = store.connect(db)
+        try:
+            yield c
+        finally:
+            c.close()
+
+    webapp.app.dependency_overrides[webapp.get_conn] = conn_override
+    webapp.app.dependency_overrides[webapp.get_content] = lambda: content
+    yield TestClient(webapp.app)
+    webapp.app.dependency_overrides.clear()
+
+
+PAGES = [
+    "/", "/study/vocab", "/study/grammar", "/study/grammar?mode=diagnostic",
+    "/progress", "/progress?q=invoice", "/progress?q=出席", "/progress?status=weak", "/progress?status=mature", "/progress?all=1",
+    "/kcs/g.pos.adv_slot", "/words/w.attend.1", "/words/w.invoice.1", "/settings", "/generate",
+]
+
+
+@pytest.mark.parametrize("path", PAGES)
+def test_pages_render(client, path):
+    r = client.get(path)
+    assert r.status_code == 200, r.text[:500]
+    assert "<html" in r.text
+    # dict のメソッド名（items など）をキーにすると Jinja がメソッドを描画してしまう
+    assert "built-in method" not in r.text
+    assert ">None<" not in r.text
+
+
+def test_vocab_api_roundtrip(client):
+    q = client.get("/api/vocab/next").json()
+    assert q["type"] == "intro"
+    fb = client.post("/api/vocab/answer", json={"token": q["token"], "ms": 3000}).json()
+    assert fb["correct"]
+    again = client.post("/api/vocab/answer", json={"token": q["token"]})
+    assert again.status_code == 409
+
+
+def test_grammar_api_and_flag(client, content):
+    q = client.get("/api/grammar/next").json()
+    assert "answer" not in q
+    fb = client.post("/api/grammar/answer", json={"token": q["token"], "choice": 0, "ms": 9000}).json()
+    assert "explanation" in fb and fb["kcs"]
+    r = client.post(f"/api/items/{q['item_id']}/flag", json={"note": "正解が 2 つある"})
+    assert r.json() == {"ok": True}
+    # 報告した問題はもう出題されない
+    for _ in range(10):
+        q2 = client.get("/api/grammar/next").json()
+        if q2.get("done"):
+            break
+        assert q2["item_id"] != q["item_id"]
+        client.post("/api/grammar/answer", json={"token": q2["token"], "choice": 0})
+
+
+def test_pages_after_studying(client):
+    # 少し学習してから、学習状況と単語の詳細を表示する
+    for _ in range(6):
+        q = client.get("/api/vocab/next?audio=1").json()
+        if q["type"] == "intro":
+            client.post("/api/vocab/answer", json={"token": q["token"], "ms": 3000})
+        elif q["type"] in ("mcq", "judge"):
+            client.post("/api/vocab/answer", json={"token": q["token"], "choice": 0, "ms": 3000})
+        else:
+            client.post("/api/vocab/answer", json={"token": q["token"], "text": "x", "ms": 3000})
+    q = client.get("/api/grammar/next").json()
+    client.post("/api/grammar/answer", json={"token": q["token"], "choice": 0, "ms": 9000})
+    for path in ["/", "/progress", "/progress?status=learning", "/words/w.invoice.1", "/kcs/" + q["kcs"][0] if q.get("kcs") else "/progress", "/generate"]:
+        r = client.get(path)
+        assert r.status_code == 200, (path, r.text[:500])
+        assert "built-in method" not in r.text and ">None<" not in r.text
+    page = client.get("/progress").text
+    assert "単語の段階" in page and "invoice" in page
+    assert "解答の履歴" in client.get("/words/w.invoice.1").text
+
+
+def test_old_pages_redirect(client):
+    r = client.get("/kcs", follow_redirects=False)
+    assert r.status_code == 301 and r.headers["location"] == "/progress#grammar"
+    r = client.get("/words?q=invoice", follow_redirects=False)
+    assert r.status_code == 301 and r.headers["location"].startswith("/progress?q=invoice")
+    assert client.get("/book").status_code == 404
+    assert client.get("/words/w.nothing.1").status_code == 404
+
+
+def test_generate_page_explains_commands(client):
+    page = client.get("/generate").text
+    for cmd in ["/generate-items", "/enrich-lexicon", "/generate-items cloze", "toeic validate"]:
+        assert cmd in page
+    assert "実行のしかた" in page
+
+
+def test_settings_form(client):
+    r = client.post("/settings", data={
+        "desired_retention": "0.92", "session_size": "25", "grammar_session_size": "10", "vocab_decks": "tsl, ngsl",
+    }, follow_redirects=False)
+    assert r.status_code == 303
+    page = client.get("/settings").text
+    assert 'value="25"' in page and "daily_new_words" not in page

@@ -1,0 +1,264 @@
+"""FastAPI アプリ。画面はサーバ側で描画し、出題・採点だけ JSON API で行う。"""
+
+from __future__ import annotations
+
+import os
+from collections.abc import AsyncIterator, Iterator
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Any
+from urllib.parse import quote
+
+import markdown
+from fastapi import Depends, FastAPI, Form, HTTPException, Request
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from pydantic import BaseModel
+
+from toeic import config, store
+from toeic.content.loader import Content, ContentCache
+from toeic.engine import grammar, mastery, vocab
+from toeic.engine.apply import ensure_current
+from toeic.pipeline import generation_plan
+from toeic.web import views
+from toeic.web.views import STATUS_JA, dashboard_data
+
+HERE = Path(__file__).parent
+_content = ContentCache()
+
+
+def _db_path() -> Path | None:
+    return Path(os.environ["TOEIC_DB"]) if "TOEIC_DB" in os.environ else None
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    # 派生データ（学習状態・推移）の作り方が変わっていたら、解答ログから作り直す
+    conn = store.connect(_db_path())
+    try:
+        ensure_current(conn, _content.get(), store.get_settings(conn))
+    finally:
+        conn.close()
+    yield
+
+
+app = FastAPI(title="TOEIC Trainer", lifespan=lifespan)
+app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
+templates = Jinja2Templates(directory=HERE / "templates")
+templates.env.filters["md"] = lambda s: markdown.markdown(s or "")
+templates.env.filters["local"] = views.local_time
+
+
+def get_conn() -> Iterator[Any]:
+    conn = store.connect(_db_path())
+    try:
+        yield conn
+    finally:
+        conn.close()
+
+
+def get_content() -> Content:
+    return _content.get()
+
+
+def _render(request: Request, name: str, **ctx: Any) -> HTMLResponse:
+    return templates.TemplateResponse(request, name, {"nav": name.split(".")[0], **ctx})
+
+
+# --------------------------------------------------------------------------- 画面
+
+
+@app.get("/", response_class=HTMLResponse)
+def dashboard(request: Request, conn=Depends(get_conn), content: Content = Depends(get_content)):
+    settings = store.get_settings(conn)
+    data = dashboard_data(conn, content, settings, config.utcnow())
+    plan = generation_plan(conn, content, settings)
+    return _render(request, "dashboard.html", d=data, plan=plan, errors=content.errors[:5])
+
+
+@app.get("/study/{kind}", response_class=HTMLResponse)
+def study(request: Request, kind: str, mode: str = "practice", conn=Depends(get_conn)):
+    if kind not in ("vocab", "grammar"):
+        raise HTTPException(404)
+    settings = store.get_settings(conn)
+    size = settings["session_size"] if kind == "vocab" else settings["grammar_session_size"]
+    title = {"vocab": "単語", "grammar": "文法（Part 5）"}[kind]
+    if kind == "grammar" and mode == "diagnostic":
+        title = "文法の診断テスト"
+        size = 40
+    return _render(request, "study.html", kind=kind, mode=mode, size=size, title=title)
+
+
+@app.get("/progress", response_class=HTMLResponse)
+def progress(
+    request: Request,
+    q: str = "",
+    status: str = "all",
+    all: bool = False,
+    conn=Depends(get_conn),
+    content: Content = Depends(get_content),
+):
+    data = views.progress_data(
+        conn, content, store.get_settings(conn), config.utcnow(), q=q, status=status, show_all=all
+    )
+    return _render(request, "progress.html", p=data)
+
+
+@app.get("/kcs")
+def kc_map_redirect():
+    return RedirectResponse("/progress#grammar", status_code=301)
+
+
+@app.get("/words")
+def words_redirect(q: str = ""):
+    return RedirectResponse(f"/progress?q={quote(q)}#words" if q else "/progress#words", status_code=301)
+
+
+@app.get("/kcs/{kc_id}", response_class=HTMLResponse)
+def kc_detail(request: Request, kc_id: str, conn=Depends(get_conn), content: Content = Depends(get_content)):
+    kc = content.kcs.get(kc_id)
+    if kc is None:
+        raise HTTPException(404)
+    states = mastery.load_kc_states(conn)
+    kviews = mastery.kc_views(content, states)
+    s = states.get(kc_id, mastery.KCState(kc_id))
+    item_ids = content.items_by_kc.get(kc_id, [])
+    recent = [
+        dict(r)
+        for r in conn.execute(
+            f"""SELECT at, item_id, correct, response_ms FROM attempts
+                WHERE kind='grammar' AND item_id IN ({",".join("?" * len(item_ids))}) ORDER BY id DESC LIMIT 15""",
+            item_ids,
+        )
+    ]
+    for r in recent:
+        r["stem"] = content.items[r["item_id"]].item.stem
+    history = [
+        {"at": r["at"], "pct": round(100 * mastery.sigmoid(r["theta"]))}
+        for r in conn.execute("SELECT at, theta FROM kc_log WHERE kc_id=? ORDER BY id", (kc_id,))
+    ]
+    prereqs = [{"id": p, "name": content.kcs[p].name, "pct": round(kviews[p].p * 100)} for p in kc.prerequisites if p in content.kcs]
+    dependents = [{"id": k.id, "name": k.name} for k in content.kcs.values() if kc_id in k.prerequisites]
+    return _render(
+        request,
+        "kc_detail.html",
+        kc=kc,
+        view=kviews[kc_id],
+        status_ja=STATUS_JA[kviews[kc_id].status],
+        state=s,
+        prereqs=prereqs,
+        dependents=dependents,
+        recent=recent,
+        trend={"path": views.line_path([h["pct"] for h in history], 100), "n": len(history)},
+    )
+
+
+@app.get("/words/{sense_id}", response_class=HTMLResponse)
+def word_detail(request: Request, sense_id: str, conn=Depends(get_conn), content: Content = Depends(get_content)):
+    if sense_id not in content.senses:
+        raise HTTPException(404)
+    data = views.word_detail(conn, content, store.get_settings(conn), sense_id, config.utcnow())
+    return _render(request, "word_detail.html", w=data)
+
+
+@app.get("/settings", response_class=HTMLResponse)
+def settings_page(request: Request, conn=Depends(get_conn), content: Content = Depends(get_content), saved: int = 0):
+    return _render(request, "settings.html", s=store.get_settings(conn), decks=content.decks(), books=content.books, saved=saved)
+
+
+@app.post("/settings")
+def settings_post(
+    desired_retention: float = Form(...),
+    session_size: int = Form(...),
+    grammar_session_size: int = Form(...),
+    vocab_decks: str = Form(...),
+    conn=Depends(get_conn),
+):
+    decks = [d.strip() for d in vocab_decks.replace("\n", ",").split(",") if d.strip()]
+    store.save_settings(
+        conn,
+        {
+            "desired_retention": max(0.75, min(desired_retention, 0.97)),
+            "session_size": max(5, min(session_size, 200)),
+            "grammar_session_size": max(5, min(grammar_session_size, 100)),
+            "vocab_decks": decks or ["tsl"],
+        },
+    )
+    return RedirectResponse("/settings?saved=1", status_code=303)
+
+
+@app.get("/generate", response_class=HTMLResponse)
+def generate_page(request: Request, conn=Depends(get_conn), content: Content = Depends(get_content)):
+    st = views.generation_status(conn, content, store.get_settings(conn))
+    return _render(request, "generate.html", st=st, root=str(config.ROOT))
+
+
+# --------------------------------------------------------------------------- API
+
+
+class VocabAnswer(BaseModel):
+    token: str
+    choice: int | None = None
+    text: str | None = None
+    ms: int | None = None
+    hinted: bool = False
+    known: bool = False
+
+
+class GrammarAnswer(BaseModel):
+    token: str
+    choice: int | None = None
+    ms: int | None = None
+
+
+class Flag(BaseModel):
+    note: str | None = None
+
+
+@app.get("/api/vocab/next")
+def api_vocab_next(audio: bool = False, conn=Depends(get_conn), content: Content = Depends(get_content)):
+    settings = store.get_settings(conn)
+    now = config.utcnow()
+    q = vocab.next_question(conn, content, settings, now, audio=audio)
+    if q is None:
+        nxt = conn.execute("SELECT MIN(due) FROM cards WHERE kind='vocab'").fetchone()[0]
+        return {"done": True, "summary": vocab.day_summary(conn, content, settings, now), "next_due": nxt}
+    return q
+
+
+@app.post("/api/vocab/answer")
+def api_vocab_answer(body: VocabAnswer, conn=Depends(get_conn), content: Content = Depends(get_content)):
+    try:
+        return vocab.answer(
+            conn, content, store.get_settings(conn), body.token, config.utcnow(),
+            choice=body.choice, text=body.text, response_ms=body.ms, hinted=body.hinted, known=body.known,
+        )
+    except LookupError as e:
+        return JSONResponse({"error": str(e)}, status_code=409)
+
+
+@app.get("/api/grammar/next")
+def api_grammar_next(mode: str = "practice", exclude: str | None = None, conn=Depends(get_conn), content: Content = Depends(get_content)):
+    if mode not in ("practice", "diagnostic"):
+        raise HTTPException(400)
+    q = grammar.next_question(conn, content, store.get_settings(conn), config.utcnow(), mode=mode, exclude_item=exclude)
+    if q is None:
+        return {"done": True, "reason": "diagnostic_done" if mode == "diagnostic" else "no_items"}
+    return q
+
+
+@app.post("/api/grammar/answer")
+def api_grammar_answer(body: GrammarAnswer, conn=Depends(get_conn), content: Content = Depends(get_content)):
+    try:
+        return grammar.answer(conn, content, store.get_settings(conn), body.token, config.utcnow(), body.choice, body.ms)
+    except LookupError as e:
+        return JSONResponse({"error": str(e)}, status_code=409)
+
+
+@app.post("/api/items/{item_id}/flag")
+def api_flag(item_id: str, body: Flag, conn=Depends(get_conn), content: Content = Depends(get_content)):
+    if item_id not in content.items:
+        raise HTTPException(404)
+    grammar.flag_item(conn, item_id, (body.note or "")[:500] or None, config.utcnow())
+    return {"ok": True}

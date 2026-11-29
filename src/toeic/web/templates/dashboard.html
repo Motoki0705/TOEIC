@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+{% block main_class %}wrap wide{% endblock %}
+{% block content %}
+{% set v = d.vocab %}{% set g = d.grammar %}
+{% if errors %}
+<div class="notice warn" role="alert">
+  <strong>教材の読み込みでエラーがあります</strong>（<code>uv run toeic validate</code> で詳細を確認）
+  <ul>{% for e in errors %}<li><code>{{ e }}</code></li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<div class="dash home">
+  <section class="today dash-today">
+    <div class="today-main">
+      <p class="eyebrow">今日の復習（単語）</p>
+      <p class="hero">{{ v.due_now }}<span class="unit">枚</span></p>
+      <p class="muted">今日の新出 {{ v.new_today }} 語 ・ 今日の復習 {{ v.reviews_today }} 回{% if g.kc_due %} ・ 文法の確認問題 {{ g.kc_due }} 件{% endif %}</p>
+    </div>
+    <div class="today-actions">
+      <a class="btn primary" href="/study/vocab">単語を始める</a>
+      <a class="btn" href="/study/grammar">文法を始める</a>
+      {% if g.practiced == 0 and g.item_count > 0 %}<a class="btn ghost" href="/study/grammar?mode=diagnostic">診断テストから始める</a>{% endif %}
+    </div>
+  </section>
+
+  <section class="tiles dash-tiles" aria-label="概要（押すと内訳を表示）">
+    <button class="tile clickable" type="button" data-detail="d-words" aria-haspopup="dialog">
+      <span class="label">覚えた語</span>
+      <span class="value">{{ v.mature }}<small> / 学習中 {{ v.introduced }}</small></span>
+      <span class="sub">定着（記憶の持ち 3 週間以上）・ 全 {{ v.deck_total }} 語義</span>
+      <span class="hint">段階の内訳 ›</span>
+    </button>
+    <button class="tile clickable" type="button" data-detail="d-acc" aria-haspopup="dialog">
+      <span class="label">単語の正答率（7 日）</span>
+      <span class="value">{{ v.accuracy if v.accuracy is not none else '—' }}{% if v.accuracy is not none %}<small>%</small>{% endif %}</span>
+      <span class="sub">12 種類の出題形式の合計</span>
+      <span class="hint">形式ごと ›</span>
+    </button>
+    <button class="tile clickable" type="button" data-detail="d-kcs" aria-haspopup="dialog">
+      <span class="label">文法の習熟</span>
+      <span class="value">{{ g.mastered }}<small> / {{ g.kcs }} 項目</small></span>
+      <span class="sub">着手 {{ g.practiced }} 項目 ・ 問題 {{ g.item_count }} 問</span>
+      <span class="hint">全項目の習熟度 ›</span>
+    </button>
+    <button class="tile clickable" type="button" data-detail="d-pred" aria-haspopup="dialog">
+      <span class="label">Part 5 文法の予測正答率</span>
+      <span class="value">{{ g.predicted }}<small>%</small></span>
+      <span class="sub">出題比率で重み付けした推定</span>
+      <span class="hint">分野ごと ›</span>
+    </button>
+  </section>
+
+  <section class="panel dash-focus">
+    <header class="panel-head">
+      <h2>今日の文法の重点</h2>
+      <button class="link-btn" type="button" data-detail="d-kcs" aria-haspopup="dialog">全項目 ›</button>
+    </header>
+    <div class="panel-body">
+      {% if g.focus %}
+      <ul class="meters">
+        {% for f in g.focus %}
+        <li><a href="/kcs/{{ f.id }}">{{ f.name }}</a>
+          <span class="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ f.pct }}" aria-label="{{ f.name }} の習熟度"><span style="width: {{ f.pct }}%"></span><i class="goal" style="left: 85%"></i></span>
+          <span class="num">{{ f.pct }}%</span></li>
+        {% endfor %}
+      </ul>
+      <p class="muted small">優先度の高い順 ・ 縦線は習熟の目安（85%） <span class="info" tabindex="0" data-tip="優先度 = 出題比率 × 習熟していない度合い × 前提を満たしているか。項目名を押すと、その項目の問題の一覧と解答の履歴を開きます。" aria-label="優先度の説明: 出題比率 × 習熟していない度合い × 前提を満たしているか">?</span></p>
+      {% elif g.item_count == 0 %}
+      <p class="muted">文法問題がまだありません。<a href="/generate">教材の生成</a>から作成してください。</p>
+      {% else %}
+      <p class="muted">重点にする項目はありません。</p>
+      {% endif %}
+
+      <h3>全 {{ g.kcs }} 項目の状態</h3>
+      <button class="status-bar" type="button" data-detail="d-kcs" aria-haspopup="dialog" aria-label="全 {{ g.kcs }} 項目の状態の内訳を見る">
+        <span class="hbar" aria-hidden="true">{% for s in g.status %}<span class="ks-{{ s.id }}" style="flex-grow: {{ s.n }}"></span>{% endfor %}</span>
+        <span class="legend">{% for s in g.status %}<span><i class="sw ks-{{ s.id }}"></i>{{ s.mark }} {{ s.name }} {{ s.n }}</span>{% endfor %}</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="panel dash-forecast">
+    <header class="panel-head">
+      <h2>復習の予定（今後 7 日）</h2>
+      <button class="link-btn" type="button" data-detail="d-forecast" aria-haspopup="dialog">表で見る ›</button>
+    </header>
+    <div class="panel-body chart-fill">
+      <div class="bars" aria-label="今後 7 日の単語の復習予定">
+        {% for f in d.forecast %}
+        <div class="bar-col" data-tip="{{ f.label }}: {{ f.value }} 枚">
+          <span class="bar-val">{{ f.value if f.value else '' }}</span>
+          <span class="bar s1" style="height: {{ (100 * f.value / d.forecast_max) | round(1) }}%"></span>
+          <span class="bar-label">{{ f.label }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="panel dash-activity">
+    <header class="panel-head">
+      <h2>最近 14 日の解答数</h2>
+      <button class="link-btn" type="button" data-detail="d-activity" aria-haspopup="dialog">表で見る ›</button>
+    </header>
+    <div class="panel-body chart-fill">
+      <ul class="legend"><li><i class="sw s1"></i>単語</li><li><i class="sw s2"></i>文法</li></ul>
+      <div class="chart">
+        <div class="plot">
+          {% for t in d.activity_ticks %}<span class="gl" style="bottom: {{ t.pos }}%"><em>{{ t.label }}</em></span>{% endfor %}
+          <div class="bars in-plot" aria-label="直近 14 日の解答数（単語と文法）">
+            {% for a in d.activity %}
+            <div class="bar-col" data-tip="{{ '今日' if loop.last else a.label }}: 単語 {{ a.vocab }}（新出 {{ a.new }} 語）・ 文法 {{ a.grammar }}{% if a.accuracy is not none %} ・ 正答率 {{ a.accuracy }}%{% endif %} ・ {{ a.minutes }} 分">
+              <span class="stack" style="height: {{ (100 * a.value / d.activity_top) | round(1) }}%">
+                {% if a.grammar %}<span class="seg s2" style="flex-grow: {{ a.grammar }}"></span>{% endif %}
+                {% if a.vocab %}<span class="seg s1" style="flex-grow: {{ a.vocab }}"></span>{% endif %}
+              </span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="xlabels centered">{% for a in d.activity %}{% if loop.index0 % 2 == 1 %}<span style="left: {{ (100 * (loop.index0 + 0.5) / (d.activity | length)) | round(2) }}%">{{ '今日' if loop.last else a.label }}</span>{% endif %}{% endfor %}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="strip dash-status" aria-label="教材の状況">
+    <strong>教材</strong>
+    <span>文法問題 {{ g.item_count }} 問</span>
+    {% if g.kcs_without_items %}<span>問題が無い項目 {{ g.kcs_without_items }} / {{ g.kcs }}</span>{% endif %}
+    <span>{% if plan.grammar %}補充が必要な項目 {{ plan.grammar_total_kcs_needing }}（最優先: {{ plan.grammar[0].name }}）{% else %}文法問題は足りています{% endif %}</span>
+    {% if plan.enrich_pending %}<span>意味・例文の補強待ちの語 {{ plan.enrich_pending }}</span>{% endif %}
+    {% if plan.flagged %}<span class="ng-ink">報告された問題 {{ plan.flagged | length }}</span>{% endif %}
+    <span class="strip-actions"><a class="btn small" href="/generate">教材の生成</a><a class="btn small" href="/progress">学習状況（推移・単語一覧）</a></span>
+  </section>
+</div>
+
+{# ---------------------------------------------------------------- 詳細（押すと右に出る） #}
+{% set total_words = d.stages | sum(attribute='n') %}
+<template id="d-words" data-title="単語の段階">
+  <p>学習した {{ total_words }} 語義（全 {{ v.deck_total }} 語義）の内訳です。段階を押すと、その段階の単語の一覧を開きます。</p>
+  {% if total_words %}
+  <div class="hbar" role="img" aria-label="学習した {{ total_words }} 語義の段階の内訳">
+    {% for s in d.stages %}{% if s.n %}<span class="st-{{ s.id }}" style="flex-grow: {{ s.n }}"></span>{% endif %}{% endfor %}
+  </div>
+  {% endif %}
+  <ul class="stage-list">
+    {% for s in d.stages %}
+    <li><i class="sw st-{{ s.id }}"></i><a href="/progress?status={{ s.id }}#words">{{ s.mark }} {{ s.name }}</a><span class="num">{{ s.n }} 語</span><span class="muted small">{{ s.desc }}</span></li>
+    {% endfor %}
+  </ul>
+  <p class="muted small">「記憶の持ち」は FSRS の安定度（思い出せる確率が 90% に下がるまでの日数）です。</p>
+  <p><a class="btn small" href="/progress?status=weak#words">苦手な語を見る</a> <a class="btn small" href="/progress#words">単語の一覧</a></p>
+</template>
+
+<template id="d-acc" data-title="出題形式ごとの正答率（7 日）">
+  <table class="formats">
+    <thead><tr><th>形式</th><th>段階</th><th class="r">回数</th><th class="meter-col">正答率</th></tr></thead>
+    <tbody>
+    {% for f in d.formats %}
+    <tr{% if not f.n %} class="muted"{% endif %}>
+      <td>{{ f.name }}</td><td>{{ f.facet_ja }}</td><td class="r">{{ f.n }}</td>
+      <td class="meter-col">{% if f.pct is not none %}<span class="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ f.pct }}" aria-label="{{ f.name }} の正答率"><span style="width: {{ f.pct }}%"></span></span><span class="num">{{ f.pct }}%</span>{% else %}<span class="small">まだ出題なし</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="muted small">新出の導入を除いた、直近 7 日の解答です。30 日分と平均の解答時間は<a href="/progress#words">学習状況</a>にあります。</p>
+</template>
+
+<template id="d-kcs" data-title="文法の習熟度（全 {{ g.kcs }} 項目）">
+  <p class="muted small">習熟度は「中くらいの難しさの Part 5 問題を正解できる確率」の推定です。85% 以上かつ 6 問以上で習熟とみなします（縦線が 85%）。項目名を押すと問題の一覧と履歴を開きます。</p>
+  <ul class="legend status-legend">
+    <li><span class="status mastered">✓ 習熟</span></li><li><span class="status learning">● 学習中</span></li>
+    <li><span class="status ready">○ 着手可</span></li><li><span class="status locked">◌ 前提が未達</span></li>
+  </ul>
+  {% for grp in d.kc_groups %}
+  <h3>{{ grp.name }} <span class="muted small">習熟 {{ grp.mastered }} / {{ grp.rows | length }}{% if grp.avg_pct is not none %} ・ 解いた項目の平均 {{ grp.avg_pct }}%{% endif %}</span></h3>
+  <table class="kc-table compact">
+    <tbody>
+    {% for r in grp.rows %}
+    <tr>
+      <td><a href="/kcs/{{ r.id }}">{{ r.name }}</a></td>
+      <td class="nowrap"><span class="status {{ r.status }}">{{ r.mark }} {{ r.status_ja }}</span></td>
+      <td class="meter-col">{% if r.n %}<span class="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ r.pct }}" aria-label="{{ r.name }} の習熟度"><span style="width: {{ r.pct }}%"></span><i class="goal" style="left: 85%"></i></span><span class="num">{{ r.pct }}%</span>{% else %}<span class="small muted">まだ解いていない</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endfor %}
+</template>
+
+<template id="d-pred" data-title="Part 5 文法の予測正答率">
+  <p class="hero-sm">{{ g.predicted }}<small>%</small></p>
+  <p>本番の Part 5 の文法問題を解いたときの正答率の推定です。各項目の習熟度を、TOEIC での出題比率で重み付けして平均しています。まだ解いていない項目は事前の推定値で計算します。</p>
+  <table>
+    <thead><tr><th>分野</th><th class="r">習熟</th><th class="r">解いた項目の平均</th></tr></thead>
+    <tbody>
+    {% for grp in d.kc_groups %}
+    <tr><td>{{ grp.name }}</td><td class="r">{{ grp.mastered }} / {{ grp.rows | length }}</td><td class="r">{{ (grp.avg_pct ~ '%') if grp.avg_pct is not none else '—' }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p><a class="btn small" href="/progress#trend">30 日の推移を見る</a> <button class="btn small" type="button" data-detail="d-kcs">全項目の習熟度</button></p>
+</template>
+
+<template id="d-forecast" data-title="復習の予定（今後 7 日）">
+  <table>
+    <thead><tr><th>日付</th><th class="r">復習する単語</th></tr></thead>
+    <tbody>{% for f in d.forecast %}<tr><td>{{ f.label }}</td><td class="r">{{ f.value }} 枚</td></tr>{% endfor %}</tbody>
+  </table>
+  <p class="muted small">「今日」には、期限を過ぎてまだ復習していないカードも含みます。新出の語は含みません。</p>
+</template>
+
+<template id="d-activity" data-title="最近 14 日の解答数">
+  <table>
+    <thead><tr><th>日付</th><th class="r">単語</th><th class="r">新出</th><th class="r">文法</th><th class="r">正答率</th><th class="r">時間</th></tr></thead>
+    <tbody>
+    {% for a in d.activity | reverse %}<tr{% if not (a.value or a.new) %} class="muted"{% endif %}><td>{{ a.label }}</td><td class="r">{{ a.vocab }}</td><td class="r">{{ a.new }}</td><td class="r">{{ a.grammar }}</td><td class="r">{{ a.accuracy ~ '%' if a.accuracy is not none else '—' }}</td><td class="r">{{ a.minutes }} 分</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <p class="muted small">単語は新出の導入を除いた解答数です。30 日分は<a href="/progress#trend">学習状況</a>にあります。</p>
+</template>
+{% endblock %}

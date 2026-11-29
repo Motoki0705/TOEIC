@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# 自分だけのデータ（git に入れない）
+#   var/toeic.db … 解答ログ・学習状態・設定・報告した問題
+#   var/books/   … 自分の本の語リスト
+#   var/custom.yaml … 自分で足す語
+#   var/gen/     … 教材の生成中の作業ファイル
+var/
+# 以前の版の置き場所（残っていても git に入らないように）
+content/books/
+content/lexicon/custom.yaml
+
+# ダウンロードした公開データ（toeic import-open-data で再取得できる）
+data/raw/
+
+# 各自の環境
+.env
+.claude/settings.local.json
+.vscode/
+.idea/
+.DS_Store

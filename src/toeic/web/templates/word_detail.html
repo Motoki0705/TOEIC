@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ w.info.lemma }} | TOEIC Trainer{% endblock %}
+{% block main_class %}wrap narrow{% endblock %}
+{% block content %}
+{% set i = w.info %}
+<p><a href="/progress#words">← 学習状況</a></p>
+<h1 class="word-title"><span class="en">{{ i.lemma }}</span> <span class="pos">{{ i.pos_ja }}</span>
+  <button class="btn small ghost speak" type="button" data-speak="{{ i.lemma }}" aria-label="発音を聞く">🔊</button></h1>
+<p class="lead">{{ i.ja }}</p>
+{% if not w.enriched %}<p class="notice warn small">この語の意味は英和辞書から自動で付けたものです。<a href="/generate">/enrich-lexicon</a> で TOEIC 向けの意味・例文に補強できます。</p>{% endif %}
+
+<section class="card">
+  <dl class="details">
+    {% if i.example %}<dt>例文</dt><dd><span class="en">{{ i.example }}</span>{% if i.example_ja %}<br>{{ i.example_ja }}{% endif %}</dd>{% endif %}
+    {% if i.collocations %}<dt>よく使う形</dt><dd class="en">{{ i.collocations | join(' / ') }}</dd>{% endif %}
+    {% if i.family %}<dt>派生語</dt><dd class="en">{{ i.family | join('、') }}</dd>{% endif %}
+    {% if i.other_senses %}<dt>他の意味</dt><dd>{{ i.other_senses | join(' / ') }}</dd>{% endif %}
+    {% if i.en %}<dt>英英</dt><dd class="en">{{ i.en }}</dd>{% endif %}
+    {% if i.ref_ja %}<dt>辞書</dt><dd class="muted">{{ i.ref_ja }}</dd>{% endif %}
+  </dl>
+</section>
+
+<section class="card">
+  <h2>段階ごとの記憶</h2>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>段階</th><th>状態</th><th class="r">記憶率</th><th class="r">記憶の持ち</th><th>次の復習</th><th class="r">復習</th><th class="r">忘れた</th></tr></thead>
+    <tbody>
+    {% for f in w.facets %}
+    <tr{% if not f.open %} class="muted"{% endif %}>
+      <td><strong>{{ f.name }}</strong><br><span class="small muted">{{ f.desc }}</span></td>
+      <td>{{ f.stage_ja }}</td>
+      <td class="r">{{ (f.recall_pct ~ '%') if f.recall_pct is not none else '—' }}</td>
+      <td class="r">{{ (f.stability ~ ' 日') if f.stability is not none else '—' }}</td>
+      <td>{{ f.due }}</td>
+      <td class="r">{{ f.reps }}</td>
+      <td class="r">{{ f.lapses }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="muted small">「英語」は意味のカードの記憶の持ちが 4 日、「用法」は英語のカードが 10 日を超えると解放されます。</p>
+</section>
+
+<section class="card">
+  <h2>この語で使える出題形式</h2>
+  <ul class="format-chips">
+    {% for f in w.formats %}<li class="{{ 'ok' if f.ok else 'ng' }}">{{ '✓' if f.ok else '—' }} {{ f.name }} <span class="small muted">{{ f.facet_ja }}</span></li>{% endfor %}
+  </ul>
+  {% if 'example' not in w.material %}<p class="muted small">例文が無いため、例文を使う形式は出ません（/enrich-lexicon で追加されます）。</p>{% endif %}
+</section>
+
+<section class="card">
+  <h2>解答の履歴</h2>
+  {% if w.history %}
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>日時</th><th>段階</th><th>形式</th><th>結果</th><th>答え</th><th class="r">秒</th></tr></thead>
+    <tbody>
+    {% for h in w.history %}
+    <tr><td class="nowrap">{{ h.at }}</td><td>{{ h.facet }}</td><td>{{ h.format }}</td>
+      <td class="{{ 'ok-ink' if h.correct else 'ng-ink' }}">{{ h.result }}{% if h.hinted %} <span class="small muted">ヒント</span>{% endif %}</td>
+      <td>{{ h.chosen or '' }}</td><td class="r">{{ h.sec if h.sec is not none else '—' }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}<p class="muted">まだ出題されていません。</p>{% endif %}
+</section>
+{% endblock %}

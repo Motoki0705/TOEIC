@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ kc.name }} | TOEIC Trainer{% endblock %}
+{% block main_class %}wrap narrow{% endblock %}
+{% block content %}
+<p><a href="/progress#grammar">← 学習状況</a></p>
+<h1>{{ kc.name }}</h1>
+<p><span class="status {{ view.status }}">{{ status_ja }}</span> <code class="muted">{{ kc.id }}</code></p>
+<section class="card">
+  <p class="lead">{{ kc.summary }}</p>
+  {% if kc.tips %}<ul>{% for t in kc.tips %}<li>{{ t }}</li>{% endfor %}</ul>{% endif %}
+</section>
+<section class="tiles">
+  <div class="tile"><p class="label">習熟度</p><p class="value">{{ (view.p * 100) | round | int }}<small>%</small></p>
+    <span class="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ (view.p * 100) | round | int }}" aria-label="習熟度"><span style="width: {{ (view.p * 100) | round(1) }}%"></span><i class="goal" style="left: 85%"></i></span></div>
+  <div class="tile"><p class="label">解答数</p><p class="value">{{ view.n }}</p><p class="sub">直近: {% for c in state.recent_list[-10:] %}{{ '○' if c else '×' }}{% else %}—{% endfor %}</p></div>
+  <div class="tile"><p class="label">問題数</p><p class="value">{{ view.items_total }}</p>{% if view.items_total == 0 %}<p class="sub"><a href="/generate">教材の生成</a>で作れます</p>{% endif %}</div>
+</section>
+{% if trend.n >= 2 %}
+<section class="card">
+  <h2>習熟度の推移（{{ trend.n }} 回の解答）</h2>
+  <div class="chart short">
+    <div class="plot">
+      {% for t in [0, 50, 85, 100] %}<span class="gl{{ ' goal' if t == 85 else '' }}" style="bottom: {{ t }}%"><em>{{ t }}%</em></span>{% endfor %}
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="ln s2" d="{{ trend.path }}" vector-effect="non-scaling-stroke"/></svg>
+    </div>
+  </div>
+  <p class="muted small">横軸は解答の回数です。破線が習熟の目安（85%）。</p>
+</section>
+{% endif %}
+{% if prereqs %}
+<section class="card"><h2>前提となる項目</h2>
+<ul class="meters">{% for p in prereqs %}<li><a href="/kcs/{{ p.id }}">{{ p.name }}</a><span class="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ p.pct }}" aria-label="{{ p.name }} の習熟度"><span style="width: {{ p.pct }}%"></span></span><span class="num">{{ p.pct }}%</span></li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% if dependents %}
+<section class="card"><h2>この項目の次に学ぶ項目</h2>
+<ul class="plain">{% for k in dependents %}<li><a href="/kcs/{{ k.id }}">{{ k.name }}</a></li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% if recent %}
+<section class="card"><h2>最近解いた問題</h2>
+<table><thead><tr><th></th><th>問題</th><th class="r">秒</th></tr></thead><tbody>
+{% for r in recent %}<tr><td>{{ '○' if r.correct else '×' }}</td><td class="stem">{{ r.stem }}</td><td class="r">{{ (r.response_ms / 1000) | round(1) if r.response_ms else '—' }}</td></tr>{% endfor %}
+</tbody></table>
+</section>
+{% endif %}
+{% endblock %}
