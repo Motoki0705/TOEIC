@@ -13,6 +13,7 @@ import json
 import math
 import sqlite3
 from dataclasses import dataclass
+from typing import Any
 
 from toeic.config import study_day
 from toeic.content.loader import Content
@@ -138,9 +139,13 @@ def update_elo(
     at: str,
     chosen_misconception: str | None = None,
     boost: float = 1.0,
+    y: float | None = None,
 ) -> dict[str, tuple[float, float]]:
-    """1 回の解答で KC の θ と問題の b を更新する。{kc: (更新前 p, 更新後 p)} を返す。"""
-    y = outcome(correct, response_ms)
+    """1 回の解答で KC の θ と問題の b を更新する。{kc: (更新前 p, 更新後 p)} を返す。
+
+    y（観測値 0〜1）を渡さなければ、正誤と解答時間から決める（リスニングは聞き直しの回数などから決めて渡す）。
+    """
+    y = outcome(correct, response_ms) if y is None else y
     b, n_item = get_item_b(conn, item_id, b_prior)
     changes: dict[str, tuple[float, float]] = {}
     share = 1.0 / max(1, len(kcs))
@@ -186,9 +191,17 @@ class KCView:
     status: str  # mastered | learning | ready | locked | no_items
 
 
-def kc_views(content: Content, states: dict[str, KCState]) -> dict[str, KCView]:
+def kc_views(
+    content: Content,
+    states: dict[str, KCState],
+    kcs: dict[str, Any] | None = None,
+    items_by_kc: dict[str, list[str]] | None = None,
+) -> dict[str, KCView]:
+    """KC ごとの習熟・前提の充足・優先度。既定は文法の KC（リスニングは content.lkcs と lquestions_by_skill を渡す）。"""
+    kcs = content.kcs if kcs is None else kcs
+    items_by_kc = content.items_by_kc if items_by_kc is None else items_by_kc
     views: dict[str, KCView] = {}
-    for kc_id, kc in content.kcs.items():
+    for kc_id, kc in kcs.items():
         s = states.get(kc_id, KCState(kc_id=kc_id, recent=[]))
         mastered = s.mastered_at is not None
         if kc.prerequisites:
@@ -196,7 +209,7 @@ def kc_views(content: Content, states: dict[str, KCState]) -> dict[str, KCView]:
             readiness = min(1.0, max(0.15, (min_p - 0.5) / (READY_P - 0.5)))
         else:
             readiness = 1.0
-        n_items = len(content.items_by_kc.get(kc_id, []))
+        n_items = len(items_by_kc.get(kc_id, []))
         priority = 0.0 if (mastered or n_items == 0) else kc.weight * (1 - s.p) * readiness
         if n_items == 0:
             status = "no_items"

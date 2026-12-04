@@ -77,14 +77,15 @@
   <section class="panel prog-activity">
     <header class="panel-head"><h2>解答数（30 日）</h2><button class="link-btn" type="button" data-detail="d-activity" aria-haspopup="dialog">表で見る ›</button></header>
     <div class="panel-body chart-fill">
-      <ul class="legend"><li><i class="sw s1"></i>単語</li><li><i class="sw s2"></i>文法</li></ul>
+      <ul class="legend"><li><i class="sw s1"></i>単語</li><li><i class="sw s2"></i>文法</li><li><i class="sw s3"></i>リスニング</li></ul>
       <div class="chart">
         <div class="plot">
           {% for t in p.activity_ticks %}<span class="gl" style="bottom: {{ t.pos }}%"><em>{{ t.label }}</em></span>{% endfor %}
-          <div class="bars in-plot" aria-label="直近 30 日の解答数（単語と文法）">
+          <div class="bars in-plot" aria-label="直近 30 日の解答数（単語・文法・リスニング）">
             {% for a in p.activity %}
-            <div class="bar-col" data-tip="{{ '今日' if loop.last else a.label }}: 単語 {{ a.vocab }}（新出 {{ a.new }} 語）・ 文法 {{ a.grammar }}{% if a.accuracy is not none %} ・ 正答率 {{ a.accuracy }}%{% endif %} ・ {{ a.minutes }} 分">
+            <div class="bar-col" data-tip="{{ '今日' if loop.last else a.label }}: 単語 {{ a.vocab }}（新出 {{ a.new }} 語）・ 文法 {{ a.grammar }} ・ リスニング {{ a.listening }}{% if a.accuracy is not none %} ・ 正答率 {{ a.accuracy }}%{% endif %} ・ {{ a.minutes }} 分">
               <span class="stack" style="height: {{ (100 * a.value / p.activity_top) | round(1) }}%">
+                {% if a.listening %}<span class="seg s3" style="flex-grow: {{ a.listening }}"></span>{% endif %}
                 {% if a.grammar %}<span class="seg s2" style="flex-grow: {{ a.grammar }}"></span>{% endif %}
                 {% if a.vocab %}<span class="seg s1" style="flex-grow: {{ a.vocab }}"></span>{% endif %}
               </span>
@@ -161,6 +162,33 @@
     </div>
   </section>
 </div>
+
+{% set l = p.listening %}
+<section class="panel prog-listening" id="listening-panel">
+  <header class="panel-head"><h2>リスニングの技能 <span class="info" tabindex="0" data-tip="解いた結果から推定した、各技能の問題（ふつうの難しさ）に正解できる確率です。縦線は身についた目安（85%）。" aria-label="グラフの読み方: 各技能のふつうの難しさの問題に正解できる確率。縦線は身についた目安 85%">?</span></h2>
+    <a class="link-btn" href="/study/listening">リスニングを始める ›</a></header>
+  <div class="panel-body">
+    {% if not l.sets_total %}
+    <p class="muted">リスニングの問題がまだありません。</p>
+    {% else %}
+    <p class="muted small">問題 {{ l.sets_total }} 問（音声がそろっているもの {{ l.sets_playable }} 問）・ 解答 {{ l.answered }} 回 ・ 全体の推定 {{ (100 * l.overall) | round | int }}%</p>
+    <div class="grid2">
+      {% for cat in l.categories %}
+      <div>
+        <h3>{{ cat.name }}</h3>
+        <ul class="meters">
+          {% for k in cat.skills %}{% set pct = (100 * k.p) | round | int %}
+          <li><span>{{ k.name }}{% if k.n == 0 %} <small class="muted">（未着手）</small>{% endif %}</span>
+            <span class="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ pct }}" aria-label="{{ k.name }} の推定"><span style="width: {{ pct }}%"></span><i class="goal" style="left: 85%"></i></span>
+            <span class="num">{{ pct if k.n else '—' }}{{ '%' if k.n }}</span></li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</section>
 
 {# ================================================================ 詳細（押すと右に出る） #}
 {% macro kc_table(rows) -%}
@@ -243,8 +271,8 @@
 
 <template id="d-activity" data-title="解答数（30 日）">
   <p class="muted small">単語は新出の導入を除いた解答数です。連続 {{ o.streak }} 日 ・ 累計 {{ o.answers }} 回 ・ 合計 {{ o.minutes }} 分。</p>
-  <table><thead><tr><th>日付</th><th class="r">単語</th><th class="r">新出</th><th class="r">文法</th><th class="r">正答率</th><th class="r">時間</th></tr></thead><tbody>
-  {% for a in p.activity | reverse if a.value or a.new %}<tr><td>{{ a.label }}</td><td class="r">{{ a.vocab }}</td><td class="r">{{ a.new }}</td><td class="r">{{ a.grammar }}</td><td class="r">{{ a.accuracy ~ '%' if a.accuracy is not none else '—' }}</td><td class="r">{{ a.minutes }} 分</td></tr>{% else %}<tr><td colspan="6" class="muted">まだ解答がありません</td></tr>{% endfor %}
+  <table><thead><tr><th>日付</th><th class="r">単語</th><th class="r">新出</th><th class="r">文法</th><th class="r">リスニング</th><th class="r">正答率</th><th class="r">時間</th></tr></thead><tbody>
+  {% for a in p.activity | reverse if a.value or a.new %}<tr><td>{{ a.label }}</td><td class="r">{{ a.vocab }}</td><td class="r">{{ a.new }}</td><td class="r">{{ a.grammar }}</td><td class="r">{{ a.listening }}</td><td class="r">{{ a.accuracy ~ '%' if a.accuracy is not none else '—' }}</td><td class="r">{{ a.minutes }} 分</td></tr>{% else %}<tr><td colspan="7" class="muted">まだ解答がありません</td></tr>{% endfor %}
   </tbody></table>
 </template>
 

@@ -72,28 +72,51 @@ def apply_attempt(conn: sqlite3.Connection, content: Content, settings: dict[str
             conn, kcs, item_id, prior, bool(row["correct"]), row["response_ms"], row["at"], misconception, boost
         )
         result["changes"] = changes
-        # 習熟の判定と、習熟した KC の復習カード
-        for kc in kcs:
-            s = mastery.get_kc_state(conn, kc)
-            cid = srs.kc_card_id(kc)
-            if s.mastered_at is None and mastery.is_mastered(s):
-                s.mastered_at = row["at"]
-                mastery.save_kc_state(conn, s)
-                if srs.get_card(conn, cid) is None:
-                    srs.create_card(conn, cid, "kc", kc, None, at)
-                    srs.review(conn, sched, cid, Rating.Good, at)
-                result.setdefault("mastered", []).append(kc)
-            elif s.mastered_at is not None and s.p < mastery.UNMASTER_P:
-                s.mastered_at = None
-                mastery.save_kc_state(conn, s)
-                result.setdefault("unmastered", []).append(kc)
-        if mode == "kc_review" and row["card_id"] and srs.get_card(conn, row["card_id"]) is not None:
-            rating = srs.rating_for("kc", bool(row["correct"]), row["response_ms"], bool(row["hinted"]))
-            card = srs.review(conn, sched, row["card_id"], rating, at)
-            result["due"] = iso(card.due)
+        _mastery_and_review(conn, kcs, row, sched, result)
+        return result
+
+    if kind == "listening":
+        from toeic.engine.listening import outcome
+        from toeic.models import split_question_id
+
+        parsed = split_question_id(row["item_id"])
+        rec = content.lsets.get(parsed[0]) if parsed else None
+        if parsed is None or rec is None or parsed[1] >= len(rec.set.questions):
+            return result  # 問題が削除された：ログは残すが状態には反映しない
+        q = rec.set.questions[parsed[1]]
+        if q.skill not in content.lkcs or row["hinted"]:
+            return result  # スクリプトを見てから答えたものは、聞き取りの実力の推定に使わない
+        y = outcome(bool(row["correct"]), int(payload.get("plays") or 1), float(payload.get("rate") or 1.0))
+        result["changes"] = mastery.update_elo(
+            conn, [q.skill], row["item_id"], q.difficulty_prior, bool(row["correct"]), row["response_ms"], row["at"], y=y
+        )
+        _mastery_and_review(conn, [q.skill], row, sched, result)
         return result
 
     return result
+
+
+def _mastery_and_review(conn: sqlite3.Connection, kcs: list[str], row: Any, sched: Any, result: dict[str, Any]) -> None:
+    """習熟の判定と、習熟した KC の復習カード（文法・リスニング共通）。"""
+    at = parse_iso(row["at"])
+    for kc in kcs:
+        s = mastery.get_kc_state(conn, kc)
+        cid = srs.kc_card_id(kc)
+        if s.mastered_at is None and mastery.is_mastered(s):
+            s.mastered_at = row["at"]
+            mastery.save_kc_state(conn, s)
+            if srs.get_card(conn, cid) is None:
+                srs.create_card(conn, cid, "kc", kc, None, at)
+                srs.review(conn, sched, cid, Rating.Good, at)
+            result.setdefault("mastered", []).append(kc)
+        elif s.mastered_at is not None and s.p < mastery.UNMASTER_P:
+            s.mastered_at = None
+            mastery.save_kc_state(conn, s)
+            result.setdefault("unmastered", []).append(kc)
+    if row["mode"] == "kc_review" and row["card_id"] and srs.get_card(conn, row["card_id"]) is not None:
+        rating = srs.rating_for("kc", bool(row["correct"]), row["response_ms"], bool(row["hinted"]))
+        card = srs.review(conn, sched, row["card_id"], rating, at)
+        result["due"] = iso(card.due)
 
 
 def rebuild(conn: sqlite3.Connection, content: Content, settings: dict[str, Any]) -> int:

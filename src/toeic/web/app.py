@@ -13,14 +13,14 @@ from urllib.parse import quote
 
 import markdown
 from fastapi import Depends, FastAPI, Form, HTTPException, Query, Request
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 
-from toeic import autostart, config, store
+from toeic import audio, autostart, config, store
 from toeic.content.loader import Content, ContentCache
-from toeic.engine import grammar, mastery, vocab
+from toeic.engine import grammar, listening, mastery, vocab
 from toeic.engine.apply import ensure_current
 from toeic.pipeline import generation_plan
 from toeic.web import views
@@ -92,10 +92,15 @@ def dashboard(
 
 
 @app.get("/study/{kind}", response_class=HTMLResponse)
-def study(request: Request, kind: str, mode: str = "practice", conn=Depends(get_conn)):
-    if kind not in ("vocab", "grammar"):
+def study(request: Request, kind: str, mode: str = "practice", conn=Depends(get_conn), content: Content = Depends(get_content)):
+    if kind not in ("vocab", "grammar", "listening"):
         raise HTTPException(404)
     settings = store.get_settings(conn)
+    if kind == "listening":
+        return _render(
+            request, "listening.html", kind=kind, size=settings["listening_session_size"], s=settings,
+            l=listening.summary(conn, content, settings), speeds=listening.SPEEDS,
+        )
     size = settings["session_size"] if kind == "vocab" else settings["grammar_session_size"]
     title = {"vocab": "単語", "grammar": "文法（Part 5）"}[kind]
     if kind == "grammar" and mode == "diagnostic":
@@ -200,9 +205,15 @@ def settings_post(
     grammar_session_size: int = Form(...),
     vocab_decks: str = Form(...),
     grammar_target: float = Form(0.72),
+    listening_session_size: int = Form(10),
+    listening_target: float = Form(0.72),
+    listening_speed: float = Form(1.0),
+    listening_replay: str = Form("free"),
+    listening_accents: list[str] = Form(["us", "uk", "ca", "au"]),
     conn=Depends(get_conn),
 ):
     decks = [d.strip() for d in vocab_decks.replace("\n", ",").split(",") if d.strip()]
+    accents = [a for a in ("us", "uk", "ca", "au") if a in listening_accents]
     store.save_settings(
         conn,
         {
@@ -211,6 +222,11 @@ def settings_post(
             "grammar_session_size": max(5, min(grammar_session_size, 100)),
             "vocab_decks": decks or ["tsl"],
             "grammar_target": max(0.5, min(grammar_target, 0.9)),
+            "listening_session_size": max(3, min(listening_session_size, 50)),
+            "listening_target": max(0.5, min(listening_target, 0.9)),
+            "listening_speed": min(listening.SPEEDS, key=lambda v: abs(v - listening_speed)),
+            "listening_replay": "once" if listening_replay == "once" else "free",
+            "listening_accents": accents or ["us", "uk", "ca", "au"],
         },
     )
     return RedirectResponse("/settings?saved=1", status_code=303)
@@ -284,6 +300,18 @@ class Flag(BaseModel):
     note: str | None = None
 
 
+class ListeningAnswer(BaseModel):
+    token: str
+    answers: list[int | str | None] = []
+    plays: int = 1
+    rate: float = 1.0
+    ms: int | None = None
+
+
+class Token(BaseModel):
+    token: str
+
+
 @app.get("/api/vocab/next")
 def api_vocab_next(audio: bool = False, conn=Depends(get_conn), content: Content = Depends(get_content)):
     settings = store.get_settings(conn)
@@ -324,9 +352,78 @@ def api_grammar_answer(body: GrammarAnswer, conn=Depends(get_conn), content: Con
         return JSONResponse({"error": str(e)}, status_code=409)
 
 
+@app.get("/api/listening/next")
+def api_listening_next(exclude: str | None = None, conn=Depends(get_conn), content: Content = Depends(get_content)):
+    return listening.next_question(conn, content, store.get_settings(conn), config.utcnow(), exclude_set=exclude)
+
+
+@app.post("/api/listening/script")
+def api_listening_script(body: Token, conn=Depends(get_conn), content: Content = Depends(get_content)):
+    try:
+        return listening.script(conn, content, body.token)
+    except LookupError as e:
+        return JSONResponse({"error": str(e)}, status_code=409)
+
+
+@app.post("/api/listening/answer")
+def api_listening_answer(body: ListeningAnswer, conn=Depends(get_conn), content: Content = Depends(get_content)):
+    try:
+        return listening.answer(
+            conn, content, store.get_settings(conn), body.token, config.utcnow(),
+            answers=body.answers[:10], plays=body.plays, rate=body.rate, response_ms=body.ms,
+        )
+    except LookupError as e:
+        return JSONResponse({"error": str(e)}, status_code=409)
+
+
+@app.get("/api/listening/fetch")
+def api_listening_fetch_status():
+    return audio.FETCH.snapshot()
+
+
+@app.post("/api/listening/fetch")
+def api_listening_fetch(request: Request, content: Content = Depends(get_content)):
+    """音声パック（GitHub Releases）のダウンロードを裏で始める。"""
+    _same_origin(request)
+    state = audio.FETCH
+    with state.lock:
+        if state.running:
+            return state.snapshot()
+        needed = {c.key for sid, r in content.lsets.items() if r.set.status == "approved" for c in content.lclips.get(sid, [])}
+        names = sorted(audio.missing_packs(needed, content.audio_manifest))
+        if not names:
+            return {**state.snapshot(), "message": "ダウンロードする音声はありません"}
+        state.running, state.error, state.message = True, "", "ダウンロードを始めます"
+
+    def run() -> None:
+        try:
+            audio.fetch_packs(content.audio_packs, content.audio_manifest, names, state=state)
+        except Exception as e:  # 画面に理由を出す
+            log.exception("音声パックをダウンロードできませんでした")
+            state.error = f"ダウンロードできませんでした: {e}"
+        finally:
+            audio.remove_partial_files()
+            state.running = False
+
+    threading.Thread(target=run, daemon=True).start()
+    return state.snapshot()
+
+
+@app.get("/audio/{name}")
+def audio_file(name: str):
+    key = name.removesuffix(audio.AUDIO_EXT)
+    if not name.endswith(audio.AUDIO_EXT) or not audio.KEY_RE.fullmatch(key):
+        raise HTTPException(404)
+    path = audio.clip_path(key)
+    if not path.is_file():
+        raise HTTPException(404)
+    # ファイル名は中身（モデル・声・英文）から決まるので、ずっとキャッシュしてよい
+    return FileResponse(path, media_type="audio/mpeg", headers={"Cache-Control": "public, max-age=31536000, immutable"})
+
+
 @app.post("/api/items/{item_id}/flag")
 def api_flag(item_id: str, body: Flag, conn=Depends(get_conn), content: Content = Depends(get_content)):
-    if item_id not in content.items:
+    if item_id not in content.items and item_id not in content.lsets:
         raise HTTPException(404)
     grammar.flag_item(conn, item_id, (body.note or "")[:500] or None, config.utcnow())
     return {"ok": True}

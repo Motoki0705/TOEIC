@@ -110,8 +110,9 @@ class KC(Strict):
     @field_validator("id")
     @classmethod
     def _id_format(cls, v: str) -> str:
-        if not re.fullmatch(r"g\.[a-z_]+\.[a-z0-9_]+", v):
-            raise ValueError(f"KC id は g.<category>.<name> 形式にしてください: {v!r}")
+        # g.: 文法（content/grammar/kc_graph.yaml）、l.: リスニング（content/listening/skills.yaml）
+        if not re.fullmatch(r"[gl]\.[a-z0-9_]+\.[a-z0-9_]+", v):
+            raise ValueError(f"KC id は g.<category>.<name>（リスニングは l.<category>.<name>）形式にしてください: {v!r}")
         return v
 
 
@@ -195,3 +196,146 @@ def item_id_for(item_type: str, stem: str) -> str:
     prefix = {"part5_grammar": "g", "part5_vocab": "v", "vocab_cloze": "c"}[item_type]
     digest = hashlib.sha1(normalize_stem(stem).encode()).hexdigest()[:10]
     return f"{prefix}-{digest}"
+
+
+# --------------------------------------------------------------------------- リスニング
+
+ListeningType = Literal["lc_short", "lc_dictation", "part2", "part3", "part4"]
+Accent = Literal["us", "uk", "ca", "au"]
+Gender = Literal["female", "male"]
+
+ACCENT_JA: dict[str, str] = {"us": "米", "uk": "英", "ca": "加", "au": "豪"}
+LISTENING_TYPE_JA: dict[str, str] = {
+    "lc_short": "短い文",
+    "lc_dictation": "書き取り",
+    "part2": "応答問題（Part 2）",
+    "part3": "会話（Part 3）",
+    "part4": "説明文（Part 4）",
+}
+# 種類ごとの話し手の数・発話の数・設問の数・選択肢の数
+_LC_RULES: dict[str, dict[str, tuple[int, int] | int]] = {
+    "lc_short": {"speakers": (1, 1), "lines": (1, 1), "questions": (1, 1), "choices": 4},
+    "lc_dictation": {"speakers": (1, 1), "lines": (1, 1), "questions": (1, 1), "choices": 0},
+    "part2": {"speakers": (2, 2), "lines": (1, 1), "questions": (1, 1), "choices": 3},
+    "part3": {"speakers": (2, 3), "lines": (4, 14), "questions": (3, 3), "choices": 4},
+    "part4": {"speakers": (1, 1), "lines": (2, 10), "questions": (3, 3), "choices": 4},
+}
+
+
+class Speaker(Strict):
+    accent: Accent
+    gender: Gender
+    role: str | None = None  # 例: "receptionist"（作成役のメモ。音声には使わない）
+
+
+class Line(Strict):
+    """1 つの発話（音声は発話ごとに作る）。"""
+
+    speaker: str
+    text: str = Field(min_length=1)  # 表示用の英文
+    say: str | None = None  # 読み上げ用（数字・記号を語で書いたもの）。無ければ text を読む
+
+    @property
+    def spoken(self) -> str:
+        return self.say or self.text
+
+
+class ListeningQuestion(Strict):
+    skill: str  # リスニングの KC（l.*）
+    question: str | None = None  # 英語の設問（Part 3・4）
+    question_ja: str | None = None
+    choices: list[str] = []  # lc_short は日本語 4 つ、Part 2 は話される応答 3 つ、Part 3・4 は英語 4 つ
+    choices_say: list[str] = []  # Part 2 の応答の読み上げ用（数字などを語で書いたもの）。無ければ choices を読む
+    answer: int | None = None
+    blank: str | None = None  # 書き取り: 発話の一部を ------- にした文
+    answer_text: str | None = None  # 書き取り: 空欄に入る語句
+    accept: list[str] = []  # 書き取り: 正解として認める別の書き方（数字・語など）
+    explanation_ja: str = Field(min_length=1)
+    difficulty_prior: float = Field(default=0.0, ge=-3, le=3)
+
+
+class ListeningSet(Strict):
+    """1 つの音声（発話の並び）と、それについての設問。"""
+
+    id: str | None = None
+    type: ListeningType
+    speakers: dict[str, Speaker]
+    lines: list[Line] = Field(min_length=1)
+    responder: str | None = None  # Part 2: 応答（選択肢）を読む話し手
+    questions: list[ListeningQuestion] = Field(min_length=1)
+    translation_ja: str = Field(min_length=1)  # 音声全体の和訳（Part 2 は質問と正解の応答）
+    provenance: Provenance
+    status: ItemStatus = "draft"
+
+    @model_validator(mode="after")
+    def _check(self) -> ListeningSet:
+        rule = _LC_RULES[self.type]
+        lo, hi = rule["speakers"]  # type: ignore[misc]
+        if not lo <= len(self.speakers) <= hi:
+            raise ValueError(f"{self.type} の話し手は {lo}〜{hi} 人です（{len(self.speakers)} 人）")
+        lo, hi = rule["lines"]  # type: ignore[misc]
+        if not lo <= len(self.lines) <= hi:
+            raise ValueError(f"{self.type} の発話は {lo}〜{hi} 個です（{len(self.lines)} 個）")
+        lo, hi = rule["questions"]  # type: ignore[misc]
+        if not lo <= len(self.questions) <= hi:
+            raise ValueError(f"{self.type} の設問は {lo}〜{hi} 問です（{len(self.questions)} 問）")
+        for ln in self.lines:
+            if ln.speaker not in self.speakers:
+                raise ValueError(f"発話の話し手 {ln.speaker!r} が speakers にありません")
+        if self.type == "part3" and len({ln.speaker for ln in self.lines}) != len(self.speakers):
+            raise ValueError("part3 は全員が少なくとも 1 回話してください")
+        if self.type == "part2":
+            if self.responder not in self.speakers or self.responder == self.lines[0].speaker:
+                raise ValueError("part2 は responder に、質問した人とは別の話し手を指定してください")
+        elif self.responder is not None:
+            raise ValueError("responder は part2 だけで使います")
+        n_choices = rule["choices"]
+        for i, q in enumerate(self.questions, start=1):
+            where = f"設問 {i}"
+            if not q.skill.startswith("l."):
+                raise ValueError(f"{where}: skill はリスニングの KC（l.*）にしてください: {q.skill}")
+            if self.type == "lc_dictation":
+                if q.choices or q.answer is not None:
+                    raise ValueError(f"{where}: 書き取りには choices・answer を付けません")
+                if not q.blank or q.blank.count(BLANK) != 1 or not q.answer_text:
+                    raise ValueError(f"{where}: 書き取りには blank（{BLANK!r} を 1 つ）と answer_text が必要です")
+                filled = q.blank.replace(BLANK, q.answer_text)
+                if _norm_words(filled) != _norm_words(self.lines[0].text):
+                    raise ValueError(f"{where}: blank に answer_text を入れた文が発話と一致しません")
+                continue
+            if q.blank or q.answer_text or q.accept:
+                raise ValueError(f"{where}: blank・answer_text・accept は書き取りだけで使います")
+            if len(q.choices) != n_choices:
+                raise ValueError(f"{where}: 選択肢は {n_choices} つにしてください")
+            norm = [c.strip().lower() for c in q.choices]
+            if any(not c for c in norm) or len(set(norm)) != len(norm):
+                raise ValueError(f"{where}: 空の選択肢・重複した選択肢があります")
+            if q.answer is None or not 0 <= q.answer < n_choices:
+                raise ValueError(f"{where}: answer は 0〜{n_choices - 1} にしてください")
+            if q.choices_say and (self.type != "part2" or len(q.choices_say) != len(q.choices)):
+                raise ValueError(f"{where}: choices_say は part2 で、choices と同じ数だけ書きます")
+            if self.type in ("part3", "part4") and not q.question:
+                raise ValueError(f"{where}: {self.type} には英語の設問（question）が必要です")
+        return self
+
+    def content_id(self) -> str:
+        return listening_id_for(self.type, [ln.text for ln in self.lines])
+
+    def question_id(self, index: int) -> str:
+        """設問ごとの id（解答ログの item_id・難易度 b の単位）。"""
+        return f"{self.id or self.content_id()}#{index + 1}"
+
+
+def _norm_words(s: str) -> list[str]:
+    return normalize_stem(s).split()
+
+
+def listening_id_for(set_type: str, texts: list[str]) -> str:
+    digest = hashlib.sha1((set_type + "|" + " / ".join(normalize_stem(t) for t in texts)).encode()).hexdigest()[:10]
+    return f"l-{digest}"
+
+
+def split_question_id(item_id: str) -> tuple[str, int] | None:
+    """"l-xxxx#2" → ("l-xxxx", 1)。リスニングの設問 id でなければ None。"""
+    m = re.fullmatch(r"(l-[0-9a-f]{10})#(\d+)", item_id or "")
+    return (m.group(1), int(m.group(2)) - 1) if m else None

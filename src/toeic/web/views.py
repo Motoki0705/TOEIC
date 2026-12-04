@@ -10,7 +10,7 @@ from typing import Any
 
 from toeic.config import TZ, study_day, study_day_start
 from toeic.content.loader import Content
-from toeic.engine import formats, mastery, srs, vocab
+from toeic.engine import formats, listening, mastery, srs, vocab
 from toeic.engine.common import humanize_interval, iso, parse_iso
 from toeic.models import POS_JA
 
@@ -136,6 +136,7 @@ def _activity(conn: sqlite3.Connection, now: datetime, days: int = 30) -> list[d
                       SUM(CASE WHEN kind='vocab' AND mode NOT IN ('intro','intro_known') THEN 1 ELSE 0 END) AS v,
                       SUM(CASE WHEN kind='vocab' AND mode IN ('intro','intro_known') THEN 1 ELSE 0 END) AS new,
                       SUM(CASE WHEN kind='grammar' THEN 1 ELSE 0 END) AS g,
+                      SUM(CASE WHEN kind='listening' THEN 1 ELSE 0 END) AS l,
                       SUM(CASE WHEN mode NOT IN ('intro','intro_known') THEN correct ELSE 0 END) AS c,
                       SUM(CASE WHEN mode NOT IN ('intro','intro_known') THEN 1 ELSE 0 END) AS n,
                       SUM(COALESCE(response_ms, 0)) AS ms
@@ -154,6 +155,7 @@ def _activity(conn: sqlite3.Connection, now: datetime, days: int = 30) -> list[d
                 "vocab": r["v"] if r else 0,
                 "new": r["new"] if r else 0,
                 "grammar": r["g"] if r else 0,
+                "listening": r["l"] if r else 0,
                 "value": n,
                 "minutes": round((r["ms"] or 0) / 60000) if r else 0,
                 "accuracy": round(100 * r["c"] / n) if r and n else None,
@@ -227,7 +229,7 @@ def dashboard_data(conn: sqlite3.Connection, content: Content, settings: dict[st
     states = mastery.load_kc_states(conn)
     views = mastery.kc_views(content, states)
     frontier = sorted((v for v in views.values() if v.priority > 0), key=lambda v: -v.priority)[:5]
-    kc_due = conn.execute("SELECT COUNT(*) FROM cards WHERE kind='kc' AND due<=?", (iso(now),)).fetchone()[0]
+    kc_due = conn.execute("SELECT COUNT(*) FROM cards WHERE kind='kc' AND ref LIKE 'g.%' AND due<=?", (iso(now),)).fetchone()[0]
     forecast = _forecast(conn, now)
     stage_counts = dict.fromkeys(srs.STAGE_JA, 0)
     for r in conn.execute("SELECT state, stability FROM cards WHERE kind='vocab' AND facet='recognize'"):
@@ -259,6 +261,7 @@ def dashboard_data(conn: sqlite3.Connection, content: Content, settings: dict[st
                 {"id": s, "name": name, "mark": STATUS_MARK[s], "n": status_n[s]} for s, name in STATUS_JA.items() if status_n.get(s)
             ],
         },
+        "listening": listening.summary(conn, content, settings),
         "forecast": forecast,
         "forecast_max": max([f["value"] for f in forecast] + [1]),
         # 以下はクリックで開く詳細用
@@ -309,7 +312,7 @@ def _stage_history(conn: sqlite3.Connection, days: list[date]) -> list[dict[str,
 
 def _grammar_history(conn: sqlite3.Connection, content: Content, days: list[date]) -> list[float | None]:
     """各日の終わりの時点の、Part 5 文法の予測正答率（%）。解き始める前の日は None。"""
-    logs = conn.execute("SELECT kc_id, study_day, theta FROM kc_log ORDER BY id").fetchall()
+    logs = conn.execute("SELECT kc_id, study_day, theta FROM kc_log WHERE kc_id LIKE 'g.%' ORDER BY id").fetchall()
     if not logs:
         return [None] * len(days)
     first = logs[0]["study_day"]
@@ -491,7 +494,9 @@ def progress_data(
     weak = [w for w in word_rows(conn, content, settings, now, status="weak", limit=8)[0]]
 
     groups = kc_rows(content, states)
+    lsum = listening.summary(conn, content, settings)
     return {
+        "listening": lsum,
         "overview": {
             "introduced": len(rec_cards),
             "deck_total": len(queue),
@@ -677,9 +682,9 @@ def generation_status(conn: sqlite3.Connection, content: Content, settings: dict
     flagged: dict[str, dict[str, Any]] = {}
     for r in conn.execute("SELECT item_id, at, note FROM item_flags WHERE resolved=0 ORDER BY id"):
         rec = content.items.get(r["item_id"])
-        f = flagged.setdefault(
-            r["item_id"], {"id": r["item_id"], "stem": rec.item.stem if rec else "（教材から削除済み）", "notes": []}
-        )
+        lrec = content.lsets.get(r["item_id"])
+        stem = rec.item.stem if rec else ("［リスニング］" + lrec.set.lines[0].text) if lrec else "（教材から削除済み）"
+        f = flagged.setdefault(r["item_id"], {"id": r["item_id"], "stem": stem, "notes": []})
         if r["note"]:
             f["notes"].append(r["note"])
 
@@ -714,6 +719,11 @@ def generation_status(conn: sqlite3.Connection, content: Content, settings: dict
             "formats": fmt_rows,
         },
         "flagged": list(flagged.values()),
+        "listening": {
+            "plan": pipeline.listening_plan(conn, content),
+            "audio": listening.summary(conn, content, settings),
+            "pool_target": pipeline.LISTEN_POOL_TARGET,
+        },
         "constants": {
             "pool_target": pipeline.POOL_TARGET,
             "per_kc": pipeline.PER_KC_DEFAULT,

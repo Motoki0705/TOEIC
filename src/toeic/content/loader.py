@@ -5,6 +5,9 @@
   2. content/lexicon/enrich/*.jsonl … サブエージェントによる補強（品詞・TOEIC での意味・派生語）
   3. var/custom.yaml                … 自分で追加した語（git 管理外）
   4. var/books/<id>/words.tsv       … 自分の本の語リスト（git 管理外）
+
+リスニング（content/listening/）: skills.yaml（技能の KC）、sets/*.jsonl（音声の台本と設問）、
+voices.yaml（声の設定）、audio.jsonl と packs.json（音声ファイルの一覧と音声パック）。
 """
 
 from __future__ import annotations
@@ -19,6 +22,7 @@ import yaml
 from pydantic import ValidationError
 
 from toeic import config
+from toeic.audio import Clip, ClipInfo, PackInfo, VoiceConfig, clips_for
 from toeic.models import (
     KC,
     Item,
@@ -26,6 +30,7 @@ from toeic.models import (
     KCGraph,
     Lexeme,
     LexemeOverlay,
+    ListeningSet,
     Sense,
     lexeme_id,
 )
@@ -37,6 +42,13 @@ LEXICON_BASE_ORDER = ["ngsl", "nawl", "tsl"]
 @dataclass
 class ItemRecord:
     item: Item
+    path: Path
+    line: int
+
+
+@dataclass
+class ListeningRecord:
+    set: ListeningSet
     path: Path
     line: int
 
@@ -58,6 +70,16 @@ class Content:
     items_by_kc: dict[str, list[str]] = field(default_factory=dict)
     items_by_sense: dict[str, list[str]] = field(default_factory=dict)
     books: dict[str, Book] = field(default_factory=dict)
+    # リスニング
+    lcategories: list[KCCategory] = field(default_factory=list)
+    lkcs: dict[str, KC] = field(default_factory=dict)
+    lsets: dict[str, ListeningRecord] = field(default_factory=dict)
+    # 技能 → 設問 id（"l-xxxx#1"）。出題できる（approved の）問題だけ
+    lquestions_by_skill: dict[str, list[str]] = field(default_factory=dict)
+    voices: VoiceConfig | None = None
+    lclips: dict[str, list[Clip]] = field(default_factory=dict)  # 問題 id → 再生する順のクリップ
+    audio_manifest: dict[str, ClipInfo] = field(default_factory=dict)
+    audio_packs: dict[str, PackInfo] = field(default_factory=dict)
     errors: list[str] = field(default_factory=list)
 
     def decks(self) -> dict[str, int]:
@@ -271,6 +293,61 @@ def _load_items(root: Path, content: Content) -> None:
             content.items[item.id] = ItemRecord(item=item, path=path, line=line)
 
 
+def _load_listening(root: Path, content: Content) -> None:
+    ldir = root / "listening"
+    if not ldir.is_dir():
+        return
+    errors = content.errors
+    path = ldir / "skills.yaml"
+    if path.exists():
+        try:
+            graph = KCGraph.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")) or {})
+        except ValidationError as e:
+            errors.append(_fmt_validation(path, "-", e))
+        else:
+            content.lcategories = graph.categories
+            for kc in graph.kcs:
+                if kc.id in content.lkcs:
+                    errors.append(f"{path}: KC id が重複しています: {kc.id}")
+                content.lkcs[kc.id] = kc
+    path = ldir / "voices.yaml"
+    if path.exists():
+        try:
+            content.voices = VoiceConfig.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")) or {})
+        except ValidationError as e:
+            errors.append(_fmt_validation(path, "-", e))
+    for path in sorted((ldir / "sets").glob("*.jsonl")):
+        for line, row in _read_jsonl(path, errors):
+            try:
+                ls = ListeningSet.model_validate(row)
+            except ValidationError as e:
+                errors.append(_fmt_validation(path, line, e))
+                continue
+            if ls.id is None:
+                ls.id = ls.content_id()
+            if ls.id in content.lsets:
+                other = content.lsets[ls.id]
+                errors.append(f"{path}:{line}: 問題 id {ls.id} が {other.path}:{other.line} と重複しています")
+                continue
+            content.lsets[ls.id] = ListeningRecord(set=ls, path=path, line=line)
+    path = ldir / "audio.jsonl"
+    if path.exists():
+        for line, row in _read_jsonl(path, errors):
+            try:
+                info = ClipInfo.model_validate(row)
+            except ValidationError as e:
+                errors.append(_fmt_validation(path, line, e))
+                continue
+            content.audio_manifest[info.key] = info
+    path = ldir / "packs.json"
+    if path.exists():
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            content.audio_packs = {k: PackInfo.model_validate(v) for k, v in data.items()}
+        except (json.JSONDecodeError, ValidationError, AttributeError) as e:
+            errors.append(f"{path}: 読めません: {e}")
+
+
 def _index(content: Content) -> None:
     for lx in content.lexemes.values():
         for s in lx.senses:
@@ -282,6 +359,16 @@ def _index(content: Content) -> None:
             content.items_by_kc.setdefault(k, []).append(iid)
         for s in rec.item.senses:
             content.items_by_sense.setdefault(s, []).append(iid)
+    for sid, rec in content.lsets.items():
+        if content.voices is not None:
+            try:
+                content.lclips[sid] = clips_for(rec.set, content.voices)
+            except KeyError as e:  # voices.yaml に無い訛り・性別・種類
+                content.errors.append(f"{rec.path}:{rec.line}: 声を割り当てられません（voices.yaml に {e} がありません）")
+        if rec.set.status != "approved":
+            continue
+        for i, q in enumerate(rec.set.questions):
+            content.lquestions_by_skill.setdefault(q.skill, []).append(f"{sid}#{i + 1}")
 
 
 def load_content(root: Path | None = None, user_dir: Path | None = None) -> Content:
@@ -294,6 +381,7 @@ def load_content(root: Path | None = None, user_dir: Path | None = None) -> Cont
     _load_books(user_dir / "books", content)
     _load_kcs(root, content)
     _load_items(root, content)
+    _load_listening(root, content)
     _index(content)
     return content
 
@@ -305,7 +393,7 @@ def _signature(root: Path, user_dir: Path) -> tuple:
     files = [*root.rglob("*"), *(user_dir / "books").rglob("*"), user_dir / "custom.yaml"]
     sig = []
     for p in sorted(files):
-        if p.is_file() and p.suffix in {".jsonl", ".yaml", ".yml", ".tsv"}:
+        if p.is_file() and p.suffix in {".jsonl", ".yaml", ".yml", ".tsv", ".json"}:
             st = p.stat()
             sig.append((str(p), st.st_mtime_ns, st.st_size))
     return tuple(sig)

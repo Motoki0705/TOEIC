@@ -378,3 +378,185 @@ def new_batch_id(slug: str) -> str:
 
     slug = re.sub(r"[^a-z0-9]+", "-", slug.lower()).strip("-")[:30] or "batch"
     return datetime.now(config.TZ).strftime("%Y%m%d-%H%M%S") + "-" + slug
+
+
+# --------------------------------------------------------------------------- リスニング
+
+LISTEN_POOL_TARGET = 10  # 各技能で「まだ解いていない設問」をこの数だけ保つ
+# 種類ごとの目安の語数（警告だけ。TOEIC の公式問題の長さから）
+LISTEN_WORDS = {"lc_short": (5, 18), "lc_dictation": (6, 22), "part2": (3, 16), "part3": (70, 170), "part4": (70, 170)}
+_DIGIT = re.compile(r"\d")
+
+
+def listening_plan(conn: sqlite3.Connection, content: Content) -> list[dict[str, Any]]:
+    """技能ごとの、まだ解いていない設問の数と不足数。"""
+    attempted = {r[0] for r in conn.execute("SELECT DISTINCT item_id FROM attempts WHERE kind='listening'")}
+    out = []
+    for kc_id, kc in content.lkcs.items():
+        qids = content.lquestions_by_skill.get(kc_id, [])
+        unseen = sum(1 for q in qids if q not in attempted)
+        out.append(
+            {"skill": kc_id, "name": kc.name, "total": len(qids), "unseen": unseen,
+             "need": max(0, LISTEN_POOL_TARGET - unseen)}
+        )
+    return out
+
+
+def _to_set(row: dict, batch: str, generator: str):
+    from toeic.models import ListeningSet
+
+    row = {k: v for k, v in row.items() if k not in ("id", "status", "provenance")}
+    row["provenance"] = Provenance(generator=generator, batch=batch, created_at=date.today())
+    ls = ListeningSet.model_validate(row)
+    ls.id = ls.content_id()
+    return ls
+
+
+def _set_text(ls) -> str:
+    texts = [ln.text for ln in ls.lines]
+    for q in ls.questions:
+        texts += q.choices
+    return " ".join(texts)
+
+
+def check_listening(content: Content, path: Path) -> dict[str, Any]:
+    errors: list[dict] = []
+    warnings: list[dict] = []
+    seen: dict[str, int] = {}
+    bank = [(sid, _tokens(" ".join(ln.text for ln in rec.set.lines))) for sid, rec in content.lsets.items()]
+    n = 0
+    for line, row, err in _draft_rows(path):
+        if err:
+            errors.append({"line": line, "msg": err})
+            continue
+        n += 1
+        try:
+            ls = _to_set(row, "check", "check")
+        except ValidationError as e:
+            msg = "; ".join(f"{'.'.join(map(str, x['loc'])) or '-'}: {x['msg']}" for x in e.errors())
+            errors.append({"line": line, "msg": msg})
+            continue
+        for q in ls.questions:
+            if q.skill not in content.lkcs:
+                errors.append({"line": line, "msg": f"未定義の技能 {q.skill}"})
+        if ls.id in content.lsets:
+            errors.append({"line": line, "msg": f"既存の問題と同じ英文です（{ls.id}）"})
+        if ls.id in seen:
+            errors.append({"line": line, "msg": f"{seen[ls.id]} 行目と同じ英文です"})
+        seen[ls.id] = line
+        # 数字・記号は読み方を決めておく（TTS の読み違いで正解が変わらないように）
+        for i, ln in enumerate(ls.lines, start=1):
+            if _DIGIT.search(ln.spoken):
+                errors.append({"line": line, "msg": f"発話 {i} の読み上げに数字があります。say に語で書いてください（例: 8:45 → eight forty-five）"})
+        if ls.type == "part2":
+            q = ls.questions[0]
+            for i, c in enumerate(q.choices_say or q.choices):
+                if _DIGIT.search(c):
+                    errors.append({"line": line, "msg": f"応答 {'ABC'[i]} の読み上げに数字があります。choices_say に語で書いてください"})
+        lo, hi = LISTEN_WORDS[ls.type]
+        words = len(" ".join(ln.text for ln in ls.lines).split())
+        if not lo <= words <= hi:
+            warnings.append({"line": line, "msg": f"発話が合計 {words} 語です（{ls.type} の目安は {lo}〜{hi} 語）"})
+        toks = _tokens(" ".join(ln.text for ln in ls.lines))
+        for sid, other in bank:
+            jac = len(toks & other) / max(1, len(toks | other))
+            if jac >= 0.7:
+                warnings.append({"line": line, "msg": f"既存の問題 {sid} とよく似ています（類似度 {jac:.2f}）"})
+                break
+    return {"ok": not errors, "count": n, "errors": errors, "warnings": warnings}
+
+
+def blind_listening(path: Path, out: Path) -> int:
+    """検証役に渡す版：発話（だれが何を言ったか）と設問・選択肢だけ。正解・解説・技能・和訳は伏せる。"""
+    rows = [(line, row) for line, row, err in _draft_rows(path) if row is not None]
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("w", encoding="utf-8") as f:
+        for line, row in rows:
+            speakers = {k: (v or {}).get("gender") for k, v in (row.get("speakers") or {}).items()}
+            qs = []
+            for q in row.get("questions") or []:
+                if row.get("type") == "lc_dictation":
+                    qs.append({"blank": q.get("blank")})
+                elif row.get("type") == "part2":
+                    qs.append({"responses": q.get("choices")})
+                else:
+                    qs.append({k: q.get(k) for k in ("question", "choices") if q.get(k) is not None})
+            f.write(json.dumps({
+                "n": line, "type": row.get("type"), "speakers": speakers,
+                "transcript": [{"speaker": ln.get("speaker"), "text": ln.get("text")} for ln in row.get("lines") or []],
+                **({"responder": row.get("responder")} if row.get("type") == "part2" else {}),
+                "questions": qs,
+            }, ensure_ascii=False) + "\n")
+    return len(rows)
+
+
+def _listening_reject_reason(ls, v: dict | None) -> str | None:
+    if v is None:
+        return "検証結果がありません"
+    if v.get("natural") is False:
+        return f"英文が不自然: {v.get('issues', '')}"
+    answers = v.get("answers") or []
+    if len(answers) != len(ls.questions):
+        return f"検証結果の設問の数が違います（{len(answers)} / {len(ls.questions)}）"
+    for i, (q, a) in enumerate(zip(ls.questions, answers, strict=True), start=1):
+        if ls.type != "lc_dictation" and a.get("chosen") != q.answer:
+            return f"設問 {i}: 検証者は {a.get('chosen')} を選択（想定の正解は {q.answer}）"
+        if not a.get("unique", False):
+            return f"設問 {i}: 正解が一つに定まらない: {a.get('issues', '')}"
+        if int(a.get("confidence", 0) or 0) < 3:
+            return f"設問 {i}: 検証者の確信度が低い（{a.get('confidence')}）"
+    return None
+
+
+def reconcile_listening(
+    content: Content,
+    draft: Path,
+    verdict: Path,
+    batch: str,
+    generator: str = "subagent:toeic-listening-writer",
+    verifier: str = "subagent:toeic-listening-verifier",
+    content_dir: Path | None = None,
+) -> dict[str, Any]:
+    content_dir = content_dir or config.CONTENT_DIR
+    verdicts = {int(v["n"]): v for _, v, _err in _draft_rows(verdict) if v is not None and "n" in v}
+    accepted, rejected = [], []
+    taken = set(content.lsets)
+    for line, row, err in _draft_rows(draft):
+        if row is None:
+            rejected.append({"line": line, "reason": err})
+            continue
+        try:
+            ls = _to_set(row, batch, generator)
+        except ValidationError as e:
+            rejected.append({"line": line, "reason": f"スキーマ不一致: {e.errors()[0]['msg']}"})
+            continue
+        reason = "既存の問題と重複" if ls.id in taken else _listening_reject_reason(ls, verdicts.get(line))
+        if reason:
+            rejected.append({"line": line, "reason": reason, "item": row})
+            continue
+        ls.status = "approved"
+        ls.provenance.verified_by = verifier
+        dest = content_dir / "listening" / "sets" / f"{ls.type}.jsonl"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        with dest.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(ls.model_dump(mode="json", exclude_none=True, exclude_defaults=False), ensure_ascii=False) + "\n")
+        taken.add(ls.id)
+        accepted.append({"line": line, "id": ls.id, "file": str(dest.relative_to(content_dir.parent))})
+    rejected_path = draft.parent / "rejected.jsonl"
+    if rejected:
+        with rejected_path.open("w", encoding="utf-8") as f:
+            for r in rejected:
+                f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    return {"accepted": accepted, "rejected": rejected, "rejected_file": str(rejected_path) if rejected else None}
+
+
+def set_listening_status(content: Content, set_id: str, status: str) -> Path:
+    rec = content.lsets.get(set_id)
+    if rec is None:
+        raise KeyError(set_id)
+    lines = rec.path.read_text(encoding="utf-8").splitlines()
+    data = json.loads(lines[rec.line - 1])
+    data["status"] = status
+    lines[rec.line - 1] = json.dumps(data, ensure_ascii=False)
+    rec.path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return rec.path

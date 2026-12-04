@@ -13,6 +13,7 @@
   --accent-soft: #cce3fd;
   --series-1: #257de0;  /* 単語 */
   --series-2: #f47230;  /* 文法 */
+  --series-3: #c2479c;  /* リスニング */
   --meter-track: #cce3fd;
   --good: #0aac23;
   --good-ink: #006c10;
@@ -46,6 +47,7 @@
     --accent-soft: #0e3d7e;
     --series-1: #338ced;
     --series-2: #e76624;
+    --series-3: #c24a9e;
     --meter-track: #0f2f57;
     --good-ink: #5ad16a;
     --critical-ink: #f08a8a;
@@ -176,6 +178,7 @@ ul.meters li { display: grid; grid-template-columns: 1fr minmax(80px, 38%) 3.2em
 .bar { display: block; width: min(70%, 36px); border-radius: 4px 4px 0 0; }
 .bar.s1, .seg.s1, .sw.s1 { background: var(--series-1); }
 .seg.s2, .sw.s2 { background: var(--series-2); }
+.seg.s3, .sw.s3 { background: var(--series-3); }
 .bar-val { font-size: 0.75rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; min-height: 1.2em; }
 .bar-label {
   position: absolute; bottom: -1.6em; font-size: 0.72rem; color: var(--text-secondary); white-space: nowrap;
@@ -724,3 +727,37 @@ ul.cat-bars { list-style: none; padding: 0; margin: 0 0 8px; }
 /* 右端の棒の下のラベル（今日）が切れないように */
 .chart:has(.xlabels.centered) { padding-right: 0.9em; }
 .kc-table.compact th { white-space: nowrap; }
+
+/* リスニング */
+.study-head .speed { display: flex; align-items: center; gap: 6px; margin-left: auto; margin-right: 12px; font-size: 0.85rem; color: var(--text-secondary); }
+.study-head .speed select { padding: 2px 6px; }
+.player { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0 4px; }
+.player .spacer { flex: 1; }
+.player .play { min-width: 9em; }
+.play-status { font-variant-numeric: tabular-nums; }
+.lq { margin-top: 14px; }
+.lq.multi + .lq.multi { border-top: 1px solid var(--grid); padding-top: 12px; }
+.lq-question { font-family: var(--font-en); font-size: 1.05rem; font-weight: 600; margin: 0; }
+.lq .choices { margin-top: 8px; }
+.choice.selected { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.choice.selected .key { background: var(--accent); color: #fff; }
+.choices.abc .choice .resp { font-family: var(--font-en); color: var(--text-secondary); }
+.choices.abc .choice.correct .resp, .choices.abc .choice.wrong .resp { color: inherit; }
+.choice.speaking { border-color: var(--accent); }
+.choice.speaking .key { background: var(--accent); color: #fff; }
+.script { margin: 8px 0 0; padding: 8px 12px; border-radius: 8px; background: var(--surface-2); }
+ol.transcript { list-style: none; padding: 0; margin: 4px 0 8px; }
+ol.transcript li { display: grid; grid-template-columns: max-content minmax(0, 1fr) auto; gap: 4px 10px; align-items: baseline; padding: 3px 0; }
+ol.transcript .who { font-size: 0.78rem; color: var(--text-secondary); white-space: nowrap; }
+ol.transcript .en { font-family: var(--font-en); line-height: 1.55; }
+ol.transcript li.resp .who { font-weight: 700; color: var(--text-primary); }
+.lq-fb { border-top: 1px solid var(--grid); padding-top: 8px; }
+.lq-fb .lq-head { margin: 0 0 4px; }
+.lq-fb p { margin: 0 0 6px; }
+.fb-head { font-size: 0.95rem; margin: 14px 0 4px; }
+#audio-download p { margin: 0 0 8px; }
+fieldset.checks { border: 0; padding: 0; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+fieldset.checks legend { font-weight: 600; margin-bottom: 4px; padding: 0; }
+fieldset.checks small { flex-basis: 100%; }
+@media (max-width: 520px) { ol.transcript li { grid-template-columns: minmax(0, 1fr) auto; } ol.transcript .who { grid-column: 1 / -1; } }
+fieldset.checks label { margin-bottom: 0; font-weight: 400; }

@@ -1,0 +1,32 @@
+# リスニングの音声の作り方（Gemini TTS。`toeic listening audio` が使う）
+#
+# 話し手の訛り（us / uk / ca / au）と性別から声を選び、style の指示で話し方を決める。
+# 同じ問題の中で同じ訛り・性別の話し手が 2 人いれば、別の声にする。
+# ここを変えると音声のファイル名（モデル・声・指示・英文から計算する key）が変わり、作り直しになる。
+
+model: gemini-3.8-flash-lite-tts
+
+# {accent} と {pace} を下の accents・pace で置き換える
+style: >-
+  Read this line as a professional voice actor recording an official TOEIC listening test,
+  with {accent}, at {pace}. Sound natural and clear. Read every word exactly as written.
+
+accents:
+  us: a clear, standard American English accent
+  uk: a clear, standard British English accent from southern England
+  ca: a clear, standard Canadian English accent
+  au: a clear, standard Australian English accent
+
+pace:
+  lc_short: a slightly slow, careful pace
+  lc_dictation: a natural but careful pace
+  part2: a natural conversational pace
+  part3: a natural conversational pace
+  part4: a natural pace, like an announcement or a recorded message
+
+# 訛りごとに別の声を使う（同じ声が別の訛りで話さないように）
+voices:
+  us: {female: [Kore, Aoede, Erinome], male: [Charon, Puck, Iapetus]}
+  uk: {female: [Leda, Despina], male: [Orus, Schedar]}
+  ca: {female: [Callirrhoe, Autonoe], male: [Achird, Umbriel]}
+  au: {female: [Sulafat, Laomedeia], male: [Algieba, Alnilam]}

@@ -1,0 +1,191 @@
+# リスニングの Knowledge Component（聞き取りの技能）と前提関係
+#
+# 文法（content/grammar/kc_graph.yaml）と同じ仕組みで、技能ごとの実力（Elo）を推定し、
+# 「前提がそろった、まだ身についていない技能」を優先して出題する。前提関係で、
+# 短い文 → 応答問題（Part 2）→ 会話（Part 3）→ 説明文（Part 4）の順に易しいものから進む。
+#
+# - weight: 出題の優先度の重み（TOEIC の配点の見積もり。短い文・書き取りは練習用）
+# - 問題の種類（lc_short / lc_dictation / part2 / part3 / part4）と技能の対応は summary のとおり
+
+categories:
+  - {id: short, name: 短い文}
+  - {id: p2, name: 応答問題（Part 2）}
+  - {id: p3, name: 会話（Part 3）}
+  - {id: p4, name: 説明文（Part 4）}
+
+kcs:
+  # ------------------------------------------------------------------ 短い文（lc_short・lc_dictation）
+  - id: l.short.meaning
+    name: 短い文の意味をつかむ
+    category: short
+    weight: 0.05
+    parts: [1, 2]
+    summary: 1 文を聞いて、だれが・何を・どうするかをつかむ（lc_short）。
+    tips:
+      - "主語と動詞をまず聞き取る。否定（not, never, no longer）と時制を聞き逃さない"
+      - "知らない語があっても、文の骨組み（だれが何をする）から意味を推測する"
+
+  - id: l.short.numbers
+    name: 数字・時刻・金額を聞き取る
+    category: short
+    weight: 0.05
+    parts: [2, 3, 4]
+    summary: 時刻・日付・金額・数量・部屋番号などを正確に聞き取る（lc_dictation）。
+    tips:
+      - "fifteen と fifty は強勢の位置で区別する（fifTEEN / FIFty）"
+      - "a quarter past / half past / ten to などの時刻の言い方に慣れる"
+      - "金額は dollars と cents、日付は序数（the twenty-first）で読まれる"
+
+  - id: l.short.words
+    name: 文の中の語句を書き取る
+    category: short
+    weight: 0.04
+    parts: [2, 3, 4]
+    prerequisites: [l.short.meaning]
+    summary: 弱く読まれる語や、つながって聞こえる語句を書き取る（lc_dictation）。
+    tips:
+      - "want to → wanna、going to → gonna、did you → didja のような音のつながりに注意"
+      - "前置詞・冠詞・助動詞は弱く短く読まれる"
+
+  # ------------------------------------------------------------------ 応答問題（part2）
+  - id: l.p2.wh
+    name: 疑問詞で始まる質問への応答
+    category: p2
+    weight: 0.06
+    parts: [2]
+    prerequisites: [l.short.meaning]
+    summary: Who / What / When / Where / Why / How などで始まる質問に、合う答えを選ぶ。
+    tips:
+      - "最初の疑問詞を確実に聞き取る。When には時、Where には場所が合う"
+      - "疑問詞の質問に Yes / No で答える選択肢は、ふつう誤り"
+      - "質問と同じ語・似た音の語が入った選択肢はひっかけのことが多い"
+
+  - id: l.p2.yesno
+    name: Yes/No・否定・付加疑問への応答
+    category: p2
+    weight: 0.05
+    parts: [2]
+    prerequisites: [l.p2.wh]
+    summary: Do you / Have you / Isn't it / ..., right? などの質問に、合う答えを選ぶ。
+    tips:
+      - "否定疑問（Didn't you...?）も、内容が肯定なら Yes、否定なら No で答える"
+      - "Yes / No を省いて、理由や事情だけを答える応答も正解になる"
+
+  - id: l.p2.request
+    name: 依頼・提案・申し出への応答
+    category: p2
+    weight: 0.05
+    parts: [2]
+    prerequisites: [l.p2.wh]
+    summary: Could you...? / Why don't we...? / Would you like...? / Let's... に、合う答えを選ぶ。
+    tips:
+      - "Why don't we...? は理由ではなく提案。Sure / Good idea などが合う"
+      - "引き受ける・断る・条件を付けるの 3 通りの答え方がある"
+
+  - id: l.p2.statement
+    name: 平叙文への応答
+    category: p2
+    weight: 0.04
+    parts: [2]
+    prerequisites: [l.p2.yesno]
+    summary: 質問ではない発言（報告・感想・問題の指摘）に、自然な受け答えを選ぶ。
+    tips:
+      - "発言の意図（困っている・知らせている・誘っている）を考える"
+      - "相づち・対処の申し出・追加の質問が正解になりやすい"
+
+  - id: l.p2.indirect
+    name: 遠回しな応答
+    category: p2
+    weight: 0.05
+    parts: [2]
+    prerequisites: [l.p2.wh, l.p2.yesno]
+    summary: 直接は答えない応答（I'll check / Ask Ms. Lee / It hasn't been decided yet）を正解と見抜く。
+    tips:
+      - "「わからない」「人に聞いて」「まだ決まっていない」は、どんな質問にも合いうる正解の型"
+      - "直接の答えに見える選択肢が、時制や主語のずれで誤りになっていないか確かめる"
+
+  # ------------------------------------------------------------------ 会話（part3）
+  - id: l.p3.gist
+    name: 会話の目的・話題・場所をつかむ
+    category: p3
+    weight: 0.09
+    parts: [3]
+    prerequisites: [l.p2.wh]
+    summary: 会話の目的・話題・場所・話し手の職業を問う設問に答える。
+    tips:
+      - "答えはたいてい最初の 1〜2 往復にある"
+      - "設問を先に読み、何を聞き取るかを決めてから聞く"
+
+  - id: l.p3.detail
+    name: 会話の詳細を聞き取る
+    category: p3
+    weight: 0.11
+    parts: [3]
+    prerequisites: [l.p3.gist]
+    summary: 理由・問題点・日時・数量など、会話の中の具体的な情報を問う設問に答える。
+    tips:
+      - "選択肢は会話の語句を言い換えていることが多い（cheaper → less expensive）"
+      - "設問の主語（the man / the woman）を確かめ、その人の発言に集中する"
+
+  - id: l.p3.next
+    name: 次の行動・依頼・提案を聞き取る
+    category: p3
+    weight: 0.08
+    parts: [3]
+    prerequisites: [l.p3.gist]
+    summary: 話し手がこれから何をするか、相手に何を頼む・勧めるかを問う設問に答える。
+    tips:
+      - "答えはたいてい最後の 1〜2 往復にある"
+      - "I'll... / Let me... / Could you...? / Why don't you...? に注意して聞く"
+
+  - id: l.p3.intent
+    name: 会話での話し手の意図
+    category: p3
+    weight: 0.06
+    parts: [3]
+    prerequisites: [l.p3.detail]
+    summary: 「〜と言ったのはなぜか」など、発言の意図を問う設問に答える（3 人の会話・推測を含む）。
+    tips:
+      - "引用された発言の前後の流れから、その発言が何をしているか（断る・励ます・驚く）を考える"
+      - "発言の文字どおりの意味ではなく、場面での働きを選ぶ"
+
+  # ------------------------------------------------------------------ 説明文（part4）
+  - id: l.p4.gist
+    name: 説明文の目的・話題・聞き手をつかむ
+    category: p4
+    weight: 0.07
+    parts: [4]
+    prerequisites: [l.p3.gist]
+    summary: お知らせ・留守番電話・広告・ラジオなどの目的・話題・聞き手を問う設問に答える。
+    tips:
+      - "冒頭の「Attention, passengers」「Thank you for calling...」で場面がわかる"
+
+  - id: l.p4.detail
+    name: 説明文の詳細を聞き取る
+    category: p4
+    weight: 0.09
+    parts: [4]
+    prerequisites: [l.p4.gist]
+    summary: 日時・場所・変更点・条件など、説明文の具体的な情報を問う設問に答える。
+    tips:
+      - "however / unfortunately / instead の後に、変更や問題が来ることが多い"
+
+  - id: l.p4.next
+    name: 聞き手がすべきこと・次に起こること
+    category: p4
+    weight: 0.06
+    parts: [4]
+    prerequisites: [l.p4.gist]
+    summary: 聞き手への依頼・次の予定を問う設問に答える。
+    tips:
+      - "Please... / Be sure to... / Don't forget to... / Next, we'll... に注意する"
+
+  - id: l.p4.intent
+    name: 説明文での話し手の意図・推測
+    category: p4
+    weight: 0.05
+    parts: [4]
+    prerequisites: [l.p4.detail]
+    summary: 発言の意図や、話し手について推測できることを問う設問に答える。
+    tips:
+      - "引用された発言の直前で何が述べられたかを思い出し、その発言の働きを考える"

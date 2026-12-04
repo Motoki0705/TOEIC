@@ -65,6 +65,42 @@ ITEMS = {
 
 NOW = datetime(2026, 3, 2, 1, 0, tzinfo=UTC)  # 10:00 JST
 
+
+def _lq(skill: str, **kw) -> dict:
+    return {"skill": skill, "explanation_ja": "解説", "difficulty_prior": kw.pop("difficulty_prior", 0.0), **kw}
+
+
+LISTEN_SETS = [
+    {"type": "lc_short", "speakers": {"A": {"accent": "us", "gender": "female"}},
+     "lines": [{"speaker": "A", "text": "The printer on the third floor is out of paper again."}],
+     "questions": [_lq("l.short.meaning", choices=["紙が切れている", "故障している", "新しく届いた", "運んでほしい"], answer=0, difficulty_prior=-1.5)],
+     "translation_ja": "3階のプリンターの紙がまた切れています。"},
+    {"type": "lc_dictation", "speakers": {"A": {"accent": "ca", "gender": "male"}},
+     "lines": [{"speaker": "A", "text": "The shuttle to the airport leaves at 8:45 every morning.",
+                "say": "The shuttle to the airport leaves at eight forty-five every morning."}],
+     "questions": [_lq("l.short.numbers", blank="The shuttle to the airport leaves at ------- every morning.",
+                       answer_text="8:45", accept=["eight forty-five"])],
+     "translation_ja": "空港行きのシャトルは毎朝 8 時 45 分に出ます。"},
+    {"type": "part2", "speakers": {"Q": {"accent": "uk", "gender": "female"}, "R": {"accent": "us", "gender": "male"}},
+     "lines": [{"speaker": "Q", "text": "When will the new printer be delivered?"}], "responder": "R",
+     "questions": [_lq("l.p2.wh", choices=["By Thursday at the latest.", "Yes, it prints in color.", "On the second floor."], answer=0)],
+     "translation_ja": "Q: 新しいプリンターはいつ届きますか。 R: 遅くとも木曜日までには。"},
+    {"type": "part3", "speakers": {"W": {"accent": "au", "gender": "female"}, "M": {"accent": "us", "gender": "male"}},
+     "lines": [
+         {"speaker": "W", "text": "Hi, this is Dana at Kessler Logistics. Our conference room projector stopped working."},
+         {"speaker": "M", "text": "I'm sorry to hear that. Is the power light on?"},
+         {"speaker": "W", "text": "It is, but nothing shows up on the screen."},
+         {"speaker": "M", "text": "Then I'll stop by this afternoon and bring a replacement cable."},
+     ],
+     "questions": [
+         _lq("l.p3.gist", question="Why is the woman calling?", question_ja="女性はなぜ電話していますか。",
+             choices=["To report a broken device", "To book a room", "To order supplies", "To cancel a delivery"], answer=0),
+         _lq("l.p3.detail", question="What is the problem?", choices=["No image appears", "No power", "A missing remote", "A loud noise"], answer=0),
+         _lq("l.p3.next", question="What will the man do?", choices=["Visit this afternoon", "Send a manual", "Call back tomorrow", "Order a projector"], answer=0),
+     ],
+     "translation_ja": "W: … M: …"},
+]
+
 # 補強済みの語（例文と派生語がある → 例文・派生語を使う出題形式が使える）
 ENRICH = [
     {
@@ -101,6 +137,16 @@ def content_dir(tmp_path: Path) -> Path:
         with (root / "items" / "grammar" / f"{kc}.jsonl").open("w", encoding="utf-8") as f:
             for it in items:
                 f.write(json.dumps(it, ensure_ascii=False) + "\n")
+    ldir = root / "listening"
+    (ldir / "sets").mkdir(parents=True)
+    for name in ("skills.yaml", "voices.yaml"):
+        (ldir / name).write_text((config.ROOT / "content" / "listening" / name).read_text(encoding="utf-8"), encoding="utf-8")
+    from toeic.models import ListeningSet
+
+    with (ldir / "sets" / "test.jsonl").open("w", encoding="utf-8") as f:
+        for row in LISTEN_SETS:
+            ls = ListeningSet.model_validate({**row, "provenance": PROV, "status": "approved"})
+            f.write(json.dumps({**row, "id": ls.content_id(), "provenance": PROV, "status": "approved"}, ensure_ascii=False) + "\n")
     (root / "lexicon" / "enrich").mkdir()
     with (root / "lexicon" / "enrich" / "test.jsonl").open("w", encoding="utf-8") as f:
         for row in ENRICH:

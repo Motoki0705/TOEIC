@@ -133,6 +133,23 @@
   </section>
 </div>
 
+{% set ls = st.listening %}
+<section class="panel gen-listening">
+  <header class="panel-head"><h2>リスニングの問題と音声</h2></header>
+  <div class="panel-body">
+    <p class="muted small">問題 {{ ls.audio.sets_total }} 問 ・ 音声 {{ ls.audio.clips_needed - ls.audio.clips_missing }} / {{ ls.audio.clips_needed }} 個が手元にあります。
+      各技能で、まだ解いていない設問を {{ ls.pool_target }} 問ずつ保つのが目安です。</p>
+    <table class="compact">
+      <thead><tr><th>技能</th><th class="r">設問</th><th class="r">未出題</th><th class="r">不足</th></tr></thead>
+      <tbody>
+      {% for r in ls.plan %}<tr{% if not r.need %} class="muted"{% endif %}><td>{{ r.name }}</td><td class="r">{{ r.total }}</td><td class="r">{{ r.unseen }}</td><td class="r">{{ r.need or '—' }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    <p>問題を足す: {{ cmd('/generate-listening') }}　音声を作る（Gemini の API キーが必要）: {{ cmd('uv run toeic listening audio') }}</p>
+    {% if ls.audio.clips_missing %}<p class="muted small">音声パック（GitHub Releases）に入っている音声は <code>uv run toeic listening fetch</code> か、リスニングの画面のボタンでダウンロードできます。</p>{% endif %}
+  </div>
+</section>
+
 {# ================================================================ 詳細（押すと右に出る） #}
 {% for t in st.todo %}
 <template id="t-todo-{{ loop.index }}" data-title="{{ loop.index }}. {{ t.title }}">

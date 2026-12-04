@@ -32,7 +32,7 @@ def client(tmp_path, content):
 PAGES = [
     "/", "/study/vocab", "/study/grammar", "/study/grammar?mode=diagnostic",
     "/progress", "/progress?q=invoice", "/progress?q=出席", "/progress?status=weak", "/progress?status=mature", "/progress?all=1",
-    "/kcs/g.pos.adv_slot", "/words/w.attend.1", "/words/w.invoice.1", "/settings", "/generate",
+    "/kcs/g.pos.adv_slot", "/words/w.attend.1", "/words/w.invoice.1", "/settings", "/generate", "/study/listening",
 ]
 
 
@@ -200,3 +200,36 @@ def test_shutdown(client, monkeypatch):
 def test_shutdown_unavailable(client):
     assert "TOEIC Trainer を終了する" not in client.get("/settings").text
     assert client.post("/shutdown").status_code == 409
+
+
+def test_listening_api_and_audio(client, content):
+    from toeic import audio
+
+    r = client.get("/api/listening/next")
+    assert r.json() == {"done": True, "reason": "no_audio"}
+    d = audio.audio_dir()
+    d.mkdir(parents=True, exist_ok=True)
+    for clips in content.lclips.values():
+        for c in clips:
+            (d / f"{c.key}.mp3").write_bytes(b"ID3")
+    q = client.get("/api/listening/next").json()
+    url = q["clips"][0]["url"]
+    a = client.get(url)
+    assert a.status_code == 200 and a.headers["content-type"] == "audio/mpeg"
+    for bad in ("/audio/..%2Fweb.db", "/audio/0123456789abcdef.wav", "/audio/zz.mp3", "/audio/0123456789abcdef.mp3"):
+        assert client.get(bad).status_code == 404
+    fb = client.post("/api/listening/answer", json={"token": q["token"], "answers": [0, 0, 0], "plays": 2, "rate": 0.9}).json()
+    assert fb["set_id"] == q["set_id"] and fb["plays"] == 2
+    assert client.post("/api/listening/answer", json={"token": q["token"], "answers": [0]}).status_code == 409
+    assert client.post(f"/api/items/{q['set_id']}/flag", json={"note": "音声がおかしい"}).json() == {"ok": True}
+    assert client.get("/generate").status_code == 200
+
+
+def test_listening_settings_saved(client):
+    r = client.post("/settings", data={
+        "desired_retention": 0.9, "session_size": 20, "grammar_session_size": 10, "vocab_decks": "tsl",
+        "listening_session_size": 8, "listening_speed": 0.83, "listening_replay": "once", "listening_accents": ["us", "xx"],
+    }, follow_redirects=False)
+    assert r.status_code == 303
+    page = client.get("/study/listening").text
+    assert 'value="0.8" selected' in page and "1 回だけ" in page

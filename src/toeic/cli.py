@@ -26,7 +26,9 @@ items_app = typer.Typer(help="問題（content/items）の生成パイプライ�
 lexicon_app = typer.Typer(help="語彙の補強パイプライン", no_args_is_help=True)
 book_app = typer.Typer(help="自分の本の語リスト（var/books。git 管理外）", no_args_is_help=True)
 autostart_app = typer.Typer(help="PC の起動時（ログイン時）に裏で起動する設定（画面の「設定」と同じ）", no_args_is_help=True)
+listening_app = typer.Typer(help="リスニングの問題と音声（content/listening）", no_args_is_help=True)
 app.add_typer(items_app, name="items")
+app.add_typer(listening_app, name="listening")
 app.add_typer(lexicon_app, name="lexicon")
 app.add_typer(book_app, name="book")
 app.add_typer(autostart_app, name="autostart")
@@ -278,6 +280,202 @@ def lexicon_apply(path: Path, batch: str) -> None:
         raise typer.Exit(1)
     dest = pipeline.apply_enrich(path, batch)
     typer.echo(f"{report['count']} 語を {dest} に保存しました")
+
+
+# --------------------------------------------------------------------------- listening
+
+
+@listening_app.command("plan")
+def listening_plan_cmd() -> None:
+    """技能ごとの、まだ解いていない設問の数と不足数。"""
+    _print_json(pipeline.listening_plan(store.connect(), load_content()))
+
+
+@listening_app.command("check")
+def listening_check(path: Path) -> None:
+    """リスニングの下書き（JSONL）の形式・参照・重複をチェックする。"""
+    report = pipeline.check_listening(load_content(), path)
+    _print_json(report)
+    if not report["ok"]:
+        raise typer.Exit(1)
+
+
+@listening_app.command("blind")
+def listening_blind(path: Path, out: Path) -> None:
+    """正解・解説・技能・和訳を伏せた検証用ファイルを作る。"""
+    n = pipeline.blind_listening(path, out)
+    typer.echo(f"{n} 問を {out} に書き出しました")
+
+
+@listening_app.command("reconcile")
+def listening_reconcile(draft: Path, verdict: Path, batch: str) -> None:
+    """検証結果と照合し、合格した問題だけを content/listening/sets/ に追加する。"""
+    report = pipeline.reconcile_listening(load_content(), draft, verdict, batch)
+    _print_json(
+        {
+            "accepted": len(report["accepted"]),
+            "rejected": len(report["rejected"]),
+            "rejected_reasons": [r["reason"] for r in report["rejected"]],
+            "rejected_file": report["rejected_file"],
+            "files": sorted({a["file"] for a in report["accepted"]}),
+        }
+    )
+
+
+@listening_app.command("set-status")
+def listening_set_status(set_id: str, status: str = typer.Argument(..., help="approved | retired | flagged")) -> None:
+    """リスニングの問題の status を変える。"""
+    if status not in ("approved", "retired", "flagged", "draft"):
+        raise typer.BadParameter(status)
+    path = pipeline.set_listening_status(load_content(), set_id, status)
+    typer.echo(f"{set_id} → {status}（{path}）")
+
+
+@listening_app.command("audio")
+def listening_audio(
+    limit: int = typer.Option(0, help="作るクリップの上限（0 = すべて）"),
+    workers: int = typer.Option(4, help="同時に送るリクエストの数"),
+    dry_run: bool = typer.Option(False, "--dry-run", help="作るクリップの数と文字数だけ表示する"),
+) -> None:
+    """出題する問題の音声のうち、まだ無いものを Gemini TTS で作る（var/audio/ と content/listening/audio.jsonl）。
+
+    環境変数 GEMINI_API_KEY が必要。音声パックに入っているクリップは作らない（`toeic listening fetch` で取る）。
+    """
+    from toeic import audio, tts
+
+    content = load_content()
+    if content.voices is None:
+        raise typer.BadParameter("content/listening/voices.yaml がありません")
+    needed = audio.needed_clips(content)
+    todo = [c for k, c in needed.items() if not audio.has_clip(k) and not (k in content.audio_manifest and content.audio_manifest[k].pack)]
+    if limit:
+        todo = todo[:limit]
+    chars = sum(len(c.spoken) for c in todo)
+    typer.echo(f"必要なクリップ {len(needed)} 個のうち、作るもの {len(todo)} 個（{chars} 文字）")
+    if dry_run or not todo:
+        return
+    manifest = dict(content.audio_manifest)
+
+    def progress(n: int, total: int, c, err: str | None) -> None:
+        if err or n % 20 == 0 or n == total:
+            typer.echo(f"  {n}/{total} {'✗ ' + c.key + ' ' + err if err else ''}")
+
+    try:
+        done, failed, tokens = tts.make_clips(todo, workers=workers, progress=progress)
+    except tts.TTSError as e:
+        typer.echo(str(e), err=True)
+        raise typer.Exit(1) from None
+    for info in done:
+        manifest[info.key] = info
+    audio.write_manifest(manifest)
+    ms = sum(i.ms for i in done)
+    typer.echo(f"{len(done)} 個を作りました（計 {ms / 60000:.1f} 分。トークン 入力 {tokens['input']} / 出力 {tokens['output']}）")
+    if failed:
+        typer.echo(f"{len(failed)} 個は作れませんでした（もう一度実行すると、残りだけ作ります）", err=True)
+        raise typer.Exit(1)
+
+
+@listening_app.command("asr")
+def listening_asr(
+    model: str = typer.Option("base.en", help="Whisper のモデル（base.en / small.en など）"),
+    threshold: float = typer.Option(0.85, help="これ未満の一致度のクリップを「読み違い」とする"),
+    redo: bool = typer.Option(False, "--redo", help="読み違いのクリップを消す（次の `toeic listening audio` で作り直す）"),
+    all_clips: bool = typer.Option(False, "--all", help="確認済みのクリップも確認し直す"),
+) -> None:
+    """作った音声を音声認識（faster-whisper、CPU）で聞き、台本どおりに読んでいるかを確かめる。
+
+    例: uv run --with faster-whisper toeic listening asr --redo
+    """
+    from toeic import audio, tts
+
+    content = load_content()
+    manifest = dict(content.audio_manifest)
+    needed = audio.needed_clips(content)
+    todo = [c for k, c in needed.items() if audio.has_clip(k) and k in manifest and (all_clips or manifest[k].asr is None)]
+    typer.echo(f"確認するクリップ {len(todo)} 個")
+    if not todo:
+        return
+
+    def progress(n: int, total: int) -> None:
+        if n % 50 == 0 or n == total:
+            typer.echo(f"  {n}/{total}")
+
+    try:
+        results = tts.asr_check(todo, model, progress)
+    except tts.TTSError as e:
+        typer.echo(str(e), err=True)
+        raise typer.Exit(1) from None
+    bad = []
+    for c, heard, score in results:
+        manifest[c.key] = manifest[c.key].model_copy(update={"asr": round(score, 3)})
+        if score < threshold:
+            bad.append({"key": c.key, "score": round(score, 3), "expected": c.spoken, "heard": heard})
+    report = config.GEN_DIR / "asr-report.jsonl"
+    report.parent.mkdir(parents=True, exist_ok=True)
+    with report.open("w", encoding="utf-8") as f:
+        for b in bad:
+            f.write(json.dumps(b, ensure_ascii=False) + "\n")
+    if redo:
+        for b in bad:
+            audio.clip_path(b["key"]).unlink(missing_ok=True)
+            manifest.pop(b["key"], None)
+    audio.write_manifest(manifest)
+    typer.echo(f"読み違いの疑い {len(bad)} 個（{report}）" + ("。消したので `toeic listening audio` で作り直してください" if redo and bad else ""))
+    for b in bad[:10]:
+        typer.echo(f"  {b['score']:.2f}  台本: {b['expected']}\n        認識: {b['heard']}")
+
+
+@listening_app.command("pack")
+def listening_pack(
+    name: str = typer.Argument(..., help="音声パックの名前（GitHub Releases のタグにもなる。例: audio-20261204）"),
+    repo: str = typer.Option("", help="GitHub のリポジトリ（owner/name）。省略すると git の origin から読む"),
+) -> None:
+    """まだ音声パックに入っていないクリップを zip にまとめ、packs.json と audio.jsonl に記録する。"""
+    import re
+    import subprocess
+
+    from toeic import audio
+
+    content = load_content()
+    if not re.fullmatch(r"[a-z0-9][a-z0-9._-]{2,60}", name) or name in content.audio_packs:
+        raise typer.BadParameter(f"{name}: 英小文字・数字・-._ の、まだ使っていない名前にしてください")
+    keys = [k for k, i in content.audio_manifest.items() if i.pack is None and audio.has_clip(k)]
+    if not keys:
+        typer.echo("新しいクリップはありません")
+        return
+    if not repo:
+        url = subprocess.run(["git", "remote", "get-url", "origin"], capture_output=True, text=True, cwd=config.ROOT).stdout.strip()
+        m = re.search(r"github\.com[:/]([^/]+/[^/.]+)", url)
+        if not m:
+            raise typer.BadParameter("GitHub のリポジトリがわかりません。--repo owner/name で指定してください")
+        repo = m.group(1)
+    out = config.GEN_DIR / "packs" / f"{name}.zip"
+    sha, size = audio.build_pack(keys, out)
+    manifest = dict(content.audio_manifest)
+    for k in keys:
+        manifest[k] = manifest[k].model_copy(update={"pack": name})
+    packs = dict(content.audio_packs)
+    packs[name] = audio.PackInfo(
+        url=f"https://github.com/{repo}/releases/download/{name}/{name}.zip", sha256=sha, bytes=size, clips=len(keys)
+    )
+    audio.write_manifest(manifest)
+    audio.write_packs(packs)
+    typer.echo(f"{len(keys)} 個のクリップを {out}（{size / 1e6:.1f} MB）にまとめました。次のコマンドで公開してください:")
+    typer.echo(f"  gh release create {name} {out} --repo {repo} --title {name} --notes 'リスニングの音声（AI で生成）'")
+
+
+@listening_app.command("fetch")
+def listening_fetch() -> None:
+    """出題する問題の音声のうち手元に無いものを、音声パック（GitHub Releases）からダウンロードする。"""
+    from toeic import audio
+
+    content = load_content()
+    names = sorted(audio.missing_packs(set(audio.needed_clips(content)), content.audio_manifest))
+    if not names:
+        typer.echo("音声はそろっています")
+        return
+    n = audio.fetch_packs(content.audio_packs, content.audio_manifest, names)
+    typer.echo(f"{len(names)} 個の音声パックから {n} 個の音声を置きました（{audio.audio_dir()}）")
 
 
 # --------------------------------------------------------------------------- book

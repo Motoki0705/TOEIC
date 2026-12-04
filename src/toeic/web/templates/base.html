@@ -15,6 +15,7 @@
     <a href="/" {% if nav == 'dashboard' %}aria-current="page"{% endif %}>ホーム</a>
     <a href="/study/vocab" {% if nav == 'study' and kind == 'vocab' %}aria-current="page"{% endif %}>単語</a>
     <a href="/study/grammar" {% if nav == 'study' and kind == 'grammar' %}aria-current="page"{% endif %}>文法</a>
+    <a href="/study/listening" {% if nav == 'listening' %}aria-current="page"{% endif %}>リスニング</a>
     <a href="/progress" {% if nav in ('progress', 'kc_detail', 'word_detail') %}aria-current="page"{% endif %}>学習状況</a>
     <a href="/generate" {% if nav == 'generate' %}aria-current="page"{% endif %}>教材の生成</a>
     <a href="/settings" {% if nav == 'settings' %}aria-current="page"{% endif %}>設定</a>

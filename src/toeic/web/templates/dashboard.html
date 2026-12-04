@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block main_class %}wrap wide{% endblock %}
 {% block content %}
-{% set v = d.vocab %}{% set g = d.grammar %}
+{% set v = d.vocab %}{% set g = d.grammar %}{% set l = d.listening %}
 {% if errors %}
 <div class="notice warn" role="alert">
   <strong>教材の読み込みでエラーがあります</strong>（<code>uv run toeic validate</code> で詳細を確認）
@@ -22,6 +22,7 @@
     <div class="today-actions">
       <a class="btn primary" href="/study/vocab">単語を始める</a>
       <a class="btn" href="/study/grammar">文法を始める</a>
+      <a class="btn" href="/study/listening">リスニングを始める</a>
       {% if g.practiced == 0 and g.item_count > 0 %}<a class="btn ghost" href="/study/grammar?mode=diagnostic">診断テストから始める</a>{% endif %}
     </div>
   </section>
@@ -106,14 +107,15 @@
       <button class="link-btn" type="button" data-detail="d-activity" aria-haspopup="dialog">表で見る ›</button>
     </header>
     <div class="panel-body chart-fill">
-      <ul class="legend"><li><i class="sw s1"></i>単語</li><li><i class="sw s2"></i>文法</li></ul>
+      <ul class="legend"><li><i class="sw s1"></i>単語</li><li><i class="sw s2"></i>文法</li><li><i class="sw s3"></i>リスニング</li></ul>
       <div class="chart">
         <div class="plot">
           {% for t in d.activity_ticks %}<span class="gl" style="bottom: {{ t.pos }}%"><em>{{ t.label }}</em></span>{% endfor %}
-          <div class="bars in-plot" aria-label="直近 14 日の解答数（単語と文法）">
+          <div class="bars in-plot" aria-label="直近 14 日の解答数（単語・文法・リスニング）">
             {% for a in d.activity %}
-            <div class="bar-col" data-tip="{{ '今日' if loop.last else a.label }}: 単語 {{ a.vocab }}（新出 {{ a.new }} 語）・ 文法 {{ a.grammar }}{% if a.accuracy is not none %} ・ 正答率 {{ a.accuracy }}%{% endif %} ・ {{ a.minutes }} 分">
+            <div class="bar-col" data-tip="{{ '今日' if loop.last else a.label }}: 単語 {{ a.vocab }}（新出 {{ a.new }} 語）・ 文法 {{ a.grammar }} ・ リスニング {{ a.listening }}{% if a.accuracy is not none %} ・ 正答率 {{ a.accuracy }}%{% endif %} ・ {{ a.minutes }} 分">
               <span class="stack" style="height: {{ (100 * a.value / d.activity_top) | round(1) }}%">
+                {% if a.listening %}<span class="seg s3" style="flex-grow: {{ a.listening }}"></span>{% endif %}
                 {% if a.grammar %}<span class="seg s2" style="flex-grow: {{ a.grammar }}"></span>{% endif %}
                 {% if a.vocab %}<span class="seg s1" style="flex-grow: {{ a.vocab }}"></span>{% endif %}
               </span>
@@ -131,6 +133,7 @@
     <span>文法問題 {{ g.item_count }} 問</span>
     {% if g.kcs_without_items %}<span>問題が無い項目 {{ g.kcs_without_items }} / {{ g.kcs }}</span>{% endif %}
     <span>{% if plan.grammar %}補充が必要な項目 {{ plan.grammar_total_kcs_needing }}（最優先: {{ plan.grammar[0].name }}）{% else %}文法問題は足りています{% endif %}</span>
+    <span>リスニング {{ l.sets_total }} 問{% if l.sets_total and l.clips_missing %}（音声が手元に無いもの {{ l.sets_total - l.sets_playable }} 問。<a href="/study/listening">ダウンロード</a>）{% endif %}</span>
     {% if plan.enrich_pending %}<span>意味・例文の補強待ちの語 {{ plan.enrich_pending }}</span>{% endif %}
     {% if plan.flagged %}<span class="ng-ink">報告された問題 {{ plan.flagged | length }}</span>{% endif %}
     <span class="strip-actions"><a class="btn small" href="/generate">教材の生成</a><a class="btn small" href="/progress">学習状況（推移・単語一覧）</a></span>
@@ -216,9 +219,9 @@
 
 <template id="d-activity" data-title="最近 14 日の解答数">
   <table>
-    <thead><tr><th>日付</th><th class="r">単語</th><th class="r">新出</th><th class="r">文法</th><th class="r">正答率</th><th class="r">時間</th></tr></thead>
+    <thead><tr><th>日付</th><th class="r">単語</th><th class="r">新出</th><th class="r">文法</th><th class="r">リスニング</th><th class="r">正答率</th><th class="r">時間</th></tr></thead>
     <tbody>
-    {% for a in d.activity | reverse %}<tr{% if not (a.value or a.new) %} class="muted"{% endif %}><td>{{ a.label }}</td><td class="r">{{ a.vocab }}</td><td class="r">{{ a.new }}</td><td class="r">{{ a.grammar }}</td><td class="r">{{ a.accuracy ~ '%' if a.accuracy is not none else '—' }}</td><td class="r">{{ a.minutes }} 分</td></tr>{% endfor %}
+    {% for a in d.activity | reverse %}<tr{% if not (a.value or a.new) %} class="muted"{% endif %}><td>{{ a.label }}</td><td class="r">{{ a.vocab }}</td><td class="r">{{ a.new }}</td><td class="r">{{ a.grammar }}</td><td class="r">{{ a.listening }}</td><td class="r">{{ a.accuracy ~ '%' if a.accuracy is not none else '—' }}</td><td class="r">{{ a.minutes }} 分</td></tr>{% endfor %}
     </tbody>
   </table>
   <p class="muted small">単語は新出の導入を除いた解答数です。30 日分は<a href="/progress#trend">学習状況</a>にあります。</p>

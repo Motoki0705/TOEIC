@@ -124,6 +124,12 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "grammar_session_size": 10,
     # 文法の問題を選ぶときに狙う正答率（高いほど易しい問題を出す）
     "grammar_target": 0.72,
+    # リスニング
+    "listening_session_size": 10,  # 1 セッションの音声の数
+    "listening_target": 0.72,  # 問題を選ぶときに狙う正答率
+    "listening_speed": 1.0,  # 再生の速さ
+    "listening_replay": "free",  # free: 何度でも聞き直せる / once: 本番と同じ 1 回だけ
+    "listening_accents": ["us", "uk", "ca", "au"],  # 出題する話し手の訛り
 }
 
 

@@ -21,6 +21,33 @@
   <label>単語の出題順（デッキをカンマ区切りで、先頭から順に出題）
     <input name="vocab_decks" value="{{ s.vocab_decks | join(', ') }}">
     <small class="muted"><code>tsl+ai</code> のように <code>+</code> でつなぐと、同じ順位で交互に出題します。使えるデッキ: {% for dk, n in decks.items() %}<code>{{ dk }}</code>（{{ n }} 語）{{ '、' if not loop.last }}{% endfor %}</small></label>
+
+  <h2 id="listening">リスニング</h2>
+  <label>1 セッションの問題数（音声の数） <input type="number" name="listening_session_size" min="3" max="50" value="{{ s.listening_session_size }}"></label>
+  <label>リスニングの難しさ
+    <select name="listening_target">
+      {% for v, label in [(0.82, '易しめ（8 割ほど正解できる問題）'), (0.72, 'ふつう（7 割ほど正解できる問題）'), (0.62, '難しめ（6 割ほど正解できる問題）')] %}
+      <option value="{{ v }}" {% if (s.listening_target - v) | abs < 0.03 %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <small class="muted">短い文 → 応答問題 → 会話 → 説明文 の順に、身についた技能から次へ進みます</small></label>
+  <label>再生の速さ
+    <select name="listening_speed">
+      {% for v in [0.8, 0.9, 1.0, 1.1, 1.2] %}<option value="{{ v }}" {% if (s.listening_speed - v) | abs < 0.01 %}selected{% endif %}>{{ v }}×{{ '（本番と同じ）' if v == 1.0 }}</option>{% endfor %}
+    </select>
+    <small class="muted">遅くして正解したときは、実力の推定を少し控えめにします。リスニングの画面でも変えられます</small></label>
+  <label>聞き直し
+    <select name="listening_replay">
+      <option value="free" {% if s.listening_replay == 'free' %}selected{% endif %}>何度でも聞き直せる（練習向け）</option>
+      <option value="once" {% if s.listening_replay == 'once' %}selected{% endif %}>1 回だけ（本番と同じ）</option>
+    </select></label>
+  <fieldset class="checks">
+    <legend>出題する話し手の訛り</legend>
+    {% for a, label in [('us', '米国'), ('uk', '英国'), ('ca', 'カナダ'), ('au', 'オーストラリア')] %}
+    <label class="toggle"><input type="checkbox" name="listening_accents" value="{{ a }}" {% if a in s.listening_accents %}checked{% endif %}> {{ label }}</label>
+    {% endfor %}
+    <small class="muted">本番では 4 か国の話し手が出ます。慣れないうちは米国・カナダだけにしてもかまいません（会話は全員の訛りが選んだものに入る問題だけを出します）</small>
+  </fieldset>
   <button class="btn primary">保存する</button>
 </form>
 
