@@ -16,4 +16,28 @@
     <small class="muted">使えるデッキ: {% for dk in decks %}<code>{{ dk }}</code>{{ '、' if not loop.last }}{% endfor %}</small></label>
   <button class="btn primary">保存する</button>
 </form>
+
+<section class="card form" id="autostart" aria-labelledby="autostart-title">
+  <h2 id="autostart-title">起動と終了</h2>
+  {% if auto_result == 'on' %}<div class="notice ok" role="status">PC の起動時に起動するように登録しました。次に PC にログインしたときから、裏で起動します。</div>
+  {% elif auto_result == 'off' %}<div class="notice ok" role="status">PC の起動時には起動しないようにしました。</div>
+  {% elif auto_result == 'failed' %}<div class="notice warn" role="alert">登録を変更できませんでした。アプリを起動したウィンドウ、または <code>var/server.log</code> に出たメッセージを確認してください。</div>{% endif %}
+  {% if auto.supported %}
+  <form method="post" action="/settings/autostart">
+    <input type="hidden" name="next" value="/settings">
+    <label class="toggle"><input type="checkbox" name="enabled" value="1" {% if auto.enabled %}checked{% endif %}> PC の起動時に TOEIC Trainer を起動する</label>
+    <small class="muted">PC にログインすると裏で起動します（黒い画面は出ません）。ブラウザで <code>http://127.0.0.1:{{ port }}</code> を開けば使えます。登録先: {{ auto.where }}</small>
+    {% if auto.enabled and not auto.current %}<div class="notice warn">別のフォルダー（またはポート）の TOEIC Trainer が登録されています。「保存する」を押すと、このアプリに切り替わります。</div>{% endif %}
+    <button class="btn primary">保存する</button>
+  </form>
+  {% else %}
+  <p class="muted">PC の起動時に起動する設定は、この環境では使えません: {{ auto.reason }}</p>
+  {% endif %}
+  {% if can_stop %}
+  <form method="post" action="/shutdown" class="stop">
+    <button class="btn">TOEIC Trainer を終了する</button>
+    <small class="muted">裏で動いているアプリも止まります。更新するときなどに使います。また使うときは start（Linux・macOS は <code>sh start.sh</code>）で起動します。</small>
+  </form>
+  {% endif %}
+</section>
 {% endblock %}

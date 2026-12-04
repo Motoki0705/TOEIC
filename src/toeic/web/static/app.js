@@ -30,6 +30,12 @@
   document.addEventListener("focusout", () => (tip.hidden = true));
 })();
 
+// ------------------------------------------------------------------ 最初に聞くこと
+// data-open-on-load の <dialog>（PC の起動時に起動するか、など）は、ページを開いたら表示する
+document.querySelectorAll("dialog[data-open-on-load]").forEach((d) => {
+  if (typeof d.showModal === "function") d.showModal();
+});
+
 // ------------------------------------------------------------------ 詳細パネル
 // data-detail="<template の id>" の要素を押すと、その <template> の中身を右から出るパネルに表示する。
 // <template data-hash="words"> は /progress#words のような URL で開いたときにも自動で表示する

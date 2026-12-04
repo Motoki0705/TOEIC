@@ -8,6 +8,9 @@
   <ul>{% for e in errors %}<li><code>{{ e }}</code></li>{% endfor %}</ul>
 </div>
 {% endif %}
+{% if autostart_on %}
+<div class="notice ok" role="status">PC の起動時に TOEIC Trainer を起動するように設定しました。次からは PC を起動したら、ブラウザで <code>http://127.0.0.1:{{ port }}</code> を開くだけで使えます（「設定」で変えられます）。</div>
+{% endif %}
 
 <div class="dash home">
   <section class="today dash-today">
@@ -220,4 +223,19 @@
   </table>
   <p class="muted small">単語は新出の導入を除いた解答数です。30 日分は<a href="/progress#trend">学習状況</a>にあります。</p>
 </template>
+
+{% if ask_autostart %}
+<dialog class="ask" id="ask-autostart" data-open-on-load aria-labelledby="ask-autostart-title">
+  <form method="post" action="/settings/autostart">
+    <input type="hidden" name="next" value="/">
+    <h2 id="ask-autostart-title">PC の起動時に TOEIC Trainer を起動しますか？</h2>
+    <p>起動しておくと、PC を再起動したあとも start を押さずに、ブラウザで <code>http://127.0.0.1:{{ port }}</code> を開くだけで使えます。黒い画面は出ず、裏で動きます。</p>
+    <p class="muted small">あとから「設定」で変えられます。</p>
+    <div class="actions">
+      <button class="btn primary" name="enabled" value="1">起動する</button>
+      <button class="btn" name="enabled" value="0">起動しない</button>
+    </div>
+  </form>
+</dialog>
+{% endif %}
 {% endblock %}

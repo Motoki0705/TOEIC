@@ -4,6 +4,8 @@
 # 2 回目以降も同じコマンドで起動する。Python を先に入れておく必要はない。
 set -eu
 cd "$(dirname "$0")"
+# HTTPS の証明書は OS のものを使う（通信を検査するセキュリティソフトやプロキシがあっても失敗しないように）
+export UV_SYSTEM_CERTS=1 UV_NATIVE_TLS=1
 
 UV_BIN_DIR="${UV_INSTALL_DIR:-$HOME/.local/bin}"
 export PATH="$UV_BIN_DIR:$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
@@ -21,4 +23,4 @@ if ! command -v uv >/dev/null 2>&1; then
 fi
 
 echo "準備しています（初回は Python とライブラリのダウンロードで数分かかります）..."
-exec uv run --frozen --no-dev toeic serve --open "$@"
+exec uv run --frozen --no-dev python -m toeic serve --open "$@"

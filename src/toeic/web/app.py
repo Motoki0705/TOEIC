@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import logging
 import os
+import threading
 from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -10,13 +12,13 @@ from typing import Any
 from urllib.parse import quote
 
 import markdown
-from fastapi import Depends, FastAPI, Form, HTTPException, Request
+from fastapi import Depends, FastAPI, Form, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 
-from toeic import config, store
+from toeic import autostart, config, store
 from toeic.content.loader import Content, ContentCache
 from toeic.engine import grammar, mastery, vocab
 from toeic.engine.apply import ensure_current
@@ -26,6 +28,7 @@ from toeic.web.views import STATUS_JA, dashboard_data
 
 HERE = Path(__file__).parent
 _content = ContentCache()
+log = logging.getLogger(__name__)
 
 
 def _db_path() -> Path | None:
@@ -44,6 +47,9 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="TOEIC Trainer", lifespan=lifespan)
+# `toeic serve` が起動したホスト・ポートと、終了の方法を入れる（PC の起動時の登録と「終了する」ボタンで使う）
+app.state.serve = {"host": "127.0.0.1", "port": 8000}
+app.state.shutdown = None
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 templates = Jinja2Templates(directory=HERE / "templates")
 templates.env.filters["md"] = lambda s: markdown.markdown(s or "")
@@ -70,11 +76,19 @@ def _render(request: Request, name: str, **ctx: Any) -> HTMLResponse:
 
 
 @app.get("/", response_class=HTMLResponse)
-def dashboard(request: Request, conn=Depends(get_conn), content: Content = Depends(get_content)):
+def dashboard(
+    request: Request, autostart_set: str = Query("", alias="autostart"),
+    conn=Depends(get_conn), content: Content = Depends(get_content),
+):
     settings = store.get_settings(conn)
     data = dashboard_data(conn, content, settings, config.utcnow())
     plan = generation_plan(conn, content, settings)
-    return _render(request, "dashboard.html", d=data, plan=plan, errors=content.errors[:5])
+    # 最初に開いたときだけ、PC の起動時に起動するかを聞く（答えは「設定」で変えられる）
+    ask = store.get_meta(conn, "autostart_asked") is None and autostart.supported()
+    return _render(
+        request, "dashboard.html", d=data, plan=plan, errors=content.errors[:5],
+        ask_autostart=ask, autostart_on=autostart_set == "on", port=request.app.state.serve["port"],
+    )
 
 
 @app.get("/study/{kind}", response_class=HTMLResponse)
@@ -163,8 +177,20 @@ def word_detail(request: Request, sense_id: str, conn=Depends(get_conn), content
 
 
 @app.get("/settings", response_class=HTMLResponse)
-def settings_page(request: Request, conn=Depends(get_conn), content: Content = Depends(get_content), saved: int = 0):
-    return _render(request, "settings.html", s=store.get_settings(conn), decks=content.decks(), books=content.books, saved=saved)
+def settings_page(
+    request: Request, conn=Depends(get_conn), content: Content = Depends(get_content), saved: int = 0,
+    autostart_result: str = Query("", alias="autostart"),
+):
+    srv = request.app.state.serve
+    try:
+        auto = autostart.status(srv["host"], srv["port"])
+    except Exception as e:  # OS の登録を読めなくても設定画面は開く
+        log.warning("PC の起動時の登録を読めませんでした: %s", e)
+        auto = autostart.Status(False, reason=f"登録の状態を読めませんでした（{e}）")
+    return _render(
+        request, "settings.html", s=store.get_settings(conn), decks=content.decks(), books=content.books, saved=saved,
+        auto=auto, auto_result=autostart_result, port=srv["port"], can_stop=request.app.state.shutdown is not None,
+    )
 
 
 @app.post("/settings")
@@ -186,6 +212,46 @@ def settings_post(
         },
     )
     return RedirectResponse("/settings?saved=1", status_code=303)
+
+
+def _same_origin(request: Request) -> None:
+    """PC の設定を変える操作は、このアプリの画面からだけ受け付ける（ほかのサイトからのフォーム送信を断る）。"""
+    origin = request.headers.get("origin")
+    if origin and origin != f"{request.url.scheme}://{request.headers.get('host', '')}":
+        raise HTTPException(403, "ほかのサイトからの操作は受け付けません")
+
+
+@app.post("/settings/autostart")
+def autostart_post(
+    request: Request, enabled: str = Form(""), next_page: str = Form("/settings", alias="next"), conn=Depends(get_conn),
+):
+    _same_origin(request)
+    on = enabled == "1"
+    srv = request.app.state.serve
+    try:
+        if on:
+            autostart.enable(srv["host"], srv["port"])
+        else:
+            autostart.disable()
+        result = "on" if on else "off"
+    except Exception:  # 登録に失敗したら設定画面で知らせる
+        log.exception("PC の起動時の登録を変更できませんでした")
+        result = "failed"
+    store.set_meta(conn, "autostart_asked", "1")
+    conn.commit()
+    if next_page == "/" and result != "failed":
+        return RedirectResponse(f"/?autostart={result}", status_code=303)
+    return RedirectResponse(f"/settings?autostart={result}#autostart", status_code=303)
+
+
+@app.post("/shutdown", response_class=HTMLResponse)
+def shutdown(request: Request):
+    _same_origin(request)
+    stop = request.app.state.shutdown
+    if stop is None:
+        raise HTTPException(409, "この起動方法では画面から終了できません（起動したウィンドウで Ctrl+C を押してください）")
+    threading.Timer(1.5, stop).start()  # 終了の画面（とスタイル）を返し終えてから止める
+    return templates.TemplateResponse(request, "stopped.html", {"nav": "stopped"})
 
 
 @app.get("/generate", response_class=HTMLResponse)

@@ -2,6 +2,8 @@
 __pycache__/
 *.pyc
 .venv/
+# start.bat が入れる Python（python.org 版）
+.python/
 .pytest_cache/
 .ruff_cache/
 

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -113,3 +115,76 @@ def test_settings_form(client):
     assert r.status_code == 303
     page = client.get("/settings").text
     assert 'value="25"' in page and "daily_new_words" not in page
+
+
+def test_autostart_is_asked_once(client, fake_autostart):
+    assert 'id="ask-autostart"' in client.get("/").text
+    r = client.post("/settings/autostart", data={"enabled": "1", "next": "/"}, follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == "/?autostart=on"
+    assert fake_autostart.value == "serve 127.0.0.1:8000"
+    assert 'id="ask-autostart"' not in client.get("/").text
+    assert "起動するように設定しました" in client.get("/?autostart=on").text
+
+
+def test_autostart_declined_is_not_asked_again(client, fake_autostart):
+    r = client.post("/settings/autostart", data={"enabled": "0", "next": "/"}, follow_redirects=False)
+    assert r.headers["location"] == "/?autostart=off"
+    assert fake_autostart.value is None
+    assert 'id="ask-autostart"' not in client.get("/").text
+
+
+def test_autostart_not_asked_when_unsupported(client, fake_autostart):
+    fake_autostart.unsupported = "この環境では使えません"
+    assert 'id="ask-autostart"' not in client.get("/").text
+    assert "この環境では使えません" in client.get("/settings").text
+
+
+def test_settings_autostart_toggle(client, fake_autostart):
+    assert 'name="enabled" value="1" >' in client.get("/settings").text  # オフ
+    r = client.post("/settings/autostart", data={"enabled": "1", "next": "/settings"}, follow_redirects=False)
+    assert r.headers["location"] == "/settings?autostart=on#autostart"
+    page = client.get("/settings?autostart=on").text
+    assert 'value="1" checked' in page and "登録しました" in page
+    # チェックを外して保存（チェックボックスは値が送られない）
+    r = client.post("/settings/autostart", data={"next": "/settings"}, follow_redirects=False)
+    assert r.headers["location"] == "/settings?autostart=off#autostart"
+    assert fake_autostart.value is None
+
+
+def test_settings_autostart_other_folder(client, fake_autostart):
+    fake_autostart.value = "serve 127.0.0.1:9999"
+    assert "別のフォルダー" in client.get("/settings").text
+
+
+def test_autostart_failure_is_shown(client, fake_autostart):
+    fake_autostart.fail = True
+    r = client.post("/settings/autostart", data={"enabled": "1", "next": "/"}, follow_redirects=False)
+    assert r.headers["location"] == "/settings?autostart=failed#autostart"
+    assert "変更できませんでした" in client.get("/settings?autostart=failed").text
+
+
+def test_autostart_rejects_other_sites(client, fake_autostart):
+    r = client.post(
+        "/settings/autostart", data={"enabled": "1"}, headers={"Origin": "https://example.com"}, follow_redirects=False
+    )
+    assert r.status_code == 403
+    assert fake_autostart.value is None
+    ok = client.post(
+        "/settings/autostart", data={"enabled": "1"}, headers={"Origin": "http://testserver"}, follow_redirects=False
+    )
+    assert ok.status_code == 303
+
+
+def test_shutdown(client, monkeypatch):
+    calls = []
+    monkeypatch.setitem(webapp.app.state._state, "shutdown", lambda: calls.append(1))
+    monkeypatch.setattr(webapp.threading, "Timer", lambda _delay, fn: SimpleNamespace(start=fn))
+    assert "TOEIC Trainer を終了する" in client.get("/settings").text
+    r = client.post("/shutdown")
+    assert r.status_code == 200 and "終了しました" in r.text
+    assert calls == [1]
+
+
+def test_shutdown_unavailable(client):
+    assert "TOEIC Trainer を終了する" not in client.get("/settings").text
+    assert client.post("/shutdown").status_code == 409

@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from toeic import config, store
+from toeic import autostart, config, store
 from toeic.content.loader import load_content
 
 WORDS = [
@@ -112,6 +112,45 @@ def content_dir(tmp_path: Path) -> Path:
 def _isolate_user_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """テストが本物の var/（自分の本・自分で足す語）を読まないようにする。"""
     monkeypatch.setattr(config, "VAR_DIR", tmp_path / "var")
+
+
+class FakeAutostart:
+    """OS の登録（Windows のレジストリ・~/.config/autostart など）の代わり。テストから本物を触らないようにする。"""
+
+    where = "テスト用"
+
+    def __init__(self) -> None:
+        self.value: str | None = None
+        self.off = False
+        self.unsupported = ""
+        self.fail = False
+
+    def reason(self) -> str:
+        return self.unsupported
+
+    def expected(self, host: str, port: int) -> str:
+        return f"serve {host}:{port}"
+
+    def command(self, host: str, port: int) -> str:
+        return self.expected(host, port)
+
+    def read(self) -> tuple[str | None, bool]:
+        return self.value, self.off
+
+    def write(self, value: str) -> None:
+        if self.fail:
+            raise OSError("書き込めません")
+        self.value, self.off = value, False
+
+    def delete(self) -> None:
+        self.value = None
+
+
+@pytest.fixture(autouse=True)
+def fake_autostart(monkeypatch: pytest.MonkeyPatch) -> FakeAutostart:
+    fake = FakeAutostart()
+    monkeypatch.setattr(autostart, "_backend", lambda: fake)
+    return fake
 
 
 @pytest.fixture

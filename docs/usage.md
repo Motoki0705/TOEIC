@@ -9,6 +9,21 @@
 - **学習状況**: 単語の段階と文法の予測正答率の推移、解答数、形式ごとの正答率、苦手な語、単語ごと・文法項目ごとの習熟度を 1 つの画面で見られます。
 - **教材の生成**: Claude Code のサブエージェントが問題を作ります（API キーは不要）。
 
+## PC の起動時に起動する
+
+最初にホーム画面を開いたときに聞かれます。あとから「設定」→「起動と終了」で変えられます。オンにすると、ログインしたときに `python -m toeic serve --background` が裏で起動します（ブラウザは開かず、ログは `var/server.log`）。登録先は OS ごとに次のとおりです。
+
+| OS | 登録先 |
+|---|---|
+| Windows | スタートアップ（`HKCU\Software\Microsoft\Windows\CurrentVersion\Run` の「TOEIC Trainer」。`pythonw.exe` で起動するので黒い画面は出ない） |
+| WSL | Windows 側の同じ場所。`wslg.exe` で WSL の中のアプリを起動する（ウィンドウは出ない） |
+| Linux | `~/.config/autostart/toeic-trainer.desktop`（デスクトップ環境にログインしたとき） |
+| macOS | `~/Library/LaunchAgents/local.toeic-trainer.plist` |
+
+- 登録は、そのとき動いているアプリのフォルダー・ポートで行います。別のフォルダー（更新した新しいフォルダーなど）から start で起動すると、登録もそのフォルダーに切り替わります。
+- 裏で動いているアプリは「設定」→「TOEIC Trainer を終了する」で止められます。
+- コマンドでも変えられます: `uv run toeic autostart status` / `on` / `off`（`--port` で別のポートを指定）
+
 ## 教材を増やす（Claude Code）
 
 このフォルダで [Claude Code](https://claude.com/claude-code) を開いて実行します。何が足りないか・次にどれを実行すればよいかは、アプリの「教材の生成」画面に出ます。
@@ -43,6 +58,8 @@ uv run toeic book fill kinfre    # 空欄の意味・品詞を英和辞書から
 | `var/books/` | 自分の本の語リスト | 入らない |
 | `var/custom.yaml` | 自分で足す語（任意） | 入らない |
 | `var/gen/` | 教材の生成中の作業ファイル（消してよい） | 入らない |
+| `var/server.log` | PC の起動時に裏で起動したときのログ（消してよい） | 入らない |
+| `.python/` | start.bat が入れる Python（python.org 版。消すと次の起動で入れ直す） | 入らない |
 
 - 別の場所に置きたいときは、環境変数 `TOEIC_VAR` で指定します。
 - 学習状態は解答ログから作り直せます: `uv run toeic rebuild`

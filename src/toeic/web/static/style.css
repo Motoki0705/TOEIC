@@ -227,6 +227,12 @@ fieldset.inline label { display: inline-block; margin-right: 18px; font-weight: 
 fieldset details { margin: 4px 0; }
 fieldset summary { cursor: pointer; font-weight: 600; font-size: 0.9rem; padding: 4px 0; }
 label.check { display: block; font-weight: 400; margin: 2px 0 2px 1em; }
+.form label.toggle { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+label.toggle input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+.form small + .btn, .form .notice + .btn { margin-top: 14px; }
+.form .notice { margin-top: 12px; font-size: 0.9rem; }
+.form .stop { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); }
+.form .stop small { margin-top: 6px; }
 .search { display: flex; gap: 8px; margin-bottom: 8px; }
 .search input { flex: 1; min-height: 44px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-1); color: var(--text-primary); font: inherit; }
 pre { background: var(--surface-2); padding: 8px 12px; border-radius: 6px; overflow-x: auto; }
@@ -603,6 +609,17 @@ table.formats.compact .meter-col { width: 42%; }
 @media (min-width: 1100px) and (max-height: 819.98px) {
   body.page-progress .dash.prog { grid-template-rows: auto auto auto; }
 }
+
+/* ---------------------------------------------------------------- 最初に聞くこと（中央に出る） */
+dialog.ask {
+  width: min(500px, calc(100vw - 32px)); padding: 22px 24px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface-1); color: var(--text-primary); box-shadow: 0 12px 36px rgb(0 0 0 / 0.22);
+}
+dialog.ask::backdrop { background: rgb(0 0 0 / 0.35); }
+dialog.ask h2 { font-size: 1.15rem; margin-bottom: 12px; }
+dialog.ask p { margin: 0 0 10px; line-height: 1.65; }
+dialog.ask code { padding: 1px 6px; border-radius: 4px; background: var(--surface-2); }
+dialog.ask .actions { margin-top: 18px; }
 
 /* ---------------------------------------------------------------- 詳細パネル（右から出る） */
 dialog.detail {

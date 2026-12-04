@@ -42,3 +42,5 @@ uv run ruff check src tests
 - 学習状態の変更は必ず `attempts` に記録 → `apply_attempt` で反映する（ログから再計算できるように）
 - 派生テーブル（cards・kc_state・card_log など）の作り方を変えたら `store.DERIVED_VERSION` を上げる（起動時に自動で `rebuild` される）
 - `src/toeic/web/views.py`: 画面用の集計（学習状況・教材の生成の現状）
+- `src/toeic/netcheck.py`: 起動前の確認（セキュリティソフトが通信を止めている・ポートが使われている、を日本語で出す）
+- `src/toeic/autostart.py`: PC の起動時に裏で起動する登録（Windows・WSL・Linux・macOS）。登録の有無は OS 側を正とする。テストは `conftest.py` の偽物に差し替わるので、本物の登録には触れない（触るテストを書かない）

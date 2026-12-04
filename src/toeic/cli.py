@@ -25,9 +25,11 @@ app = typer.Typer(help="TOEIC 語彙・文法トレーナー", no_args_is_help=T
 items_app = typer.Typer(help="問題（content/items）の生成パイプライン", no_args_is_help=True)
 lexicon_app = typer.Typer(help="語彙の補強パイプライン", no_args_is_help=True)
 book_app = typer.Typer(help="自分の本の語リスト（var/books。git 管理外）", no_args_is_help=True)
+autostart_app = typer.Typer(help="PC の起動時（ログイン時）に裏で起動する設定（画面の「設定」と同じ）", no_args_is_help=True)
 app.add_typer(items_app, name="items")
 app.add_typer(lexicon_app, name="lexicon")
 app.add_typer(book_app, name="book")
+app.add_typer(autostart_app, name="autostart")
 
 
 def _print_json(data: object) -> None:
@@ -40,23 +42,79 @@ def serve(
     port: int = 8000,
     reload: bool = False,
     open_browser: bool = typer.Option(False, "--open/--no-open", help="起動できたらブラウザで開く"),
+    background: bool = typer.Option(
+        False, "--background", help="PC の起動時用: ブラウザを開かず、ログを var/server.log に書く"
+    ),
 ) -> None:
     """Web アプリを起動する。"""
     import uvicorn
 
     url = f"http://{'127.0.0.1' if host in ('0.0.0.0', '::') else host}:{port}/"
     if _is_running(url):
-        # 2 回起動したとき（start.bat をもう一度押したときなど）は、動いている方を開くだけにする
-        typer.echo(f"TOEIC Trainer はすでに起動しています: {url}")
-        if open_browser:
-            _open_when_ready(url)
+        # 2 回起動したとき（start.bat をもう一度押したとき、PC の起動時に裏で起動済みのときなど）は、動いている方を開くだけにする
+        if not background:
+            typer.echo(f"TOEIC Trainer はすでに起動しています: {url}")
+            if open_browser:
+                _open_when_ready(url)
         return
-    typer.echo(f"TOEIC Trainer を起動します: {url} （終了するときはこのウィンドウで Ctrl+C）")
-    if open_browser:
+    log_config = _log_to_file() if background else uvicorn.config.LOGGING_CONFIG
+    from toeic import netcheck
+
+    if reason := netcheck.problem(host, port):
+        # セキュリティソフトに止められた・ポートが使われているときは、長いエラーではなく対処を出す
+        typer.echo(reason, err=True)
+        raise typer.Exit(1)
+    if background:
+        typer.echo(f"TOEIC Trainer を裏で起動します: {url}")
+    else:
+        typer.echo(f"TOEIC Trainer を起動します: {url} （終了するときはこのウィンドウで Ctrl+C）")
+        _sync_autostart(host, port)
+    if open_browser and not background:
         import threading
 
         threading.Thread(target=_open_when_ready, args=(url,), daemon=True).start()
-    uvicorn.run("toeic.web.app:app", host=host, port=port, reload=reload)
+    if reload:
+        uvicorn.run("toeic.web.app:app", host=host, port=port, reload=True)
+        return
+    from toeic.web.app import app as web
+
+    server = uvicorn.Server(uvicorn.Config(web, host=host, port=port, log_config=log_config, access_log=not background))
+    # 画面の「設定」から、PC の起動時の登録（このホスト・ポートで）と終了ができるようにする
+    web.state.serve = {"host": host, "port": port}
+    web.state.shutdown = lambda: setattr(server, "should_exit", True)
+    server.run()
+
+
+def _log_to_file() -> dict:
+    """裏で動くとき（画面がないとき）の出力先を var/server.log にする。1 MB を超えたら 1 世代だけ残す。"""
+    import copy
+
+    from uvicorn.config import LOGGING_CONFIG
+
+    log = config.VAR_DIR / "server.log"
+    log.parent.mkdir(parents=True, exist_ok=True)
+    if log.exists() and log.stat().st_size > 1_000_000:
+        log.replace(log.with_name("server.log.1"))
+    # プロセスが終わるまで開いたままにする
+    stream = log.open("a", encoding="utf-8", buffering=1)  # noqa: SIM115
+    sys.stdout = sys.stderr = stream
+    cfg = copy.deepcopy(LOGGING_CONFIG)
+    for fmt in cfg["formatters"].values():
+        fmt["fmt"] = "%(asctime)s " + fmt["fmt"]
+        fmt["datefmt"] = "%Y-%m-%d %H:%M:%S"
+        fmt["use_colors"] = False
+    return cfg
+
+
+def _sync_autostart(host: str, port: int) -> None:
+    """PC の起動時に起動する登録が、更新前の古いフォルダーなどを指していたら、いま起動したものに切り替える。"""
+    from toeic import autostart
+
+    try:
+        if autostart.sync(host, port):
+            typer.echo("PC の起動時に起動する設定を、このフォルダーに切り替えました")
+    except Exception as e:  # 登録を直せなくても起動は続ける
+        typer.echo(f"PC の起動時に起動する設定を確認できませんでした: {e}", err=True)
 
 
 def _is_running(url: str) -> bool:
@@ -290,6 +348,39 @@ def stats() -> None:
     conn = store.connect()
     data = dashboard_data(conn, load_content(), store.get_settings(conn), config.utcnow())
     _print_json({k: v for k, v in data.items() if k not in ("kc_rows",)})
+
+
+@autostart_app.command("status")
+def autostart_status(host: str = "127.0.0.1", port: int = 8000) -> None:
+    """登録の状態を表示する。"""
+    from toeic import autostart
+
+    st = autostart.status(host, port)
+    if not st.supported:
+        typer.echo(f"この環境では使えません: {st.reason}")
+        return
+    state = "オン" if st.enabled else "オフ"
+    if st.enabled and not st.current:
+        state += "（別のフォルダーまたはポートで登録されています）"
+    typer.echo(f"PC の起動時に起動: {state}\n登録先: {st.where}\nコマンド: {st.command}")
+
+
+@autostart_app.command("on")
+def autostart_on(host: str = "127.0.0.1", port: int = 8000) -> None:
+    """PC の起動時に起動するように登録する。"""
+    from toeic import autostart
+
+    autostart.enable(host, port)
+    typer.echo(f"登録しました（{autostart.status(host, port).where}）")
+
+
+@autostart_app.command("off")
+def autostart_off() -> None:
+    """登録を外す（いま動いているアプリは止めない）。"""
+    from toeic import autostart
+
+    autostart.disable()
+    typer.echo("登録を外しました")
 
 
 def main(argv: list[str] | None = None) -> None:  # pragma: no cover
