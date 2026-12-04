@@ -254,7 +254,7 @@ y = 1（20 秒以内の正解）… 0.6（遅い正解）, 0（不正解）
 
 ### 5.5 リスニングの音声
 
-- **作り方**: 発話ごとに 1 つの音声（クリップ）を Gemini TTS（`voices.yaml` の `model`。既定は Flash-Lite）で作り、ffmpeg で前後の無音を削って MP3（モノラル 48 kbps）にする。数字・記号は台本の `say`（読み上げ用）に語で書いておく（読み違いで正解が変わらないように）。
+- **作り方**: 発話ごとに 1 つの音声（クリップ）を Gemini TTS（`voices.yaml` の `model`。既定は Flash-Lite）で作り（Batch API でまとめて投入するか、1 つずつ。どちらも同じ key・同じ音声の形になる）、ffmpeg で前後の無音を削って MP3（モノラル 48 kbps）にする。数字・記号は台本の `say`（読み上げ用）に語で書いておく（読み違いで正解が変わらないように）。
 - **声**: 訛り × 性別ごとに声の候補を決め、同じ問題に同じ訛り・性別の話し手が 2 人いれば別の声にする。訛りは話し方の指示（style）で付ける。
 - **key**: `sha1(モデル, 声, 指示, 読み上げる英文)` の先頭 16 桁。台本や声の設定を変えると key が変わり、作り直しになる。
 - **確認**: `toeic listening asr` が faster-whisper（CPU）で聞き取り、台本（`say` か `text` の近いほう）との一致度が 0.85 未満のクリップを読み違いとして報告する（`--redo` で消して作り直す）。
@@ -292,7 +292,7 @@ toeic batch-id <slug>                # var/gen/<batch>/ を作る
 toeic items check|blind|reconcile|flagged|set-status
 toeic lexicon pending|check|apply
 toeic listening plan|check|blind|reconcile|set-status   # リスニングの問題
-toeic listening audio|asr|pack|fetch                    # 音声の生成・読み違いの確認・音声パック
+toeic listening audio|batch-submit|batch-collect|asr|pack|fetch   # 音声の生成・読み違いの確認・音声パック
 toeic rebuild                        # attempts から学習状態を作り直す
 toeic stats
 ```

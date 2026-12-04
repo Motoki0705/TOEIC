@@ -269,3 +269,59 @@ def test_asr_match_score_uses_closest_script():
     assert match_score("The shuttle leaves at 8.45.", "The shuttle leaves at eight forty-five.", "The shuttle leaves at 8:45.") == 1.0
     assert match_score("Please call me at three.", "Please call me at three.") == 1.0
     assert match_score("The meeting was cancelled.", "The meeting starts at noon tomorrow.") < 0.85
+    # 縮約形・時刻の区切り・英米のつづりの違いは読み違いにしない
+    assert match_score("There is a bit of mud.", "There's a bit of mud.") == 1.0
+    assert match_score("It was booked for 240.", "It was booked for two forty.", "It was booked for 2:40.") == 1.0
+    assert match_score("They come in three colors.", "They come in three colours.") == 1.0
+    assert match_score("Meet me at the center.", "Meet me at the centre.") == 1.0
+
+
+def test_make_clips_stops_at_daily_quota(monkeypatch):
+    from toeic import tts
+
+    calls = []
+
+    def fake(c, key):
+        calls.append(c.key)
+        if len(calls) >= 2:
+            raise tts.QuotaExceeded("generate_requests_per_model_per_day")
+        return audio.ClipInfo(key=c.key, sha256="0" * 64, bytes=1, ms=1), {}
+
+    monkeypatch.setattr(tts, "make_clip", fake)
+    monkeypatch.setattr(tts, "ffmpeg", lambda: "ffmpeg")
+    clips = [audio.Clip(key=f"{i:016x}", kind="line", index=i, speaker="A", text="Hi.", spoken="Hi.", voice="Kore", style="s", model="m") for i in range(20)]
+    done, failed, tokens = tts.make_clips(clips, workers=1, key="k")
+    assert len(done) == 1 and not failed and tokens["quota"] == 1
+    assert len(calls) == 2  # 上限のあとは送らない
+
+
+def test_batch_payload_and_results():
+    import base64 as b64
+
+    from toeic import tts
+
+    clips = [audio.Clip(key=f"{i:016x}", kind="line", index=i, speaker="A", text="Hi.", spoken=f"Hi {i}.", voice="Kore", style="s", model="m") for i in range(3)]
+    reqs = tts.batch_payload(clips, "t")["batch"]["inputConfig"]["requests"]["requests"]
+    assert [r["metadata"]["key"] for r in reqs] == [c.key for c in clips]
+    assert reqs[1]["request"]["contents"][0]["parts"][0]["text"] == "Hi 1."
+
+    def row(data, key=None):
+        r = {"response": {"candidates": [{"content": {"parts": [{"inlineData": {"data": b64.b64encode(data).decode()}}]}}]}}
+        if key:
+            r["metadata"] = {"key": key}
+        return r
+
+    keys = [c.key for c in clips]
+    job = {"metadata": {"state": "BATCH_STATE_SUCCEEDED"}, "response": {"inlinedResponses": {"inlinedResponses": [
+        row(b"b", keys[1]), {"error": {"code": 400}, "metadata": {"key": keys[0]}}, row(b"c", keys[2]), row(b"x", "ffffffffffffffff"),
+    ]}}}
+    assert tts.batch_state(job) in tts.DONE_STATES
+    got = {k: (wav, err) for k, wav, _u, err in tts.batch_results(job, keys)}
+    assert got[keys[1]] == (b"b", None) and got[keys[2]] == (b"c", None)
+    assert got[keys[0]][0] is None and got[keys[0]][1]
+    assert "ffffffffffffffff" not in got
+    # metadata が無ければ投入した順で対応させる
+    job2 = {"response": {"inlinedResponses": [row(b"1"), row(b"2")]}}
+    assert [(k, w) for k, w, _u, _e in tts.batch_results(job2, keys[:2])] == [(keys[0], b"1"), (keys[1], b"2")]
+    with pytest.raises(tts.TTSError):
+        tts.get_batch("batches/../x", "k")

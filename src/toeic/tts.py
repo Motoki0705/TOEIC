@@ -10,8 +10,10 @@ import base64
 import json
 import os
 import random
+import re
 import shutil
 import subprocess
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -34,6 +36,10 @@ TRIM = (
 
 class TTSError(RuntimeError):
     pass
+
+
+class QuotaExceeded(TTSError):
+    """1 日のリクエスト数の上限に達した（待っても今日は作れない）。"""
 
 
 def api_key() -> str:
@@ -70,7 +76,10 @@ def synthesize(clip: Clip, key: str, retries: int = 5, opener: Callable[..., Any
                 res = json.load(r)
             break
         except urllib.error.HTTPError as e:
-            detail = e.read().decode("utf-8", "replace").replace(key, "[KEY]")[:500]
+            detail = e.read().decode("utf-8", "replace").replace(key, "[KEY]")
+            if e.code == 429 and "per_day" in detail.lower().replace("perday", "per_day"):
+                raise QuotaExceeded(detail[:500]) from None
+            detail = detail[:500]
             if e.code in (429, 500, 502, 503, 504) and attempt < retries:
                 time.sleep(min(60, 2**attempt * 2) + random.random())
                 continue
@@ -120,34 +129,64 @@ def duration_ms(path: Path) -> int:
 def make_clip(clip: Clip, key: str) -> tuple[ClipInfo, dict]:
     """1 つのクリップを作って var/audio/ に置く。"""
     wav, usage = synthesize(clip, key)
+    return save_clip(clip, wav), usage
+
+
+def save_clip(clip: Clip, wav: bytes) -> ClipInfo:
+    """TTS が返した WAV を MP3 にして var/audio/ に置く。"""
     mp3 = to_mp3(wav)
     dest = audio.clip_path(clip.key)
     dest.parent.mkdir(parents=True, exist_ok=True)
     part = dest.with_suffix(".part")
     part.write_bytes(mp3)
     part.replace(dest)
-    info = ClipInfo(
+    return ClipInfo(
         key=clip.key, sha256=audio.sha256_file(dest), bytes=dest.stat().st_size, ms=duration_ms(dest),
         voice=clip.voice, model=clip.model,
     )
-    return info, usage
+
+
+class _Skipped(Exception):
+    pass
 
 
 def make_clips(
-    clips: list[Clip], workers: int = 4, progress: Callable[[int, int, Clip, str | None], None] | None = None
+    clips: list[Clip],
+    workers: int = 4,
+    progress: Callable[[int, int, Clip, str | None], None] | None = None,
+    key: str | None = None,
 ) -> tuple[list[ClipInfo], list[tuple[Clip, str]], dict[str, int]]:
-    """複数のクリップを並列に作る。(作れたもの, 失敗したもの, 使ったトークン数)"""
-    key = api_key()
+    """複数のクリップを並列に作る。(作れたもの, 失敗したもの, 使ったトークン数)
+
+    1 日の上限に達したら残りは送らずに止める（tokens["quota"] = 1。残りは failed に入らない）。
+    """
+    key = key or api_key()
     ffmpeg()
     done: list[ClipInfo] = []
     failed: list[tuple[Clip, str]] = []
-    tokens = {"input": 0, "output": 0}
+    tokens = {"input": 0, "output": 0, "quota": 0}
+    stop = threading.Event()
+
+    def one(c: Clip) -> tuple[ClipInfo, dict]:
+        if stop.is_set():
+            raise _Skipped
+        try:
+            return make_clip(c, key)
+        except QuotaExceeded:
+            stop.set()
+            raise
+
     with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
-        futures = {pool.submit(make_clip, c, key): c for c in clips}
+        futures = {pool.submit(one, c): c for c in clips}
         for n, fut in enumerate(as_completed(futures), start=1):
             c = futures[fut]
             try:
                 info, usage = fut.result()
+            except _Skipped:
+                continue
+            except QuotaExceeded:
+                tokens["quota"] = 1
+                continue
             except Exception as e:  # 1 つ失敗しても残りは続ける
                 failed.append((c, str(e)))
                 if progress:
@@ -161,6 +200,87 @@ def make_clips(
     return done, failed, tokens
 
 
+# --------------------------------------------------------------------------- Batch API（半額。結果は 24 時間以内）
+
+BASE = "https://generativelanguage.googleapis.com/v1beta/"
+BATCH_NAME_RE = re.compile(r"batches/[A-Za-z0-9_-]+")
+DONE_STATES = {"JOB_STATE_SUCCEEDED", "BATCH_STATE_SUCCEEDED"}
+FAILED_STATES = {"JOB_STATE_FAILED", "BATCH_STATE_FAILED", "JOB_STATE_CANCELLED", "BATCH_STATE_CANCELLED",
+                 "JOB_STATE_EXPIRED", "BATCH_STATE_EXPIRED"}
+
+
+def _call(resource: str, key: str, payload: dict | None = None, timeout: int = 300, opener: Callable[..., Any] | None = None) -> dict:
+    opener = opener or urllib.request.urlopen
+    data = None if payload is None else json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    req = urllib.request.Request(BASE + resource, data=data, headers={"x-goog-api-key": key, "Content-Type": "application/json"})
+    try:
+        with opener(req, timeout=timeout) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        detail = e.read().decode("utf-8", "replace").replace(key, "[KEY]")[:800]
+        raise TTSError(f"HTTP {e.code}: {detail}") from None
+    except (urllib.error.URLError, TimeoutError) as e:
+        raise TTSError(f"通信エラー: {e}") from None
+
+
+def batch_payload(clips: list[Clip], display_name: str) -> dict[str, Any]:
+    models = {c.model for c in clips}
+    if len(models) != 1:
+        raise TTSError(f"1 つのバッチには 1 つのモデルのクリップだけを入れます（{sorted(models)}）")
+    return {"batch": {
+        "displayName": display_name,
+        "inputConfig": {"requests": {"requests": [
+            {"metadata": {"key": c.key}, "request": request_body(c.spoken, c.voice, c.style)} for c in clips
+        ]}},
+    }}
+
+
+def submit_batch(clips: list[Clip], display_name: str, key: str, opener: Callable[..., Any] | None = None) -> str:
+    """クリップをまとめて 1 つのバッチとして投入し、ジョブ名（batches/...）を返す。"""
+    job = _call(f"models/{clips[0].model}:batchGenerateContent", key, batch_payload(clips, display_name), opener=opener)
+    name = str(job.get("name", ""))
+    if not BATCH_NAME_RE.fullmatch(name):
+        raise TTSError(f"バッチのジョブ名が返りませんでした（{json.dumps(job, ensure_ascii=False)[:300]}）")
+    return name
+
+
+def get_batch(name: str, key: str, opener: Callable[..., Any] | None = None) -> dict:
+    if not BATCH_NAME_RE.fullmatch(name):
+        raise TTSError(f"ジョブ名の形が違います: {name}")
+    return _call(name, key, opener=opener)
+
+
+def batch_state(job: dict) -> str:
+    return str(job.get("metadata", {}).get("state", "") or ("JOB_STATE_FAILED" if job.get("error") else ""))
+
+
+def batch_results(job: dict, keys: list[str]) -> list[tuple[str, bytes | None, dict, str | None]]:
+    """終わったバッチの結果を (クリップの key, WAV か None, usageMetadata, エラー) の並びにする。
+
+    結果に metadata.key があればそれで、無ければ投入した順で対応させる。
+    """
+    output = job.get("response") or job.get("metadata", {}).get("output") or {}
+    output = output.get("output", output)
+    inline = output.get("inlinedResponses", {})
+    rows = inline if isinstance(inline, list) else inline.get("inlinedResponses", [])
+    out = []
+    for i, row in enumerate(rows):
+        k = (row.get("metadata") or {}).get("key") or (keys[i] if i < len(keys) else None)
+        if k not in keys:
+            continue
+        if row.get("error"):
+            out.append((k, None, {}, json.dumps(row["error"], ensure_ascii=False)[:300]))
+            continue
+        res = row.get("response", {})
+        parts = (res.get("candidates") or [{}])[0].get("content", {}).get("parts", [])
+        data = [p["inlineData"]["data"] for p in parts if p.get("inlineData", {}).get("data")]
+        if len(data) != 1:
+            out.append((k, None, {}, "音声が 1 つ返りませんでした"))
+            continue
+        out.append((k, base64.b64decode(data[0], validate=True), res.get("usageMetadata", {}), None))
+    return out
+
+
 # --------------------------------------------------------------------------- 読み上げの確認（音声認識）
 
 _NUM_WORDS = {
@@ -169,11 +289,27 @@ _NUM_WORDS = {
 }
 
 
-def _asr_words(s: str) -> list[str]:
-    import re
+_CONTRACTIONS = [
+    (r"\bwon't\b", "will not"), (r"\bcan't\b", "can not"), (r"\bcannot\b", "can not"), (r"n't\b", " not"),
+    (r"'re\b", " are"), (r"'ll\b", " will"), (r"'ve\b", " have"), (r"'d\b", " would"), (r"\bi'm\b", "i am"),
+    (r"\b(it|that|there|here|what|where|who|he|she|let)'s\b", r"\1 is"),
+]
+# 英米のつづりの違い（両方に同じ置き換えをするので、ほかの語が変わっても比べるのには困らない）
+_SPELLING = [(r"our\b", "or"), (r"ours\b", "ors"), (r"tre\b", "ter"), (r"tres\b", "ters"), (r"is(e|ed|es|ing|ation)\b", r"iz\1"),
+             (r"ys(e|ed|es|ing)\b", r"yz\1"), (r"ll(ed|ing)\b", r"l\1"), (r"ogue\b", "og")]
 
+
+def _asr_words(s: str) -> list[str]:
     s = s.lower().replace("’", "'").replace("-", " ")
-    return [_NUM_WORDS.get(w, w) for w in re.findall(r"[a-z0-9']+", s)]
+    s = re.sub(r"(?<=\d)[:.,](?=\d)", "", s)  # 8:45・8.45・1,200 → 845・1200
+    for a, b in _CONTRACTIONS:
+        s = re.sub(a, b, s)
+    words = []
+    for w in re.findall(r"[a-z0-9']+", s):
+        for a, b in _SPELLING:
+            w = re.sub(a, b, w)
+        words.append(_NUM_WORDS.get(w, w))
+    return words
 
 
 def match_score(heard: str, *expected: str) -> float:

@@ -62,10 +62,14 @@ uv run toeic validate
 ```bash
 set -a; source ~/.config/gemini-api/credentials.env; set +a   # GEMINI_API_KEY（表示しない・書き出さない）
 uv run toeic listening audio --dry-run      # 作るクリップの数
-uv run toeic listening audio                # var/audio/ と content/listening/audio.jsonl
+uv run toeic listening batch-submit         # Batch API に 80 個ずつ投入（半額。var/gen/tts-batches.json に控える）
+uv run toeic listening batch-collect        # 終わったものを受け取る。結果待ちが 0 になるまで、時間をおいて繰り返す
+uv run --with faster-whisper toeic listening asr --redo   # 音声認識で読み違いを探す（消したものは batch-submit で作り直す）
 ```
 
-モデル・声・話し方の指示は `content/listening/voices.yaml`。数問を聞いて、読み違い・不自然な間がないか確かめる（おかしい問題は `toeic listening set-status <id> flagged`）。
+数個だけ急いで作るときは `uv run toeic listening audio`（1 つずつすぐ作る。無料枠ではモデルごとに 1 日 100 リクエストまでで、上限に当たると止まる）。
+
+モデル・声・話し方の指示は `content/listening/voices.yaml`。asr で読み違いとされたものと、数問を実際に聞いて、不自然な間がないか確かめる（おかしい問題は `toeic listening set-status <id> flagged`）。
 
 ## 7. 配布
 

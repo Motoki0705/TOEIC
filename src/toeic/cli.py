@@ -370,9 +370,133 @@ def listening_audio(
     audio.write_manifest(manifest)
     ms = sum(i.ms for i in done)
     typer.echo(f"{len(done)} 個を作りました（計 {ms / 60000:.1f} 分。トークン 入力 {tokens['input']} / 出力 {tokens['output']}）")
+    if tokens.get("quota"):
+        left = len(todo) - len(done) - len(failed)
+        typer.echo(
+            f"API の 1 日のリクエスト数の上限に達したので止めました（残り {left} 個）。"
+            "上限が戻ってから（太平洋時間の 0 時以降）もう一度実行すると、続きから作ります",
+            err=True,
+        )
+        raise typer.Exit(2)
     if failed:
         typer.echo(f"{len(failed)} 個は作れませんでした（もう一度実行すると、残りだけ作ります）", err=True)
         raise typer.Exit(1)
+
+
+def _batch_file() -> Path:
+    return config.GEN_DIR / "tts-batches.json"
+
+
+def _load_batches() -> list[dict]:
+    p = _batch_file()
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else []
+
+
+def _save_batches(jobs: list[dict]) -> None:
+    p = _batch_file()
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_suffix(".tmp")
+    tmp.write_text(json.dumps(jobs, ensure_ascii=False, indent=1), encoding="utf-8")
+    tmp.replace(p)
+
+
+@listening_app.command("batch-submit")
+def listening_batch_submit(
+    size: int = typer.Option(80, help="1 つのバッチに入れるクリップの数（結果の音声がジョブの応答に入るので大きくしすぎない）"),
+    limit: int = typer.Option(0, help="投入するクリップの上限（0 = すべて）"),
+    dry_run: bool = typer.Option(False, "--dry-run", help="投入するクリップの数だけ表示する"),
+) -> None:
+    """まだ無い音声を Gemini の Batch API にまとめて投入する（通常の半額。結果は 24 時間以内）。
+
+    投入したジョブは var/gen/tts-batches.json に控える。`toeic listening batch-collect` で受け取る。
+    """
+    from toeic import audio, tts
+
+    content = load_content()
+    jobs = _load_batches()
+    pending = {k for j in jobs if not j.get("collected") for k in j["keys"]}
+    needed = audio.needed_clips(content)
+    todo = [
+        c for k, c in needed.items()
+        if not audio.has_clip(k) and k not in pending and not (k in content.audio_manifest and content.audio_manifest[k].pack)
+    ]
+    if limit:
+        todo = todo[:limit]
+    typer.echo(f"投入するクリップ {len(todo)} 個（{sum(len(c.spoken) for c in todo)} 文字。投入済みで結果待ち {len(pending)} 個）")
+    if dry_run or not todo:
+        return
+    try:
+        key = tts.api_key()
+        stamp = config.utcnow().strftime("%Y%m%d-%H%M%S")
+        for i in range(0, len(todo), max(1, size)):
+            chunk = todo[i : i + size]
+            name = tts.submit_batch(chunk, f"toeic-listening-{stamp}-{i // size + 1}", key)
+            jobs.append({"name": name, "keys": [c.key for c in chunk], "submitted": config.utcnow().isoformat(), "collected": False})
+            _save_batches(jobs)
+            typer.echo(f"  {name}（{len(chunk)} 個）")
+    except tts.TTSError as e:
+        typer.echo(str(e), err=True)
+        raise typer.Exit(1) from None
+    typer.echo("投入しました。しばらくしてから `uv run toeic listening batch-collect` で受け取ってください")
+
+
+@listening_app.command("batch-collect")
+def listening_batch_collect() -> None:
+    """投入したバッチの状態を確かめ、終わったものの音声を MP3 にして var/audio/ と audio.jsonl に置く。"""
+    from toeic import audio, tts
+
+    jobs = _load_batches()
+    open_jobs = [j for j in jobs if not j.get("collected")]
+    if not open_jobs:
+        typer.echo("結果待ちのバッチはありません")
+        return
+    content = load_content()
+    needed = audio.needed_clips(content)
+    manifest = dict(content.audio_manifest)
+    key = tts.api_key()
+    saved, failed, waiting, tokens = 0, [], 0, {"input": 0, "output": 0}
+    for j in open_jobs:
+        try:
+            job = tts.get_batch(j["name"], key)
+        except tts.TTSError as e:
+            typer.echo(f"  {j['name']}: {e}", err=True)
+            waiting += 1
+            continue
+        state = tts.batch_state(job)
+        j["state"] = state
+        if state in tts.FAILED_STATES:
+            j["collected"] = True
+            failed += [(k, state) for k in j["keys"]]
+            typer.echo(f"  {j['name']}: {state}（もう一度 batch-submit すると投入し直します）", err=True)
+            continue
+        if state not in tts.DONE_STATES:
+            stats = job.get("metadata", {}).get("batchStats") or {}
+            typer.echo(f"  {j['name']}: {state or '状態不明'} {json.dumps(stats, ensure_ascii=False) if stats else ''}")
+            waiting += 1
+            continue
+        for k, wav, usage, err in tts.batch_results(job, j["keys"]):
+            clip = needed.get(k)
+            if clip is None:
+                continue  # 問題が変わって要らなくなった
+            if wav is None:
+                failed.append((k, err or "?"))
+                continue
+            try:
+                manifest[k] = tts.save_clip(clip, wav)
+            except tts.TTSError as e:
+                failed.append((k, str(e)))
+                continue
+            saved += 1
+            tokens["input"] += int(usage.get("promptTokenCount", 0) or 0)
+            tokens["output"] += int(usage.get("candidatesTokenCount", 0) or 0)
+        j["collected"] = True
+        audio.write_manifest(manifest)
+        _save_batches(jobs)
+        typer.echo(f"  {j['name']}: 受け取りました")
+    _save_batches(jobs)
+    typer.echo(f"{saved} 個を置きました（トークン 入力 {tokens['input']} / 出力 {tokens['output']}）。結果待ち {waiting} 件")
+    if failed:
+        typer.echo(f"{len(failed)} 個は作れませんでした（もう一度 batch-submit すると投入し直します）: {failed[:3]}", err=True)
 
 
 @listening_app.command("asr")

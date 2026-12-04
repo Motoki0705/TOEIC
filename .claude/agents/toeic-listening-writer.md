@@ -90,6 +90,7 @@ model: inherit
 - 設問は TOEIC と同じ言い方（What is the conversation mainly about? / Where most likely are the speakers? / What problem does the man mention? / What does the woman offer to do? / What will the speakers probably do next? / Why does the man say, "..."?）。
 - 正解の選択肢は会話の語句を言い換える（broken projector → a broken device）。誤答には会話に出てきた語を使ったひっかけを入れる。
 - 意図を問う設問（`l.p3.intent`）は、会話の 1 文を引用して「なぜそう言ったか」を問う。3 人の会話は難しい問題に。
+- 設問では話し手を the man / the woman / the men / the speakers か、音声に出てくる名前で呼ぶ。役職（the installer など）は音声でわからないので使わない。3 人の会話で同じ性別が 2 人いるときは、引用（Why does the woman say, "..."?）か名前か one of the men で区別する。
 - 図表を見る設問（Look at the graphic）は作らない（画像を出せないため）。
 
 ### part4（説明文）

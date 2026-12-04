@@ -46,7 +46,9 @@
 ```bash
 export GEMINI_API_KEY=...                         # Google AI Studio の API キー（ファイルに書くなら git 管理外の場所に）
 uv run toeic listening audio --dry-run            # 作る音声の数
-uv run toeic listening audio                      # 作る（var/audio/ と content/listening/audio.jsonl）
+uv run toeic listening audio                      # 1 つずつすぐ作る（var/audio/ と content/listening/audio.jsonl）
+uv run toeic listening batch-submit               # または Batch API にまとめて投入（半額。1 日のリクエスト数の上限にかからない）
+uv run toeic listening batch-collect              # 終わったバッチの音声を受け取る（終わるまで時間をおいて繰り返す）
 uv run --with faster-whisper toeic listening asr --redo   # 音声認識で読み違いを探し、あれば消す（もう一度 audio で作り直す）
 uv run toeic listening pack audio-20261204        # 新しい音声を zip にまとめる
 gh release create audio-20261204 var/gen/packs/audio-20261204.zip --title audio-20261204 --notes 'リスニングの音声'
