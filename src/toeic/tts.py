@@ -284,9 +284,11 @@ def batch_results(job: dict, keys: list[str]) -> list[tuple[str, bytes | None, d
 # --------------------------------------------------------------------------- 読み上げの確認（音声認識）
 
 _NUM_WORDS = {
-    "oh": "0", "zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7",
-    "eight": "8", "nine": "9", "ten": "10",
-}
+    w: str(i) for i, w in enumerate(
+        "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
+        "seventeen eighteen nineteen".split()
+    )
+} | {"oh": "0"} | {w: str(10 * i) for i, w in enumerate("twenty thirty forty fifty sixty seventy eighty ninety".split(), start=2)}
 
 
 _CONTRACTIONS = [
@@ -304,11 +306,22 @@ def _asr_words(s: str) -> list[str]:
     s = re.sub(r"(?<=\d)[:.,](?=\d)", "", s)  # 8:45・8.45・1,200 → 845・1200
     for a, b in _CONTRACTIONS:
         s = re.sub(a, b, s)
-    words = []
+    words: list[str] = []
     for w in re.findall(r"[a-z0-9']+", s):
-        for a, b in _SPELLING:
-            w = re.sub(a, b, w)
-        words.append(_NUM_WORDS.get(w, w))
+        if w in _NUM_WORDS:
+            w = _NUM_WORDS[w]
+        else:
+            for a, b in _SPELLING:
+                w = re.sub(a, b, w)
+        # 数詞を数字に: forty five → 45、nine fifteen → 915（8:45・9.15 と同じ形）
+        if w.isdigit() and words and words[-1].isdigit():
+            prev = words[-1]
+            if len(w) == 1 and len(prev) >= 2 and prev.endswith("0"):
+                words[-1] = prev[:-1] + w
+            else:
+                words[-1] = prev + w
+            continue
+        words.append(w)
     return words
 
 
@@ -321,7 +334,10 @@ def match_score(heard: str, *expected: str) -> float:
     for e in expected:
         want = _asr_words(e)
         if want:
-            best = max(best, difflib.SequenceMatcher(None, got, want, autojunk=False).ratio())
+            words = difflib.SequenceMatcher(None, got, want, autojunk=False).ratio()
+            # 語の区切りの違い（self-checkout line / self-check outline）は文字の並びで比べる
+            chars = difflib.SequenceMatcher(None, "".join(got), "".join(want), autojunk=False).ratio()
+            best = max(best, words, chars)
     return best
 
 

@@ -274,6 +274,11 @@ def test_asr_match_score_uses_closest_script():
     assert match_score("It was booked for 240.", "It was booked for two forty.", "It was booked for 2:40.") == 1.0
     assert match_score("They come in three colors.", "They come in three colours.") == 1.0
     assert match_score("Meet me at the center.", "Meet me at the centre.") == 1.0
+    assert match_score("at 9.15.", "At nine fifteen.") == 1.0
+    assert match_score("Locker 24, please.", "Locker twenty-four, please.") == 1.0
+    assert match_score("It leaves at 8:45.", "It leaves at eight forty-five.") == 1.0
+    assert match_score("Move the self-check outline.", "Move the self-checkout line.") > 0.95
+    assert match_score("The key is in my back.", "The key is in my bag.") < 1.0
 
 
 def test_make_clips_stops_at_daily_quota(monkeypatch):
