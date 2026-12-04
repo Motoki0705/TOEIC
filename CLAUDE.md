@@ -17,6 +17,7 @@ uv run ruff check src tests
 
 - 問題の追加: `/generate-items`（`cloze` で単語の例文穴埋め）
 - 単語の補強: `/enrich-lexicon`
+- リスニング: `/generate-listening`（問題の作成・検証・取り込みと、Gemini TTS での音声・音声パック）
 - 報告された問題: `/fix-flagged`
 
 手順は `.claude/skills/*/SKILL.md`、各役割は `.claude/agents/*.md`。守ること:
@@ -25,6 +26,8 @@ uv run ruff check src tests
 - 検証役（`toeic-item-verifier`）には **`toeic items blind` の出力だけ** をプロンプトで渡す。正解・解説・KC・作成役の報告は渡さない。
 - 問題の id は問題文から決まる。出題済みの問題の stem・choices・answer は書き換えず、`toeic items set-status <id> retired` で取り下げて新規に追加する。
 - 語義 id（`w.xxx.1`）は学習カードの id。消したり番号を詰めたりしない。
+- リスニングの問題の id は発話の英文から決まり、設問の id は `<id>#<番号>`。出題済みの問題の発話・設問・選択肢・正解は書き換えず、`toeic listening set-status <id> retired` で取り下げて新規に追加する。
+- Gemini の API キーは環境変数 `GEMINI_API_KEY` からだけ読む。表示したり、ファイル・ログ・コミットに書いたりしない。音声（`var/audio/`）はコミットせず、音声パック（GitHub Releases）で配る。
 - `start.bat` は ASCII だけで書き、改行は CRLF にする（cmd.exe は UTF-8 の日本語を読み違えて、コメントの途中をコマンドとして実行する）。Windows で動かすので、ファイルの読み書きは必ず `encoding="utf-8"` を付ける。
 
 ## 触ってはいけないもの
@@ -36,8 +39,9 @@ uv run ruff check src tests
 
 ## コードの構成
 
-- `src/toeic/engine/`: `vocab.py`（単語の出題と採点）、`formats.py`（単語の 12 の出題形式と、形式ごとの採点基準）、`grammar.py`（文法）、`srs.py`（FSRS）、`mastery.py`（Elo・習熟・優先度）、`apply.py`（解答 1 件を学習状態に反映。`rebuild` もこれを使う）
-- `src/toeic/pipeline.py`: 生成計画と、サブエージェントの出力のチェック・取り込み
+- `src/toeic/engine/`: `listening.py`（リスニングの出題と採点）、`vocab.py`（単語の出題と採点）、`formats.py`（単語の 12 の出題形式と、形式ごとの採点基準）、`grammar.py`（文法）、`srs.py`（FSRS）、`mastery.py`（Elo・習熟・優先度）、`apply.py`（解答 1 件を学習状態に反映。`rebuild` もこれを使う）
+- `src/toeic/pipeline.py`: 生成計画と、サブエージェントの出力のチェック・取り込み（リスニングも）
+- `src/toeic/audio.py`（クリップの割り当て・音声パック）、`src/toeic/tts.py`（Gemini TTS・ffmpeg・音声認識での確認）
 - `src/toeic/web/`: FastAPI（画面は Jinja2、出題は JSON API）。正解は `pending` テーブルに置き、ブラウザには送らない
 - 学習状態の変更は必ず `attempts` に記録 → `apply_attempt` で反映する（ログから再計算できるように）
 - 派生テーブル（cards・kc_state・card_log など）の作り方を変えたら `store.DERIVED_VERSION` を上げる（起動時に自動で `rebuild` される）

@@ -69,26 +69,32 @@ TOEIC/
 │   ├── agents/                   # サブエージェント
 │   │   ├── toeic-item-writer.md      # 問題の作成役
 │   │   ├── toeic-item-verifier.md    # 正解を伏せて解く検証役（Read のみ）
+│   │   ├── toeic-listening-writer.md # リスニングの台本と設問の作成役
+│   │   ├── toeic-listening-verifier.md # リスニングの検証役（Read のみ）
 │   │   └── toeic-lexicon-enricher.md # 単語の補強役
 │   └── skills/                   # オーケストレーション手順
 │       ├── generate-items/       # /generate-items [cloze|<kc>|<n>]
+│       ├── generate-listening/   # /generate-listening
 │       ├── enrich-lexicon/       # /enrich-lexicon [n]
 │       └── fix-flagged/          # /fix-flagged
 ├── content/
 │   ├── lexicon/{tsl,ngsl,nawl,ai}.jsonl  # 公開データと sources/*.tsv から生成（toeic import-open-data）
 │   ├── lexicon/enrich/*.jsonl    # サブエージェントによる補強（後のファイルが優先）
 │   ├── grammar/kc_graph.yaml
-│   └── items/{grammar,vocab}/*.jsonl
+│   ├── items/{grammar,vocab}/*.jsonl
+│   └── listening/                # skills.yaml（技能の KC）、voices.yaml（声）、sets/*.jsonl（台本と設問）、
+│                                 # audio.jsonl（音声のハッシュの一覧）、packs.json（音声パックの URL）
 ├── data/raw/                     # 公開データのダウンロード先（git 管理外）
 ├── var/                          # 自分だけのデータ（git 管理外。TOEIC_VAR で場所を変えられる）
 │   ├── toeic.db                  # 解答ログ・学習状態・設定・報告した問題
 │   ├── books/<id>/{book.yaml,words.tsv}  # 自分の本の語リスト
 │   ├── custom.yaml               # 自分で足す語（任意）
+│   ├── audio/<key>.mp3           # リスニングの音声（音声パックからダウンロード、または toeic listening audio で作る）
 │   └── gen/<batch>/              # 生成の作業ディレクトリ（下書き・検証結果・不合格）
 ├── src/toeic/
-│   ├── config.py  models.py  store.py  pipeline.py  cli.py
+│   ├── config.py  models.py  store.py  pipeline.py  cli.py  audio.py  tts.py
 │   ├── content/{loader,validate,opendata}.py
-│   ├── engine/{srs,mastery,vocab,grammar,apply,common}.py
+│   ├── engine/{srs,mastery,vocab,grammar,listening,apply,common}.py
 │   └── web/{app,views}.py, templates/, static/
 └── tests/
 ```
@@ -238,6 +244,23 @@ y = 1（20 秒以内の正解）… 0.6（遅い正解）, 0（不正解）
 
 ---
 
+### 5.4 リスニング
+
+- **形式（易しい順）**: `lc_short`（1 文を聞いて日本語の意味を 4 択）→ `lc_dictation`（1 文の一部を書き取る）→ `part2`（質問に続く応答 (A)(B)(C) を音声だけで聞いて選ぶ）→ `part3`（2〜3 人の会話と設問 3 つ）→ `part4`（1 人の説明文と設問 3 つ）。Part 1 は画像が要るので扱わない。
+- **技能**: `content/listening/skills.yaml` の 16 個（l.short.* / l.p2.* / l.p3.* / l.p4.*）。前提関係で 短い文 → Part 2 → Part 3 → Part 4 と進む。設問ごとに 1 つの技能を持つ。
+- **推定と出題**: 文法と同じ Elo（5.2）と出題の順序（5.3）。解答ログは設問ごとに 1 行（`item_id` は `l-xxxxxxxxxx#n`）。観測値は 1 回で聞き取れた正解 = 1、2 回 = 0.85、3 回以上 = 0.7、0.95 倍より遅い再生では 0.85 倍。答える前にスクリプトを見た解答は記録するが推定には使わない。音声がそろっていない問題と、設定で外した訛りを含む問題は出さない。
+- **難しさの幅**: 形式、`difficulty_prior`（-2〜2）、訛り（米・加は易しめ、英・豪は難しめ）、言い換えの大きさ、3 人の会話。学習者の側では、狙う正答率（設定）・再生の速さ・聞き直しの可否。
+- **書き取りの採点**: 大文字小文字・記号・空白を無視（8:45 = 8.45）、`accept` の別の書き方（eight forty-five）も正解。6 文字以上の語句は 1 文字の誤りまで正解（「つづりに小さな誤り」と表示）。
+
+### 5.5 リスニングの音声
+
+- **作り方**: 発話ごとに 1 つの音声（クリップ）を Gemini TTS（`voices.yaml` の `model`。既定は Flash-Lite）で作り、ffmpeg で前後の無音を削って MP3（モノラル 48 kbps）にする。数字・記号は台本の `say`（読み上げ用）に語で書いておく（読み違いで正解が変わらないように）。
+- **声**: 訛り × 性別ごとに声の候補を決め、同じ問題に同じ訛り・性別の話し手が 2 人いれば別の声にする。訛りは話し方の指示（style）で付ける。
+- **key**: `sha1(モデル, 声, 指示, 読み上げる英文)` の先頭 16 桁。台本や声の設定を変えると key が変わり、作り直しになる。
+- **確認**: `toeic listening asr` が faster-whisper（CPU）で聞き取り、台本（`say` か `text` の近いほう）との一致度が 0.85 未満のクリップを読み違いとして報告する（`--redo` で消して作り直す）。
+- **配布**: 音声はリポジトリに入れない。`toeic listening pack` で zip（無圧縮）にまとめて GitHub Releases に置き、`packs.json` に URL・sha256・バイト数を記録する。学習者の画面（または `toeic listening fetch`）は、パックの sha256 と、中のファイルごとの sha256（`audio.jsonl`）が一致するものだけを `var/audio/<key>.mp3` に置く（パックの中のパスは使わない）。
+- **再生**: ブラウザが発話を順に再生する（話し手が替わるとき 0.5 秒、Part 2 の質問と応答の間 1.3 秒、応答の間 1 秒の間を入れる）。
+
 ## 6. Web 画面
 
 | パス | 内容 |
@@ -249,11 +272,12 @@ y = 1（20 秒以内の正解）… 0.6（遅い正解）, 0（不正解）
 | `/kcs/<id>` | 文法項目の詳細（習熟度の推移・前提関係・最近解いた問題） |
 | `/words/<語義 id>` | 単語の詳細（意味・例文・段階ごとの記憶率と次の復習・使える形式・解答の履歴） |
 | `/generate` | 教材の現状（項目ごとの問題数と不足、単語の補強状況、形式ごとに使える語の数、報告された問題）、次にやること、スキルの実行のしかた |
-| `/settings` | 目標記憶率、セッションの問題数、デッキの順番 |
+| `/study/listening` | リスニングの出題（発話ごとの音声を順に再生。キー操作 R 再生 / 1〜4 / 0 / Enter） |
+| `/settings` | 目標記憶率、セッションの問題数、デッキの順番、リスニング（難しさ・速さ・聞き直し・訛り） |
 
 旧 `/kcs` と `/words` は `/progress` にリダイレクトする。
 
-API: `GET /api/{vocab,grammar}/next`, `POST /api/{vocab,grammar}/answer`, `POST /api/items/<id>/flag`。正解は `pending` テーブルに置き、ブラウザにはトークンだけを渡す。既定では `127.0.0.1` で待ち受ける（スマホから使うときは `--host 0.0.0.0` を同じ LAN か Tailscale 内で）。
+API: `GET /api/{vocab,grammar,listening}/next`, `POST /api/{vocab,grammar,listening}/answer`, `POST /api/listening/script`（答える前にスクリプトを見る）, `GET|POST /api/listening/fetch`（音声パックのダウンロード）, `GET /audio/<key>.mp3`, `POST /api/items/<id>/flag`。正解は `pending` テーブルに置き、ブラウザにはトークンだけを渡す。既定では `127.0.0.1` で待ち受ける（スマホから使うときは `--host 0.0.0.0` を同じ LAN か Tailscale 内で）。
 
 ## 7. CLI
 
@@ -267,6 +291,8 @@ toeic gen-plan                       # 生成計画（JSON）
 toeic batch-id <slug>                # var/gen/<batch>/ を作る
 toeic items check|blind|reconcile|flagged|set-status
 toeic lexicon pending|check|apply
+toeic listening plan|check|blind|reconcile|set-status   # リスニングの問題
+toeic listening audio|asr|pack|fetch                    # 音声の生成・読み違いの確認・音声パック
 toeic rebuild                        # attempts から学習状態を作り直す
 toeic stats
 ```
@@ -283,4 +309,5 @@ toeic stats
 | 0 | 雛形、スキーマ、公開データの取り込み | 済 |
 | 1 | 語彙（FSRS）・文法（Elo）・Web・生成パイプライン（サブエージェント） | 済（MVP） |
 | 2 | 問題の充実（全 KC × 12 問、cloze）、Part 5 の時間制限ミニテスト、FSRS のパラメータ最適化（復習 1,000 回以降） | |
-| 3 | Part 6（長文穴埋め）、言い換え問題、音声（TTS） | |
+| 3 | リスニング（5 種類・16 技能、Gemini TTS の音声、音声パック） | 済 |
+| 4 | Part 6（長文穴埋め）、言い換え問題、Part 1（写真描写。画像が必要） | |
