@@ -51,19 +51,24 @@ def stage_of(state: int | None, stability: float | None) -> str:
 UNLOCK_RECALL_STABILITY = 4.0
 UNLOCK_USE_STABILITY = 10.0
 INTRO_DELAY = timedelta(seconds=60)
+# 英語・用法の段階は、下の段階で覚えた語。正解したら覚えたての短いステップ（1 分後・10 分後）を省き、
+# すぐ日単位の間隔にする（「もう知っている」語が翌日に何度も続けて出ないように）。不正解のときはステップを使う
+SKIP_STEPS_FACETS = ("recall", "use")
 
 
-def make_scheduler(desired_retention: float) -> Scheduler:
+def make_scheduler(desired_retention: float, learning_steps: bool = True) -> Scheduler:
     # ファジング（間隔の揺らぎ）は切る：attempts から作り直したときに同じ結果になるように
-    return Scheduler(desired_retention=desired_retention, enable_fuzzing=False)
+    if learning_steps:
+        return Scheduler(desired_retention=desired_retention, enable_fuzzing=False)
+    return Scheduler(desired_retention=desired_retention, enable_fuzzing=False, learning_steps=())
 
 
-def rating_for(kind: str, correct: bool, response_ms: int | None, hinted: bool) -> Rating:
-    """kind は出題形式（formats.FORMATS のキー）か、段階・"kc"。"""
+def rating_for(kind: str, correct: bool, response_ms: int | None, hinted: bool, letters: int | None = None) -> Rating:
+    """kind は出題形式（formats.FORMATS のキー）か、段階・"kc"。letters は答えの文字数（入力する形式で使う）。"""
     if not correct:
         return Rating.Again
     fmt = FORMATS.get(kind)
-    fast, slow = (fmt.fast_ms, fmt.slow_ms) if fmt else THRESHOLDS_MS[kind]
+    fast, slow = fmt.thresholds(letters) if fmt else THRESHOLDS_MS[kind]
     if hinted or (response_ms is not None and response_ms > slow):
         return Rating.Hard
     rating = Rating.Easy if response_ms is not None and response_ms < fast else Rating.Good

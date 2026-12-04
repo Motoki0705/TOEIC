@@ -75,6 +75,14 @@ def test_rating_thresholds():
     # 形式ごとに時間の基準がちがう（入力する形式は遅めでも Good）
     assert srs.rating_for("cloze_type", True, 12000, False) == Rating.Good
     assert srs.rating_for("meaning", True, 12000, False) == Rating.Hard
+    # 入力する形式は、5 文字を超える長い語ほど基準を延ばす（短い語は元のまま）
+    assert srs.rating_for("spell", True, 17000, False, letters=5) == Rating.Hard
+    assert srs.rating_for("spell", True, 17000, False, letters=7) == Rating.Good  # 15 + 2 × 1.5 秒まで
+    assert srs.rating_for("spell", True, 16000, False, letters=3) == Rating.Hard
+    assert srs.rating_for("scramble", True, 26000, False, letters=10) == Rating.Good  # 20 + 5 × 2 秒まで
+    assert srs.rating_for("scramble", True, 7000, False, letters=10) == Rating.Easy  # 6 + 5 × 0.6 秒より速い
+    assert srs.rating_for("meaning", True, 12000, False, letters=12) == Rating.Hard  # 選ぶ形式は文字数を見ない
+    assert formats.letters("cross-validation") == 15 and formats.letters(None) == 0
 
 
 def test_elo_outcome_time_penalty():
@@ -220,6 +228,53 @@ def test_vocab_mcq_has_distinct_choices_and_hidden_answer(conn, content):
 
     with pytest.raises(LookupError):
         vocab.answer(conn, content, settings, q["token"], later, choice=0)
+
+
+def _due(conn, card_id):
+    return conn.execute("SELECT due FROM cards WHERE card_id=?", (card_id,)).fetchone()[0]
+
+
+def test_known_word_recall_needs_one_correct_answer(conn, content, monkeypatch):
+    """「もう知っている」語の英語の段階は、1 回正解すれば日単位の間隔に移る（1 分後・10 分後に続けて出さない）。"""
+    settings = store.get_settings(conn)
+    intro = vocab._build_intro(conn, content, "w.attend.1", NOW)
+    vocab.answer(conn, content, settings, intro["token"], NOW, known=True)
+    cid = srs.vocab_card_id("w.attend.1", "recall")
+    card = conn.execute("SELECT * FROM cards WHERE card_id=?", (cid,)).fetchone()
+    assert card is not None  # 意味が長い間隔から始まるので、翌学習日から英語の段階
+    later = NOW + timedelta(days=1)
+    monkeypatch.setattr(formats, "choose_formats", lambda *a, **k: ["pick_en"])
+    q = vocab._build_review(conn, content, card, later, random.Random(0))
+    vocab.answer(conn, content, settings, q["token"], later, response_ms=2000, **_correct_answer(q))
+    assert _due(conn, cid) >= (later + timedelta(days=1)).isoformat()
+
+
+def test_upper_stage_wrong_answer_uses_short_steps(conn, content, monkeypatch):
+    """英語・用法の段階でも、不正解なら数分後にもう一度出し、次に正解したら日単位の間隔にする。"""
+    settings = store.get_settings(conn)
+    cid = srs.vocab_card_id("w.attend.1", "recall")
+    srs.create_card(conn, cid, "vocab", "w.attend.1", "recall", NOW)
+    monkeypatch.setattr(formats, "choose_formats", lambda *a, **k: ["spell"])
+    q = vocab._build_review(conn, content, conn.execute("SELECT * FROM cards WHERE card_id=?", (cid,)).fetchone(), NOW, random.Random(0))
+    vocab.answer(conn, content, settings, q["token"], NOW, text="atend", response_ms=3000)
+    assert _due(conn, cid) <= (NOW + timedelta(minutes=5)).isoformat()
+    later = NOW + timedelta(minutes=2)
+    q = vocab._build_review(conn, content, conn.execute("SELECT * FROM cards WHERE card_id=?", (cid,)).fetchone(), later, random.Random(0))
+    vocab.answer(conn, content, settings, q["token"], later, text="attend", response_ms=3000)
+    assert _due(conn, cid) >= (later + timedelta(days=1)).isoformat()
+
+
+def test_new_word_keeps_short_steps(conn, content, monkeypatch):
+    """「覚える」を押した語（意味の段階）は、これまでどおり短いステップで同じ日にもう一度出す。"""
+    settings = store.get_settings(conn)
+    intro = vocab._build_intro(conn, content, "w.attend.1", NOW)
+    vocab.answer(conn, content, settings, intro["token"], NOW, known=False)
+    cid = srs.vocab_card_id("w.attend.1", "recognize")
+    monkeypatch.setattr(formats, "choose_formats", lambda *a, **k: ["meaning"])
+    later = NOW + timedelta(minutes=1)
+    q = vocab._build_review(conn, content, conn.execute("SELECT * FROM cards WHERE card_id=?", (cid,)).fetchone(), later, random.Random(0))
+    vocab.answer(conn, content, settings, q["token"], later, response_ms=4000, **_correct_answer(q))
+    assert _due(conn, cid) <= (later + timedelta(minutes=15)).isoformat()
 
 
 def test_known_word_gets_long_interval(conn, content):

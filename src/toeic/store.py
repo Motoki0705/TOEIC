@@ -113,7 +113,7 @@ CREATE TABLE IF NOT EXISTS meta (
 
 DERIVED_TABLES = ["cards", "kc_state", "item_state", "card_log", "kc_log"]
 # 派生データの作り方（テーブル・アルゴリズム）を変えたら上げる。起動時に自動で作り直す。
-DERIVED_VERSION = 2
+DERIVED_VERSION = 3
 
 # 1 日の上限は設けない（新出語・復習とも、続けたいだけ続けられる）
 DEFAULT_SETTINGS: dict[str, Any] = {

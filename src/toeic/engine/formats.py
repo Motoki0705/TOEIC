@@ -33,6 +33,23 @@ class Format:
     max_rating: Rating = Rating.Easy  # 勘で当たりやすい形式は Good まで
     weight_new: float = 1.0  # 覚えたて（学習中・安定度 7 日未満）での出やすさ
     weight_old: float = 1.0  # 定着してきてからの出やすさ
+    # 入力する形式: BASE_LETTERS を超える 1 文字ごとに、速い・遅いの基準を延ばす（ミリ秒）
+    fast_per_letter: int = 0
+    slow_per_letter: int = 0
+
+    def thresholds(self, letters: int | None = None) -> tuple[int, int]:
+        """(これより速い正解は Easy, これより遅い正解は Hard) のミリ秒。letters は答えの文字数。"""
+        extra = max(0, (letters or 0) - BASE_LETTERS)
+        return self.fast_ms + self.fast_per_letter * extra, self.slow_ms + self.slow_per_letter * extra
+
+
+# 入力する形式の時間の基準（fast_ms / slow_ms）は、この文字数の語を想定している
+BASE_LETTERS = 5
+
+
+def letters(text: str | None) -> int:
+    """答えの文字数（空白・記号は数えない）。"""
+    return sum(ch.isalpha() for ch in text or "")
 
 
 FORMATS: dict[str, Format] = {
@@ -43,11 +60,11 @@ FORMATS: dict[str, Format] = {
         Format("listen", "recognize", "聞いて意味を選ぶ", 3500, 10000, ("audio",), weight_new=1, weight_old=2),
         Format("context", "recognize", "例文の中の意味", 5000, 15000, ("example",), weight_new=1, weight_old=2),
         Format("pick_en", "recall", "英語を選ぶ", 3000, 9000, max_rating=Rating.Good, weight_new=3, weight_old=0.5),
-        Format("scramble", "recall", "文字の並べ替え", 6000, 20000, weight_new=2, weight_old=1),
-        Format("spell", "recall", "スペルを書く", 4000, 15000, weight_new=1, weight_old=3),
-        Format("dictation", "recall", "聞いて書く", 6000, 20000, ("audio",), weight_new=0.5, weight_old=2),
+        Format("scramble", "recall", "文字の並べ替え", 6000, 20000, weight_new=2, weight_old=1, fast_per_letter=600, slow_per_letter=2000),
+        Format("spell", "recall", "スペルを書く", 4000, 15000, weight_new=1, weight_old=3, fast_per_letter=400, slow_per_letter=1500),
+        Format("dictation", "recall", "聞いて書く", 6000, 20000, ("audio",), weight_new=0.5, weight_old=2, fast_per_letter=600, slow_per_letter=2000),
         Format("cloze", "use", "例文の穴埋め（選択）", 6000, 20000, ("example",), weight_new=3, weight_old=1),
-        Format("cloze_type", "use", "例文の穴埋め（入力）", 8000, 25000, ("example",), weight_new=1, weight_old=2.5),
+        Format("cloze_type", "use", "例文の穴埋め（入力）", 8000, 25000, ("example",), weight_new=1, weight_old=2.5, fast_per_letter=600, slow_per_letter=2000),
         Format("family", "use", "派生語を選ぶ", 6000, 20000, ("family",), weight_new=1.5, weight_old=1.5),
         Format("item", "use", "例文問題", 6000, 25000, ("items",), weight_new=2, weight_old=2),
     ]

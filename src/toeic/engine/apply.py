@@ -36,8 +36,12 @@ def apply_attempt(conn: sqlite3.Connection, content: Content, settings: dict[str
             rating = Rating.Easy
         else:
             fmt = formats.format_of(payload, facet)
-            rating = srs.rating_for(fmt, bool(row["correct"]), row["response_ms"], bool(row["hinted"]))
-        card = srs.review(conn, sched, card_id, rating, at)
+            letters = formats.letters(row["chosen"])  # 正解なら入力した文字 = 答え
+            rating = srs.rating_for(fmt, bool(row["correct"]), row["response_ms"], bool(row["hinted"]), letters)
+        if facet in srs.SKIP_STEPS_FACETS and rating != Rating.Again:
+            card = srs.review(conn, srs.make_scheduler(settings["desired_retention"], learning_steps=False), card_id, rating, at)
+        else:
+            card = srs.review(conn, sched, card_id, rating, at)
         result["rating"] = int(rating)
         result["due"] = iso(card.due)
         has_use = formats.use_available(content, sense_id)
