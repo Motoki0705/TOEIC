@@ -23,10 +23,13 @@ from pydantic import ValidationError
 from toeic import config
 from toeic.content.loader import Content
 from toeic.engine import mastery
+from toeic.engine.grammar import grammar_target
 from toeic.engine.vocab import sense_queue
 from toeic.models import BLANK, Item, LexemeOverlay, Provenance, normalize_stem
 
 POOL_TARGET = 12  # 各 KC で「まだ解いていない問題」をこの数だけ保つ
+NEAR_TARGET = 6  # そのうち、今の実力に合う難しさ（目安 ±NEAR_BAND）の問題をこの数だけ保つ
+NEAR_BAND = 0.8
 # スキル（.claude/skills/）の既定値。教材の生成ページの説明にも使う
 PLAN_MAX_KCS = 6  # /generate-items 1 回で扱う KC の数
 PER_KC_DEFAULT = 8  # 1 KC あたりの問題数
@@ -42,16 +45,20 @@ def generation_plan(conn: sqlite3.Connection, content: Content, settings: dict[s
     attempted = {r[0] for r in conn.execute("SELECT DISTINCT item_id FROM attempts WHERE item_id IS NOT NULL")}
     flagged = {r[0] for r in conn.execute("SELECT DISTINCT item_id FROM item_flags WHERE resolved=0")}
 
+    target = grammar_target(settings)
     grammar = []
     for kc_id, kc in content.kcs.items():
         items = content.items_by_kc.get(kc_id, [])
         unseen = [i for i in items if i not in attempted and i not in flagged]
-        need = POOL_TARGET - len(unseen)
+        s = states.get(kc_id)
+        theta = s.theta if s else 0.0
+        suggested = round(max(-2.0, min(2.0, theta - mastery.logit(target) + 0.9)), 1)
+        # 易しい問題が無いと、実力に合う問題を出せない（目安より難しすぎる問題しか残らない）
+        near = [i for i in unseen if abs(content.items[i].item.difficulty_prior - suggested) <= NEAR_BAND]
+        need = max(POOL_TARGET - len(unseen), NEAR_TARGET - len(near))
         if need <= 0:
             continue
         v = views[kc_id]
-        s = states.get(kc_id)
-        theta = s.theta if s else 0.0
         # 問題がまだ無い KC は、前提の充足度と出題比率で優先度を見積もる
         priority = v.priority if v.priority > 0 else kc.weight * v.readiness * (0.3 if v.mastered else 1.0)
         grammar.append(
@@ -61,9 +68,10 @@ def generation_plan(conn: sqlite3.Connection, content: Content, settings: dict[s
                 "summary": kc.summary,
                 "need": need,
                 "unseen": len(unseen),
+                "unseen_near": len(near),
                 "total": len(items),
                 "mastery": round(v.p, 2),
-                "suggested_difficulty": round(max(-2.0, min(2.0, theta - mastery.logit(mastery.TARGET_SUCCESS) + 0.9)), 1),
+                "suggested_difficulty": suggested,
                 "priority": round(priority, 4),
             }
         )
@@ -283,8 +291,12 @@ def flagged_report(conn: sqlite3.Connection, content: Content) -> list[dict[str,
 # --------------------------------------------------------------------------- 語彙の補強
 
 
-def pending_enrich(conn: sqlite3.Connection, content: Content, settings: dict[str, Any], limit: int = 50) -> list[dict[str, Any]]:
-    """補強が必要な語：学習中の語 → これから出す語の順。"""
+def pending_enrich(
+    conn: sqlite3.Connection, content: Content, settings: dict[str, Any], limit: int = 50, deck: str | None = None
+) -> list[dict[str, Any]]:
+    """補強が必要な語：学習中の語 → これから出す語の順。deck を指定すると、そのデッキの語だけ（デッキ内の順位順）。"""
+    if deck:
+        settings = {**settings, "vocab_decks": [deck]}
     introduced = [r[0] for r in conn.execute("SELECT DISTINCT ref FROM cards WHERE kind='vocab' ORDER BY created_at")]
     queue = sense_queue(content, settings)
     order = list(dict.fromkeys(introduced + [s for s in queue if s not in set(introduced)]))
@@ -293,7 +305,7 @@ def pending_enrich(conn: sqlite3.Connection, content: Content, settings: dict[st
         if sid not in content.senses:
             continue
         lx = content.senses[sid][0]
-        if lx.enriched or lx.id in seen:
+        if lx.enriched or lx.id in seen or (deck and deck not in lx.decks):
             continue
         seen.add(lx.id)
         out.append(

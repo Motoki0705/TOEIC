@@ -11,9 +11,16 @@
   <label>単語の 1 セッションの問題数 <input type="number" name="session_size" min="5" max="200" value="{{ s.session_size }}">
     <small class="muted">区切りの目安です。終わったら「続ける」でいくらでも続けられます</small></label>
   <label>文法の 1 セッションの問題数 <input type="number" name="grammar_session_size" min="5" max="100" value="{{ s.grammar_session_size }}"></label>
+  <label>文法の難しさ
+    <select name="grammar_target">
+      {% for v, label in [(0.82, '易しめ（8 割ほど正解できる問題）'), (0.72, 'ふつう（7 割ほど正解できる問題）'), (0.62, '難しめ（6 割ほど正解できる問題）')] %}
+      <option value="{{ v }}" {% if (s.grammar_target - v) | abs < 0.03 %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <small class="muted">解いた結果から推定した実力に合わせて、この正答率になりそうな問題を選びます</small></label>
   <label>単語の出題順（デッキをカンマ区切りで、先頭から順に出題）
     <input name="vocab_decks" value="{{ s.vocab_decks | join(', ') }}">
-    <small class="muted">使えるデッキ: {% for dk in decks %}<code>{{ dk }}</code>{{ '、' if not loop.last }}{% endfor %}</small></label>
+    <small class="muted"><code>tsl+ai</code> のように <code>+</code> でつなぐと、同じ順位で交互に出題します。使えるデッキ: {% for dk, n in decks.items() %}<code>{{ dk }}</code>（{{ n }} 語）{{ '、' if not loop.last }}{% endfor %}</small></label>
   <button class="btn primary">保存する</button>
 </form>
 

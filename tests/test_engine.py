@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import random
 from datetime import timedelta
 
@@ -20,6 +21,46 @@ def snapshot(conn):
         "card_log": [tuple(r) for r in conn.execute("SELECT card_id, at, rating, state, stability, due FROM card_log ORDER BY id")],
         "kc_log": [tuple(r) for r in conn.execute("SELECT kc_id, at, theta FROM kc_log ORDER BY id")],
     }
+
+
+def test_mixed_decks_interleave_by_progress(conn, content_dir):
+    from toeic.content.loader import load_content
+
+    with (content_dir / "lexicon" / "ai.jsonl").open("w", encoding="utf-8") as f:
+        for i, (lemma, ja) in enumerate([("latency", "遅延"), ("throughput", "処理量")], start=1):
+            f.write(json.dumps({"id": f"w.{lemma}", "lemma": lemma, "pos": "noun",
+                                "senses": [{"id": f"w.{lemma}.1", "ja": ja}], "decks": {"ai": i}}, ensure_ascii=False) + "\n")
+    content = load_content(content_dir)
+    settings = store.get_settings(conn)
+
+    queue = vocab.sense_queue(content, {**settings, "vocab_decks": ["tsl", "ai"]})
+    assert queue[-2:] == ["w.latency.1", "w.throughput.1"]  # 順に出す
+
+    queue = vocab.sense_queue(content, {**settings, "vocab_decks": ["tsl+ai"]})
+    # tsl は 14 語、ai は 2 語。同じ割合ずつ進む（ai の 1 語目は tsl の半分ほどの所）
+    assert 5 <= queue.index("w.latency.1") <= 8
+    assert queue.index("w.throughput.1") >= 13
+    assert vocab.deck_order(content, {"vocab_decks": ["custom", "tsl+ai", "tsl", "ai+custom"]}) == [["custom"], ["tsl", "ai"]]
+
+
+def test_grammar_target_prefers_easier_items(conn, content):
+    easy = "g.pos.adj_slot"
+    items = content.items_by_kc[easy]
+    priors = {iid: content.items[iid].item.difficulty_prior for iid in items}
+    # 易しめ（0.82）は予測正答率の高い問題、難しめ（0.62）は低い問題を選ぶ
+    for iid, b in zip(items, [-2.0, 0.0, 1.0], strict=True):
+        content.items[iid].item.difficulty_prior = b
+    try:
+        rng = random.Random(0)
+        pick = lambda t: grammar.pick_item(conn, content, easy, 0.0, NOW, rng, set(), {}, t)  # noqa: E731
+        assert content.items[pick(0.85)].item.difficulty_prior == -2.0
+        assert content.items[pick(0.5)].item.difficulty_prior == 0.0
+        assert content.items[pick(0.3)].item.difficulty_prior == 1.0
+    finally:
+        for iid, b in priors.items():
+            content.items[iid].item.difficulty_prior = b
+    assert grammar.grammar_target({"grammar_target": 0.99}) == 0.9
+    assert grammar.grammar_target({}) == mastery.TARGET_SUCCESS
 
 
 def test_rating_thresholds():

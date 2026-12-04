@@ -199,6 +199,7 @@ def settings_post(
     session_size: int = Form(...),
     grammar_session_size: int = Form(...),
     vocab_decks: str = Form(...),
+    grammar_target: float = Form(0.72),
     conn=Depends(get_conn),
 ):
     decks = [d.strip() for d in vocab_decks.replace("\n", ",").split(",") if d.strip()]
@@ -209,6 +210,7 @@ def settings_post(
             "session_size": max(5, min(session_size, 200)),
             "grammar_session_size": max(5, min(grammar_session_size, 100)),
             "vocab_decks": decks or ["tsl"],
+            "grammar_target": max(0.5, min(grammar_target, 0.9)),
         },
     )
     return RedirectResponse("/settings?saved=1", status_code=303)

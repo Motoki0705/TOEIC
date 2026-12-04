@@ -1,7 +1,8 @@
+import json
 from pathlib import Path
 
 from toeic.content.loader import load_content
-from toeic.content.opendata import guess_pos, short_gloss
+from toeic.content.opendata import build_curated, build_deck, guess_pos, short_gloss, short_terms
 from toeic.content.validate import find_cycle, validate_content
 from toeic.models import Item
 
@@ -64,6 +65,58 @@ def test_gloss_keeps_words_starting_with_particle_kana():
     assert short_gloss("『のこぎり』") == "のこぎり"
     assert short_gloss("〈金など〉を返済する,払い戻す") == "返済する，払い戻す"
     assert short_gloss("〈人〉に『知らせる』,通報する(inform)").startswith("知らせる")
+
+
+def test_short_terms():
+    assert short_terms("配布，分布，流通") == "配布，分布，流通"
+    assert short_terms("適応；オリエンテーション；方向性；新人研修の説明会", max_len=14) == "適応，オリエンテーション"
+    assert short_terms("") == ""
+
+
+def test_curated_word_list(tmp_path):
+    tsv = tmp_path / "ai.tsv"
+    tsv.write_text(
+        "# コメント\nlemma\tpos\tja\tforms\n"
+        "robust\tadj\t頑健な\n"
+        "invoice\tnoun\t請求書\n"  # ほかのデッキにある語は除く
+        "debug\tverb\t不具合を取り除く\tdebugs debugged debugging\n"
+        "query\tnoun\t問い合わせ\n"
+        "optimize\tverb\t最適化する\n"
+        "ground truth\tphrase\t正解データ\t-\n"
+        "robust\tadj\t重複\n",
+        encoding="utf-8",
+    )
+    lexemes, skipped = build_curated("ai", tsv, {"robust": "たくましい"}, taken={"invoice"})
+    by = {lx.lemma: lx for lx in lexemes}
+    assert [lx.lemma for lx in lexemes] == ["robust", "debug", "query", "optimize", "ground truth"]
+    assert skipped == ["invoice", "robust"]
+    assert [lx.decks["ai"] for lx in lexemes] == [1, 2, 3, 4, 5]
+    assert by["robust"].senses[0].id == "w.robust.1" and by["robust"].ref_ja == "たくましい"
+    assert by["debug"].forms == ["debugs", "debugged", "debugging"]
+    assert by["query"].forms == ["queries"]
+    assert by["optimize"].forms == ["optimizes", "optimized", "optimizing"]
+    assert by["ground truth"].id == "w.ground_truth" and by["ground truth"].forms == []
+
+
+def test_nawl_gloss_and_pos_override_dictionary():
+    lexemes, missing = build_deck(
+        "nawl", [("parameter", 1), ("vector", 2)], {}, {"parameter": "〈C〉媒介変数"},
+        definitions={"parameter": "a limit that affects how something can be done"},
+        glosses={"parameter": "パラメーター；媒介変数", "vector": "ベクトル"},
+        pos_hints={"parameter": "noun", "vector": "noun"},
+    )
+    assert not missing
+    assert [lx.senses[0].ja for lx in lexemes] == ["パラメーター，媒介変数", "ベクトル"]
+    assert lexemes[0].senses[0].en.startswith("a limit") and lexemes[0].decks == {"nawl": 1}
+
+
+def test_tsl_senses_win_over_other_decks(content_dir):
+    with (content_dir / "lexicon" / "nawl.jsonl").open("w", encoding="utf-8") as f:
+        f.write(json.dumps({"id": "w.invoice", "lemma": "invoice", "pos": "noun",
+                            "senses": [{"id": "w.invoice.1", "ja": "送り状"}], "decks": {"nawl": 7}}, ensure_ascii=False) + "\n")
+    lx = load_content(content_dir).lexemes["w.invoice"]
+    assert lx.senses[0].ja == "請求書"
+    assert lx.decks == {"tsl": 1, "nawl": 7}
 
 
 def test_guess_pos():

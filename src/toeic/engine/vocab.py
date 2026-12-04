@@ -37,26 +37,51 @@ NEW_EVERY = 4  # 復習 4 問ごとに新出語を 1 つ混ぜる
 _cache: dict[tuple, Any] = {}
 
 
-def deck_order(content: Content, settings: dict[str, Any]) -> list[str]:
-    out: list[str] = []
-    for d in settings["vocab_decks"]:
-        names = [f"book:{b}" for b in sorted(content.books)] if d == "book:*" else [d]
-        for n in names:
-            if n not in out:
-                out.append(n)
+def deck_order(content: Content, settings: dict[str, Any]) -> list[list[str]]:
+    """新出語を出すデッキの優先順。1 つの要素が 1 つの順位で、"tsl+ai" のように + でつないだデッキは同じ順位で交互に出す。"""
+    out: list[list[str]] = []
+    seen: set[str] = set()
+    for entry in settings["vocab_decks"]:
+        if entry.strip() == "book:*":
+            groups = [[f"book:{b}"] for b in sorted(content.books)]  # 本は 1 冊ずつ順に
+        else:
+            group: list[str] = []
+            for part in (p.strip() for p in entry.split("+")):
+                group += [f"book:{b}" for b in sorted(content.books)] if part == "book:*" else [part] if part else []
+            groups = [group]
+        for g in groups:
+            g = [d for d in dict.fromkeys(g) if d not in seen]
+            if g:
+                out.append(g)
+                seen.update(g)
     return out
 
 
+def _deck_sizes(content: Content) -> dict[str, int]:
+    key = ("sizes", id(content))
+    if key not in _cache:
+        sizes: dict[str, int] = {}
+        for lx in content.lexemes.values():
+            for d, r in lx.decks.items():
+                sizes[d] = max(sizes.get(d, 1), r or 1)
+        _cache[key] = sizes
+    return _cache[key]
+
+
 def sense_queue(content: Content, settings: dict[str, Any]) -> list[str]:
-    """新出語の順番。デッキの優先順 → 第 1 語義 → デッキ内の順位（頻度・書籍の番号）。"""
+    """新出語の順番。デッキの優先順 → 第 1 語義 → デッキ内の順位（頻度・書籍の番号）。
+
+    同じ順位のデッキ（"tsl+ai"）は、デッキ内の順位を全体に対する割合にして混ぜる（大きいデッキも小さいデッキも同じ速さで進む）。
+    """
     order = deck_order(content, settings)
-    key = ("queue", id(content), tuple(order))
+    key = ("queue", id(content), tuple(tuple(g) for g in order))
     if key in _cache:
         return _cache[key]
-    idx = {d: i for i, d in enumerate(order)}
+    idx = {d: i for i, g in enumerate(order) for d in g}
+    sizes = _deck_sizes(content)
     keyed = []
     for lx in content.lexemes.values():
-        ranks = [(idx[d], r if r is not None else 10**6) for d, r in lx.decks.items() if d in idx]
+        ranks = [(idx[d], (r if r is not None else 10**6) / sizes.get(d, 1)) for d, r in lx.decks.items() if d in idx]
         if not ranks:
             continue
         di, rank = min(ranks)
@@ -67,14 +92,15 @@ def sense_queue(content: Content, settings: dict[str, Any]) -> list[str]:
     return _cache[key]
 
 
-def _pos_index(content: Content) -> dict[str, list[tuple[int, str]]]:
+def _pos_index(content: Content) -> dict[tuple[str, str], list[tuple[int, str]]]:
+    """(品詞, デッキ) → そのデッキでの順位と語義 id。"""
     key = ("pos", id(content))
     if key not in _cache:
-        index: dict[str, list[tuple[int, str]]] = {}
+        index: dict[tuple[str, str], list[tuple[int, str]]] = {}
         for lx in content.lexemes.values():
-            rank = min((r for r in lx.decks.values() if r is not None), default=10**6)
-            for s in lx.senses:
-                index.setdefault(lx.pos, []).append((rank, s.id))
+            for d, r in lx.decks.items():
+                for s in lx.senses:
+                    index.setdefault((lx.pos, d), []).append((r if r is not None else 10**6, s.id))
         for v in index.values():
             v.sort()
         _cache[key] = index
@@ -95,10 +121,9 @@ def _overlaps(a: str, b: str) -> bool:
 def pick_distractors(
     content: Content, lx: Lexeme, sense: Sense, rng: random.Random, confusers: list[str], n: int = 3
 ) -> list[str]:
-    """同じ品詞・近い頻度帯から、意味が重ならない語義を選ぶ。過去に混同した語を優先して混ぜる。"""
+    """同じ品詞・同じデッキの近い順位から、意味が重ならない語義を選ぶ。過去に混同した語を優先して混ぜる。"""
     family = {f.lemma.lower() for f in lx.family} | {lx.lemma.lower()}
     chosen_lemmas: set[str] = set()
-    my_rank = min((r for r in lx.decks.values() if r is not None), default=10**6)
     chosen: list[str] = []
 
     def ok(sid: str) -> bool:
@@ -120,8 +145,13 @@ def pick_distractors(
             break
         if ok(c):
             take(c)
-    pool = _pos_index(content).get(lx.pos, [])
-    near = sorted(pool, key=lambda t: abs(t[0] - my_rank))[:80]
+    index = _pos_index(content)
+    near: list[tuple[int, str]] = []
+    for d, r in lx.decks.items():  # 語の入っているデッキごとに、順位の近い語
+        mine = r if r is not None else 10**6
+        near += sorted(index.get((lx.pos, d), []), key=lambda t: abs(t[0] - mine))[:80]
+    if not near:
+        near = [t for (pos, _), v in index.items() if pos == lx.pos for t in v][:80]
     rng.shuffle(near)
     for _, sid in near:
         if len(chosen) >= n:

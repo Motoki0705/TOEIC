@@ -142,13 +142,16 @@ def _open_when_ready(url: str, timeout: float = 60) -> None:
 
 @app.command("import-open-data")
 def import_open_data(force: bool = typer.Option(False, help="ダウンロード済みでも取り直す")) -> None:
-    """TSL / NGSL / EJDict を取得して content/lexicon/{tsl,ngsl}.jsonl を作る。"""
+    """TSL / NGSL / NAWL / EJDict を取得して content/lexicon/*.jsonl を作る（自作の語リスト sources/*.tsv も）。"""
     from toeic.content import opendata
 
     opendata.fetch_all(force=force)
     report = opendata.import_open_data()
     for deck, r in report.items():
-        typer.echo(f"{deck}: {r['words']} 語（英和辞書に無く除外: {len(r['missing_gloss'])} 語）")
+        line = f"{deck}: {r['words']} 語（英和辞書に無く除外: {len(r['missing_gloss'])} 語）"
+        if r.get("skipped"):
+            line += f"（ほかのデッキにあるので除外: {', '.join(r['skipped'])}）"
+        typer.echo(line)
 
 
 @app.command()
@@ -250,10 +253,12 @@ def items_set_status(item_id: str, status: str = typer.Argument(..., help="appro
 
 
 @lexicon_app.command("pending")
-def lexicon_pending(limit: int = 50) -> None:
+def lexicon_pending(
+    limit: int = 50, deck: str | None = typer.Option(None, help="このデッキの語だけ（例: ai, nawl）")
+) -> None:
     """補強が必要な語（学習中の語 → これから出す語の順）。"""
     conn = store.connect()
-    _print_json(pipeline.pending_enrich(conn, load_content(), store.get_settings(conn), limit=limit))
+    _print_json(pipeline.pending_enrich(conn, load_content(), store.get_settings(conn), limit=limit, deck=deck))
 
 
 @lexicon_app.command("check")

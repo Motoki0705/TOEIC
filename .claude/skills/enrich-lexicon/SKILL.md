@@ -14,7 +14,7 @@ B=$(uv run toeic batch-id enrich)
 uv run toeic lexicon pending --limit 40 > var/gen/$B/pending.json
 ```
 
-`pending.json` は学習中の語 → これから出題する語の順。空なら終了。
+`pending.json` は学習中の語 → これから出題する語の順。空なら終了。特定のデッキだけ補強するときは `--deck ai` のように指定する（そのデッキの順位順）。
 
 ## 2. 補強（並列）
 

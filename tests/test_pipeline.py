@@ -67,6 +67,16 @@ def test_generation_plan(conn, content):
     assert plan["enrich_pending"] > 0
 
 
+def test_pending_enrich_by_deck(conn, content):
+    from toeic import store
+
+    settings = store.get_settings(conn)
+    rows = pipeline.pending_enrich(conn, content, settings, limit=100, deck="tsl")
+    assert rows and all("tsl" in r["decks"] for r in rows)
+    assert [r["decks"]["tsl"] for r in rows] == sorted(r["decks"]["tsl"] for r in rows)
+    assert pipeline.pending_enrich(conn, content, settings, deck="ai") == []
+
+
 def test_enrich_check_and_apply(tmp_path, content_dir, content):
     path = tmp_path / "enrich.jsonl"
     write_jsonl(path, [

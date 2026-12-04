@@ -23,7 +23,7 @@ model: inherit
 {"type": "part5_grammar", "stem": "All employees are ------- to attend the safety training session on Friday.", "choices": ["require", "required", "requiring", "requirement"], "answer": 1, "kcs": ["g.verb.voice"], "distractor_kcs": {"0": "g.pos.verb_slot", "3": "g.pos.noun_slot"}, "explanation_ja": "be ------- to do の形で、主語の従業員は「求められる」側なので受動態の過去分詞 required。be required to do（〜することを求められる）は定番の形。", "translation_ja": "全従業員は金曜日の安全研修に出席することが求められています。", "difficulty_prior": -0.5}
 ```
 
-- `stem`: 空欄は半角ハイフン 7 つ `-------` をちょうど 1 つ。12〜25 語程度のビジネス英文（社内連絡、顧客対応、出張、採用、設備、イベント、契約、財務など）。人名・社名は架空のもの。
+- `stem`: 空欄は半角ハイフン 7 つ `-------` をちょうど 1 つ。12〜25 語程度のビジネス英文（社内連絡、顧客対応、出張、採用、設備、イベント、契約、財務、IT・ソフトウェア開発、研究・学会など）。人名・社名は架空のもの。
 - `choices`: 4 つ、重複なし。並びは TOEIC と同じく短い順や語形の順など自然に。
 - `answer`: 正解の番号（0〜3）。**答えの番号が偏らないように散らす。**
 - `kcs`: 問われている KC（文法問題は 1 つが基本）。`vocab_cloze` では空でよい。
@@ -31,7 +31,10 @@ model: inherit
 - `distractor_kcs`: 誤答を選ぶ人が誤解している KC（任意、正解以外の番号をキーにする）。分かる範囲で付ける。
 - `explanation_ja`: 日本語で 1〜3 文。「どこを見れば解けるか」→「なぜその形か」→ 必要なら他の選択肢が誤りの理由。
 - `translation_ja`: 完成した文の自然な和訳。
-- `difficulty_prior`: -2（易）〜 2（難）。指定された目安の ±0.7 くらいに収める。
+- `difficulty_prior`: -2（易）〜 2（難）。指定された目安の ±0.7 くらいに収める。目安:
+  - -2〜-1（易しい）: 8〜14 語の短い文で、語彙は基本語だけ。解く手がかり（yesterday・next week・冠詞・be 動詞など）が空欄のすぐそばにあり、誤答は一目で入らないと分かるもの。
+  - -1〜0.5（ふつう）: TOEIC Part 5 の標準。手がかりが少し離れている、誤答に紛らわしいものが 1 つある。
+  - 0.5〜2（難しい）: 手がかりが文の離れた所にある、意味まで読まないと決まらない、紛らわしい誤答が 2 つ以上。
 
 ## 品質の基準（最重要）
 

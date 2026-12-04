@@ -1,7 +1,8 @@
-"""公開データ（TSL / NGSL / EJDict）を取得して content/lexicon/*.jsonl を作る。
+"""公開データ（TSL / NGSL / NAWL / EJDict）と自作の語リストから content/lexicon/*.jsonl を作る。
 
-- TSL 1.2, NGSL 1.2 : Browne & Culligan, CC BY-SA 4.0  https://www.newgeneralservicelist.com/
-- EJDict-hand       : kujirahand, CC0                  https://github.com/kujirahand/EJDict
+- TSL 1.2, NGSL 1.2, NAWL 1.2 : Browne, Culligan & Phillips, CC BY-SA 4.0  https://www.newgeneralservicelist.com/
+- EJDict-hand                 : kujirahand, CC0                            https://github.com/kujirahand/EJDict
+- content/lexicon/sources/<deck>.tsv : 自作の語リスト（AI 研究・エンジニアリングの語など）。意味もここに書く
 
 ここで作る日本語訳は英和辞書の先頭の語義を機械的に短くしたもの。
 TOEIC での意味・品詞の精度は `/enrich-lexicon`（サブエージェント）で上げる。
@@ -23,6 +24,7 @@ from toeic.models import Lexeme, Sense, lexeme_id
 NGSL_BASE = "https://www.newgeneralservicelist.com/s/"
 TSL_FILES = ["TSL_12_stats.csv", "TSL_12_lemmatized_for_teaching.csv", "TSL_12_definitions.xlsx"]
 NGSL_FILES = ["NGSL_12_stats.csv", "NGSL_12_lemmatized_for_teaching.csv"]
+NAWL_FILES = ["NAWL_12_stats.csv", "NAWL_12_lemmatized_for_teaching.csv", "NAWL_12_with_en_definitions.csv"]
 EJDICT_COMMIT = "b27d95fb425833258bc4017896cfc941c68c0183"
 EJDICT_BASE = f"https://raw.githubusercontent.com/kujirahand/EJDict/{EJDICT_COMMIT}/src/"
 
@@ -41,7 +43,7 @@ def _download(url: str, dest: Path) -> None:
 
 def fetch_all(raw_dir: Path | None = None, force: bool = False) -> Path:
     raw_dir = raw_dir or config.RAW_DIR
-    for name in TSL_FILES + NGSL_FILES:
+    for name in TSL_FILES + NGSL_FILES + NAWL_FILES:
         dest = raw_dir / "ngsl" / name
         if force or not dest.exists():
             _download(NGSL_BASE + name, dest)
@@ -276,15 +278,48 @@ def _read_definitions(xlsx: Path) -> dict[str, str]:
     return out
 
 
+def _read_nawl_definitions(path: Path) -> dict[str, dict[str, str]]:
+    """NAWL の定義ファイル（英語の定義・品詞・日本語訳）。"""
+    out: dict[str, dict[str, str]] = {}
+    for row in _read_csv(path)[1:]:
+        if len(row) >= 4 and row[0]:
+            out[row[0].lstrip("\ufeff").lower()] = {"en": row[1], "pos": row[2], "ja": row[3]}
+    return out
+
+
+# NAWL の品詞の書き方 → このアプリの品詞（接頭辞などは語として出さない）
+_NAWL_POS = {"n": "noun", "n pl.": "noun", "adj": "adj", "verb": "verb", "adv": "adv", "prep": "prep", "det": "det", "pron": "pron"}
+
+
+def short_terms(text: str, max_terms: int = 3, max_len: int = 22) -> str:
+    """「；」「，」区切りの訳語を、選択肢に使える長さに短くする。"""
+    out: list[str] = []
+    for t in re.split(r"[,，;；、]", text):
+        t = t.strip(" 　")
+        if not t or t in out:
+            continue
+        if out and len("，".join([*out, t])) > max_len:
+            break
+        out.append(t)
+        if len(out) >= max_terms:
+            break
+    return "，".join(out)
+
+
 def build_deck(
     deck: str,
     ranked: list[tuple[str, int]],
     forms: dict[str, list[str]],
     ejdict: dict[str, str],
     definitions: dict[str, str] | None = None,
+    glosses: dict[str, str] | None = None,
+    pos_hints: dict[str, str] | None = None,
 ) -> tuple[list[Lexeme], list[str]]:
+    """glosses・pos_hints（語 → 日本語訳・品詞）があれば、英和辞書より優先する。"""
     lexemes, missing = [], []
     definitions = definitions or {}
+    glosses = glosses or {}
+    pos_hints = pos_hints or {}
     for word, rank in ranked:
         key = word.lower()
         wforms = forms.get(key, [word])
@@ -297,7 +332,7 @@ def build_deck(
                     raw = ejdict.get(f.lower(), "")
                     if raw:
                         break
-        ja = short_gloss(raw)
+        ja = short_terms(glosses[key]) if glosses.get(key) else short_gloss(raw)
         if not ja:
             missing.append(word)
             continue
@@ -306,7 +341,7 @@ def build_deck(
             Lexeme(
                 id=lid,
                 lemma=word,
-                pos=guess_pos(word, wforms, raw),  # type: ignore[arg-type]
+                pos=pos_hints.get(key) or guess_pos(word, wforms, raw),  # type: ignore[arg-type]
                 senses=[Sense(id=f"{lid}.1", ja=ja, en=definitions.get(key))],
                 forms=[f for f in wforms if f.lower() != key],
                 decks={deck: rank},
@@ -340,4 +375,85 @@ def import_open_data(raw_dir: Path | None = None, content_dir: Path | None = Non
         lexemes, missing = build_deck(deck, ranked, forms, ejdict, definitions)
         write_jsonl(lexemes, content_dir / "lexicon" / f"{deck}.jsonl")
         report[deck] = {"words": len(lexemes), "missing_gloss": missing}
+
+    # NAWL（学術語）: 日本語訳と品詞は NAWL の定義ファイルのものを使う。TSL と重なる語は TSL の意味が優先される（loader）
+    nawl_defs = _read_nawl_definitions(ngsl_dir / "NAWL_12_with_en_definitions.csv")
+    usable = {w: d for w, d in nawl_defs.items() if d["pos"] in _NAWL_POS}
+    ranked = [(w, r) for w, r in _read_ranked(ngsl_dir / "NAWL_12_stats.csv") if w.lower() in usable]
+    lexemes, missing = build_deck(
+        "nawl", ranked, _read_forms(ngsl_dir / "NAWL_12_lemmatized_for_teaching.csv"), ejdict,
+        definitions={w: d["en"] for w, d in usable.items() if d["en"]},
+        glosses={w: d["ja"] for w, d in usable.items()},
+        pos_hints={w: _NAWL_POS[d["pos"]] for w, d in usable.items()},
+    )
+    write_jsonl(lexemes, content_dir / "lexicon" / "nawl.jsonl")
+    report["nawl"] = {"words": len(lexemes), "missing_gloss": missing}
+
+    # 自作の語リスト（content/lexicon/sources/<deck>.tsv）。ほかのデッキにある語は入れない（意味が食い違わないように）
+    taken = {lx.lemma.lower() for path in (content_dir / "lexicon").glob("*.jsonl") if path.stem in report for lx in _read_lexemes(path)}
+    for tsv in sorted((content_dir / "lexicon" / "sources").glob("*.tsv")):
+        lexemes, skipped = build_curated(tsv.stem, tsv, ejdict, taken)
+        write_jsonl(lexemes, content_dir / "lexicon" / f"{tsv.stem}.jsonl")
+        report[tsv.stem] = {"words": len(lexemes), "missing_gloss": [], "skipped": skipped}
     return report
+
+
+def _read_lexemes(path: Path) -> list[Lexeme]:
+    return [Lexeme.model_validate_json(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def build_curated(deck: str, tsv: Path, ejdict: dict[str, str], taken: set[str]) -> tuple[list[Lexeme], list[str]]:
+    """自作の語リスト（タブ区切り: 見出し語・品詞・意味・活用形）から語彙を作る。行の順が出題順。
+
+    活用形は空白区切り。空なら規則変化で作り、"-" なら活用形なし。
+    """
+    lexemes: list[Lexeme] = []
+    skipped: list[str] = []
+    seen: set[str] = set()
+    for line in tsv.read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        cols = [c.strip() for c in line.split("\t")]
+        if len(cols) < 3 or cols[0] == "lemma":
+            continue
+        lemma, pos, ja = cols[:3]
+        key = lemma.lower()
+        if key in taken or key in seen:
+            skipped.append(lemma)
+            continue
+        seen.add(key)
+        given = cols[3] if len(cols) > 3 else ""
+        forms = [] if given == "-" else given.split() if given else regular_forms(lemma, pos)
+        lid = lexeme_id(lemma)
+        lexemes.append(
+            Lexeme(
+                id=lid,
+                lemma=lemma,
+                pos=pos,  # type: ignore[arg-type]
+                senses=[Sense(id=f"{lid}.1", ja=ja)],
+                forms=[f for f in forms if f.lower() != key],
+                decks={deck: len(lexemes) + 1},
+                ref_ja=ejdict.get(key, "")[:200] or None,
+            )
+        )
+    return lexemes, skipped
+
+
+def regular_forms(lemma: str, pos: str) -> list[str]:
+    """規則変化の活用形（不規則なものは TSV に書く）。"""
+    w = lemma
+    if pos == "noun":
+        if w.endswith(("s", "x", "z", "ch", "sh")):
+            return [w + "es"]
+        if w.endswith("y") and w[-2:-1] not in "aeiou":
+            return [w[:-1] + "ies"]
+        return [w + "s"]
+    if pos == "verb":
+        if w.endswith("y") and w[-2:-1] not in "aeiou":
+            third, past = w[:-1] + "ies", w[:-1] + "ied"
+        else:
+            third = w + "es" if w.endswith(("s", "x", "z", "ch", "sh", "o")) else w + "s"
+            past = w + "d" if w.endswith("e") else w + "ed"
+        ing = w[:-1] + "ing" if w.endswith("e") and not w.endswith("ee") else w + "ing"
+        return [third, past, ing]
+    return []

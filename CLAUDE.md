@@ -30,7 +30,7 @@ uv run ruff check src tests
 ## 触ってはいけないもの
 
 - `var/toeic.db`（解答ログ）を直接編集しない。学習状態がおかしければ `uv run toeic rebuild`。
-- `content/lexicon/{tsl,ngsl}.jsonl` は `toeic import-open-data` の生成物。手で直さず、補強（enrich）で上書きする。
+- `content/lexicon/{tsl,ngsl,nawl,ai}.jsonl` は `toeic import-open-data` の生成物。手で直さず、補強（enrich）で上書きする。`ai` の語を足すときは `content/lexicon/sources/ai.tsv` を直して作り直す。
 - 書籍の文面（例文・問題文・解説）は入れない。入れてよいのは自分で入力した見出し語・番号・意味（`var/books/`）だけ。
 - リポジトリは clone すればだれでも使える状態に保つ。個人のデータ（解答ログ・設定・自分の本の語リスト・自分で足す語）は `var/`（git 管理外）に置き、`content/` やコードに個人の名前・パス・アカウントを書かない。
 

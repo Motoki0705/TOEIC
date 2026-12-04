@@ -26,6 +26,10 @@ model: inherit
 - `family`: 派生語（品詞問題に出るもの）。例: `succeed` → success (noun), successful (adj), successfully (adv)。
 - `collocations`: TOEIC 頻出の組み合わせを 2〜4 個。
 
+## AI 研究・学術の語（デッキ `ai` / `nawl`）
+
+入力の `decks` に `tsl` が無く、`ai`（AI 研究の論文・ソフトウェア開発の語）か `nawl`（学術語）がある語は、TOEIC ではなく**論文・技術文書・開発の現場**で使う意味を `.1` にする（例: latent →「潜在的な」、deploy →「（本番環境に）導入する」）。例文も論文の一文、技術文書、開発チームのやり取りなどにする（10〜18 語）。collocations もその分野で頻出のもの（例: `state-of-the-art performance`, `deploy to production`）。
+
 ## 手順
 
 1. 全語の補強を書いて出力ファイルに保存する。

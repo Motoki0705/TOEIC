@@ -75,7 +75,7 @@ TOEIC/
 │       ├── enrich-lexicon/       # /enrich-lexicon [n]
 │       └── fix-flagged/          # /fix-flagged
 ├── content/
-│   ├── lexicon/{tsl,ngsl}.jsonl  # 公開データから生成（toeic import-open-data）
+│   ├── lexicon/{tsl,ngsl,nawl,ai}.jsonl  # 公開データと sources/*.tsv から生成（toeic import-open-data）
 │   ├── lexicon/enrich/*.jsonl    # サブエージェントによる補強（後のファイルが優先）
 │   ├── grammar/kc_graph.yaml
 │   └── items/{grammar,vocab}/*.jsonl

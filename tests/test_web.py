@@ -117,6 +117,18 @@ def test_settings_form(client):
     assert 'value="25"' in page and "daily_new_words" not in page
 
 
+def test_settings_grammar_target_and_mixed_decks(client):
+    r = client.post("/settings", data={
+        "desired_retention": "0.9", "session_size": "20", "grammar_session_size": "10",
+        "vocab_decks": "custom, tsl+ai", "grammar_target": "0.82",
+    }, follow_redirects=False)
+    assert r.status_code == 303
+    page = client.get("/settings").text
+    assert 'value="0.82" selected' in page
+    assert 'value="custom, tsl+ai"' in page
+    assert "<code>tsl</code>（14 語）" in page
+
+
 def test_autostart_is_asked_once(client, fake_autostart):
     assert 'id="ask-autostart"' in client.get("/").text
     r = client.post("/settings/autostart", data={"enabled": "1", "next": "/"}, follow_redirects=False)

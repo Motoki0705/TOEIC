@@ -25,6 +25,10 @@ FOCUS_RATIO = 0.7  # 重点 KC の割合（残りは既習 KC との交互練習
 RECENT_DAYS = 3
 
 
+def grammar_target(settings: dict[str, Any]) -> float:
+    return max(0.5, min(float(settings.get("grammar_target", mastery.TARGET_SUCCESS)), 0.9))
+
+
 def flagged_items(conn: sqlite3.Connection) -> set[str]:
     return {r[0] for r in conn.execute("SELECT DISTINCT item_id FROM item_flags WHERE resolved=0")}
 
@@ -47,8 +51,9 @@ def pick_item(
     rng: random.Random,
     exclude: set[str],
     last_seen: dict[str, str],
+    target: float = mastery.TARGET_SUCCESS,
 ) -> str | None:
-    """予測正答率が TARGET_SUCCESS に近く、最近解いていない問題を選ぶ。"""
+    """予測正答率が target（設定の「文法の難しさ」）に近く、最近解いていない問題を選ぶ。"""
     recent_cut = iso(now - timedelta(days=RECENT_DAYS))
     best, best_score = None, float("inf")
     for iid in content.items_by_kc.get(kc_id, []):
@@ -56,7 +61,7 @@ def pick_item(
             continue
         item = content.items[iid].item
         b, _ = mastery.get_item_b(conn, iid, item.difficulty_prior)
-        score = abs(mastery.sigmoid(theta - b) - mastery.TARGET_SUCCESS)
+        score = abs(mastery.sigmoid(theta - b) - target)
         seen = last_seen.get(iid)
         if seen:
             score += 0.25 + (1.0 if seen >= recent_cut else 0.0)
@@ -98,7 +103,7 @@ def next_question(
         return states[kc].theta if kc in states else 0.0
 
     def build(kc: str, qmode: str, card_id: str | None = None) -> dict[str, Any] | None:
-        iid = pick_item(conn, content, kc, theta(kc), now, rng, exclude, last_seen)
+        iid = pick_item(conn, content, kc, theta(kc), now, rng, exclude, last_seen, grammar_target(settings))
         if iid is None:
             return None
         return _build(conn, content, iid, qmode, now, card_id)

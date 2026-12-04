@@ -122,6 +122,8 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "vocab_decks": ["book:*", "custom", "tsl"],
     "session_size": 20,
     "grammar_session_size": 10,
+    # 文法の問題を選ぶときに狙う正答率（高いほど易しい問題を出す）
+    "grammar_target": 0.72,
 }
 
 

@@ -30,7 +30,8 @@ from toeic.models import (
     lexeme_id,
 )
 
-LEXICON_BASE_ORDER = ["ngsl", "tsl"]
+# 同じ語が複数のデッキにあるときは、後に読んだデッキの意味を使う（TSL が最優先）
+LEXICON_BASE_ORDER = ["ngsl", "nawl", "tsl"]
 
 
 @dataclass
