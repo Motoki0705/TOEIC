@@ -1,0 +1,760 @@
+{"id": "w.robust", "lemma": "robust", "pos": "adj", "senses": [{"id": "w.robust.1", "ja": "頑健な，堅牢な"}], "decks": {"ai": 1}, "ref_ja": "たくましい;強壮な / 体力のいる"}
+{"id": "w.outperform", "lemma": "outperform", "pos": "verb", "senses": [{"id": "w.outperform.1", "ja": "（性能で）勝る，上回る"}], "forms": ["outperforms", "outperformed", "outperforming"], "decks": {"ai": 2}}
+{"id": "w.benchmark", "lemma": "benchmark", "pos": "noun", "senses": [{"id": "w.benchmark.1", "ja": "評価基準，ベンチマーク"}], "forms": ["benchmarks"], "decks": {"ai": 3}, "ref_ja": "水準点(測量に用いる基準標識) / (評価などの)基準"}
+{"id": "w.baseline", "lemma": "baseline", "pos": "noun", "senses": [{"id": "w.baseline.1", "ja": "比較の基準，ベースライン"}], "forms": ["baselines"], "decks": {"ai": 4}, "ref_ja": "基線 / (テニスコートの)ベースライン / (野球の)ベースライン"}
+{"id": "w.state-of-the-art", "lemma": "state-of-the-art", "pos": "adj", "senses": [{"id": "w.state-of-the-art.1", "ja": "最先端の"}], "decks": {"ai": 5}}
+{"id": "w.trade-off", "lemma": "trade-off", "pos": "noun", "senses": [{"id": "w.trade-off.1", "ja": "兼ね合い，トレードオフ"}], "forms": ["trade-offs"], "decks": {"ai": 6}}
+{"id": "w.leverage", "lemma": "leverage", "pos": "verb", "senses": [{"id": "w.leverage.1", "ja": "活用する，てこ入れする"}], "forms": ["leverages", "leveraged", "leveraging"], "decks": {"ai": 7}, "ref_ja": "てこの作用(力) / てこ入れ,影響力"}
+{"id": "w.mitigate", "lemma": "mitigate", "pos": "verb", "senses": [{"id": "w.mitigate.1", "ja": "緩和する，軽減する"}], "forms": ["mitigates", "mitigated", "mitigating"], "decks": {"ai": 8}, "ref_ja": "〈苦痛・怒りなど〉を和らげる,鎮める;〈刑罰など〉を軽くする"}
+{"id": "w.notably", "lemma": "notably", "pos": "adv", "senses": [{"id": "w.notably.1", "ja": "特に，顕著に"}], "decks": {"ai": 9}, "ref_ja": "著しく,際立って / 特に"}
+{"id": "w.feasible", "lemma": "feasible", "pos": "adj", "senses": [{"id": "w.feasible.1", "ja": "実現可能な"}], "decks": {"ai": 10}, "ref_ja": "実行できる,可能性のある / もっともらしい,ありそうな"}
+{"id": "w.heuristic", "lemma": "heuristic", "pos": "noun", "senses": [{"id": "w.heuristic.1", "ja": "経験的な手法，発見法"}], "forms": ["heuristics"], "decks": {"ai": 11}, "ref_ja": "(教育方法が)自分で発見させる,経験による / 発明(発見)に役立つ"}
+{"id": "w.scalable", "lemma": "scalable", "pos": "adj", "senses": [{"id": "w.scalable.1", "ja": "規模を拡大できる"}], "decks": {"ai": 12}}
+{"id": "w.negligible", "lemma": "negligible", "pos": "adj", "senses": [{"id": "w.negligible.1", "ja": "ごくわずかな，無視できる"}], "decks": {"ai": 13}, "ref_ja": "取るに足らない"}
+{"id": "w.latency", "lemma": "latency", "pos": "noun", "senses": [{"id": "w.latency.1", "ja": "遅延（時間）"}], "forms": ["latencies"], "decks": {"ai": 14}, "ref_ja": "潜伏,潜在"}
+{"id": "w.throughput", "lemma": "throughput", "pos": "noun", "senses": [{"id": "w.throughput.1", "ja": "処理量，スループット"}], "forms": ["throughputs"], "decks": {"ai": 15}, "ref_ja": "(工場などで)一定時間内にこなされる仕事量 / 一定時間内にコンピューターで処理される仕事量"}
+{"id": "w.bottleneck", "lemma": "bottleneck", "pos": "noun", "senses": [{"id": "w.bottleneck.1", "ja": "ボトルネック，障害"}], "forms": ["bottlenecks"], "decks": {"ai": 16}, "ref_ja": "びんの首 / 狭い通路 / 進行を妨げる物"}
+{"id": "w.pipeline", "lemma": "pipeline", "pos": "noun", "senses": [{"id": "w.pipeline.1", "ja": "処理の流れ，パイプライン"}], "forms": ["pipelines"], "decks": {"ai": 17}, "ref_ja": "(石油・ガスなどの)輸送パイプ / 《米》情報ルート / 〈石油など〉をパイプラインで運ぶ"}
+{"id": "w.workflow", "lemma": "workflow", "pos": "noun", "senses": [{"id": "w.workflow.1", "ja": "作業の流れ"}], "forms": ["workflows"], "decks": {"ai": 18}}
+{"id": "w.metric", "lemma": "metric", "pos": "noun", "senses": [{"id": "w.metric.1", "ja": "指標，評価尺度"}], "forms": ["metrics"], "decks": {"ai": 19}, "ref_ja": "メートル法の / =metrical"}
+{"id": "w.deploy", "lemma": "deploy", "pos": "verb", "senses": [{"id": "w.deploy.1", "ja": "配備する，導入する"}], "forms": ["deploys", "deployed", "deploying"], "decks": {"ai": 20}, "ref_ja": "〈部隊など〉を配置する / (作戦的に)〈部隊などが〉配置につく"}
+{"id": "w.implementation", "lemma": "implementation", "pos": "noun", "senses": [{"id": "w.implementation.1", "ja": "実装，実施"}], "forms": ["implementations"], "decks": {"ai": 21}}
+{"id": "w.infrastructure", "lemma": "infrastructure", "pos": "noun", "senses": [{"id": "w.infrastructure.1", "ja": "基盤，インフラ"}], "forms": ["infrastructures"], "decks": {"ai": 22}, "ref_ja": "(組織の機能を助ける)下部構造,下部組織 / (NATOなどの)永久[軍事]基地"}
+{"id": "w.dependency", "lemma": "dependency", "pos": "noun", "senses": [{"id": "w.dependency.1", "ja": "依存（関係）"}], "forms": ["dependencies"], "decks": {"ai": 23}, "ref_ja": "〈U〉依存,依存関係 / 〈C〉(国の)属領,従属国"}
+{"id": "w.compatibility", "lemma": "compatibility", "pos": "noun", "senses": [{"id": "w.compatibility.1", "ja": "互換性，相性"}], "forms": ["compatibilities"], "decks": {"ai": 24}, "ref_ja": "一致性,適合性,両立性"}
+{"id": "w.consistency", "lemma": "consistency", "pos": "noun", "senses": [{"id": "w.consistency.1", "ja": "一貫性，整合性"}], "forms": ["consistencies"], "decks": {"ai": 25}, "ref_ja": "〈U〉(言語・論理などの)一致,一貫性 / 〈U〉(特に液体の)粘度,粘り"}
+{"id": "w.optimize", "lemma": "optimize", "pos": "verb", "senses": [{"id": "w.optimize.1", "ja": "最適化する"}], "forms": ["optimizes", "optimized", "optimizing"], "decks": {"ai": 26}}
+{"id": "w.fine-tune", "lemma": "fine-tune", "pos": "verb", "senses": [{"id": "w.fine-tune.1", "ja": "微調整する"}], "forms": ["fine-tunes", "fine-tuned", "fine-tuning"], "decks": {"ai": 27}}
+{"id": "w.rigorous", "lemma": "rigorous", "pos": "adj", "senses": [{"id": "w.rigorous.1", "ja": "厳密な，厳格な"}], "decks": {"ai": 28}, "ref_ja": "(法などが)厳格な / 厳密な / (事態・気候などが)厳しい,過酷な(severe)"}
+{"id": "w.inherent", "lemma": "inherent", "pos": "adj", "senses": [{"id": "w.inherent.1", "ja": "本来備わっている，固有の"}], "decks": {"ai": 29}, "ref_ja": "『本来の』,生まれつきの"}
+{"id": "w.intrinsic", "lemma": "intrinsic", "pos": "adj", "senses": [{"id": "w.intrinsic.1", "ja": "本質的な，内在的な"}], "decks": {"ai": 30}, "ref_ja": "(価値・質などが)本質的な,本来備わった"}
+{"id": "w.stochastic", "lemma": "stochastic", "pos": "adj", "senses": [{"id": "w.stochastic.1", "ja": "確率的な"}], "decks": {"ai": 31}}
+{"id": "w.deterministic", "lemma": "deterministic", "pos": "adj", "senses": [{"id": "w.deterministic.1", "ja": "決定論的な"}], "decks": {"ai": 32}}
+{"id": "w.latent", "lemma": "latent", "pos": "adj", "senses": [{"id": "w.latent.1", "ja": "潜在的な"}], "decks": {"ai": 33}, "ref_ja": "潜在(潜伏)している,隠れている"}
+{"id": "w.sparse", "lemma": "sparse", "pos": "adj", "senses": [{"id": "w.sparse.1", "ja": "まばらな，疎な"}], "decks": {"ai": 34}, "ref_ja": "希薄な,まばらな,少ない;(頭髪などが)薄い:a sparse population希薄な人口 / a sparse beard薄いあごひげ"}
+{"id": "w.salient", "lemma": "salient", "pos": "adj", "senses": [{"id": "w.salient.1", "ja": "顕著な，目立った"}], "decks": {"ai": 35}, "ref_ja": "目立った,顕著な(prominent) / 《文》突き出した(projecting) / 凸角;(戦線・要塞などの)突出部"}
+{"id": "w.ubiquitous", "lemma": "ubiquitous", "pos": "adj", "senses": [{"id": "w.ubiquitous.1", "ja": "至る所にある"}], "decks": {"ai": 36}, "ref_ja": "《文》同時にいたる所に存在する,偏在する"}
+{"id": "w.prevalent", "lemma": "prevalent", "pos": "adj", "senses": [{"id": "w.prevalent.1", "ja": "広く行き渡った"}], "decks": {"ai": 37}, "ref_ja": "『いたる所にある』,流行している"}
+{"id": "w.albeit", "lemma": "albeit", "pos": "conj", "senses": [{"id": "w.albeit.1", "ja": "～ではあるが"}], "decks": {"ai": 38}, "ref_ja": "…にもかかわらず,たとえ…でも(although)"}
+{"id": "w.conversely", "lemma": "conversely", "pos": "adv", "senses": [{"id": "w.conversely.1", "ja": "逆に，反対に"}], "decks": {"ai": 39}, "ref_ja": "逆に / 《文全体を修飾して》逆に言えば"}
+{"id": "w.aforementioned", "lemma": "aforementioned", "pos": "adj", "senses": [{"id": "w.aforementioned.1", "ja": "前述の"}], "decks": {"ai": 40}, "ref_ja": "前述の,前記の"}
+{"id": "w.preceding", "lemma": "preceding", "pos": "adj", "senses": [{"id": "w.preceding.1", "ja": "前の，先行する"}], "decks": {"ai": 41}, "ref_ja": "(時間・順位などが)『先の』,前の(previous)"}
+{"id": "w.concise", "lemma": "concise", "pos": "adj", "senses": [{"id": "w.concise.1", "ja": "簡潔な"}], "decks": {"ai": 42}, "ref_ja": "(話・文章などが)簡潔な"}
+{"id": "w.ambiguous", "lemma": "ambiguous", "pos": "adj", "senses": [{"id": "w.ambiguous.1", "ja": "曖昧な"}], "decks": {"ai": 43}, "ref_ja": "(意味が)いろいろな意味にとれる,多義の / (正体などが)はっきりしない;(輪郭などが)ぼんやりとした,おぼろげな"}
+{"id": "w.arbitrarily", "lemma": "arbitrarily", "pos": "adv", "senses": [{"id": "w.arbitrarily.1", "ja": "任意に，恣意的に"}], "decks": {"ai": 44}, "ref_ja": "随意に,気ままに"}
+{"id": "w.intractable", "lemma": "intractable", "pos": "adj", "senses": [{"id": "w.intractable.1", "ja": "扱いにくい，計算困難な"}], "decks": {"ai": 45}, "ref_ja": "(人・人の性質が)手に負えない,強情な / (物事が)処理しにくい,取り扱いにくい"}
+{"id": "w.nontrivial", "lemma": "nontrivial", "pos": "adj", "senses": [{"id": "w.nontrivial.1", "ja": "自明でない，重要な"}], "decks": {"ai": 46}}
+{"id": "w.counterintuitive", "lemma": "counterintuitive", "pos": "adj", "senses": [{"id": "w.counterintuitive.1", "ja": "直観に反する"}], "decks": {"ai": 47}}
+{"id": "w.surpass", "lemma": "surpass", "pos": "verb", "senses": [{"id": "w.surpass.1", "ja": "しのぐ，超える"}], "forms": ["surpasses", "surpassed", "surpassing"], "decks": {"ai": 48}, "ref_ja": "(能力などが)…より『優れている』 / (量,程度が)…の『限界を越える』"}
+{"id": "w.hypothesize", "lemma": "hypothesize", "pos": "verb", "senses": [{"id": "w.hypothesize.1", "ja": "仮説を立てる"}], "forms": ["hypothesizes", "hypothesized", "hypothesizing"], "decks": {"ai": 49}, "ref_ja": "仮説を立てる / 〈仮説〉を出す,立てる;…‘という'仮説を立てる"}
+{"id": "w.posit", "lemma": "posit", "pos": "verb", "senses": [{"id": "w.posit.1", "ja": "措定する，仮定する"}], "forms": ["posits", "posited", "positing"], "decks": {"ai": 50}, "ref_ja": "(論争のために)仮定する,(事実として)断定する"}
+{"id": "w.corroborate", "lemma": "corroborate", "pos": "verb", "senses": [{"id": "w.corroborate.1", "ja": "裏付ける"}], "forms": ["corroborates", "corroborated", "corroborating"], "decks": {"ai": 51}, "ref_ja": "〈意見・信念など〉を確証する,裏付ける"}
+{"id": "w.substantiate", "lemma": "substantiate", "pos": "verb", "senses": [{"id": "w.substantiate.1", "ja": "立証する"}], "forms": ["substantiates", "substantiated", "substantiating"], "decks": {"ai": 52}, "ref_ja": "(証拠・証明によって)…を実証する(prove) / を具体化する,実体化する"}
+{"id": "w.refute", "lemma": "refute", "pos": "verb", "senses": [{"id": "w.refute.1", "ja": "反証する，論破する"}], "forms": ["refutes", "refuted", "refuting"], "decks": {"ai": 53}, "ref_ja": "〈人・意見など〉の間違っていることを証明する,を論破する"}
+{"id": "w.alleviate", "lemma": "alleviate", "pos": "verb", "senses": [{"id": "w.alleviate.1", "ja": "和らげる"}], "forms": ["alleviates", "alleviated", "alleviating"], "decks": {"ai": 54}, "ref_ja": "(一時的に)〈苦痛・苦悩など〉を軽減する,楽にする"}
+{"id": "w.exacerbate", "lemma": "exacerbate", "pos": "verb", "senses": [{"id": "w.exacerbate.1", "ja": "悪化させる"}], "forms": ["exacerbates", "exacerbated", "exacerbating"], "decks": {"ai": 55}, "ref_ja": "〈病気・事態など〉を悪化させる"}
+{"id": "w.circumvent", "lemma": "circumvent", "pos": "verb", "senses": [{"id": "w.circumvent.1", "ja": "回避する，迂回する"}], "forms": ["circumvents", "circumvented", "circumventing"], "decks": {"ai": 56}, "ref_ja": "…を裏をかく,を出しぬく / …の周囲を回って行く,を迂回する;…を回避する"}
+{"id": "w.harness", "lemma": "harness", "pos": "verb", "senses": [{"id": "w.harness.1", "ja": "利用する，活用する"}], "forms": ["harnesses", "harnessed", "harnessing"], "decks": {"ai": 57}, "ref_ja": "『馬具』,引き具 / 〈馬〉に馬具を着ける;〈馬など〉を車に着ける;〈人〉を仕事に就かせる / 〈自然の力〉を利用する"}
+{"id": "w.augment", "lemma": "augment", "pos": "verb", "senses": [{"id": "w.augment.1", "ja": "増強する，拡張する"}], "forms": ["augments", "augmented", "augmenting"], "decks": {"ai": 58}, "ref_ja": "…を増す,増大(増加)させる / 〈物・事が〉増す,増大(増加)する"}
+{"id": "w.entail", "lemma": "entail", "pos": "verb", "senses": [{"id": "w.entail.1", "ja": "伴う，必然的に含む"}], "forms": ["entails", "entailed", "entailing"], "decks": {"ai": 59}, "ref_ja": "(…に)〈損失・労力・出費など〉を負わせる,課する《+『名』+『on』(『for』)+『名』》 / 《受動態で》(…に)〈土地〉を限嗣(げんし)相続させる《+『名』+『on』(『upon』)+『名』》 / 限嗣(げんし)相続権の土地の分配"}
+{"id": "w.necessitate", "lemma": "necessitate", "pos": "verb", "senses": [{"id": "w.necessitate.1", "ja": "必要とする"}], "forms": ["necessitates", "necessitated", "necessitating"], "decks": {"ai": 60}, "ref_ja": "〈物事が〉…を必要とする,余儀なくする(force, compel)"}
+{"id": "w.preclude", "lemma": "preclude", "pos": "verb", "senses": [{"id": "w.preclude.1", "ja": "排除する，不可能にする"}], "forms": ["precludes", "precluded", "precluding"], "decks": {"ai": 61}, "ref_ja": "《文》〈事〉を不可能にする,がないようにする;〈人〉を妨げる"}
+{"id": "w.impede", "lemma": "impede", "pos": "verb", "senses": [{"id": "w.impede.1", "ja": "（進行を）遅らせる，妨げる"}], "forms": ["impedes", "impeded", "impeding"], "decks": {"ai": 62}, "ref_ja": "…を妨げる,阻む"}
+{"id": "w.hinder", "lemma": "hinder", "pos": "verb", "senses": [{"id": "w.hinder.1", "ja": "邪魔する，妨げる"}], "forms": ["hinders", "hindered", "hindering"], "decks": {"ai": 63}, "ref_ja": "後方の,後部の / 〈物事〉を『運行を妨げる』;〈人〉を『じゃまする』"}
+{"id": "w.hamper", "lemma": "hamper", "pos": "verb", "senses": [{"id": "w.hamper.1", "ja": "阻害する，制約する"}], "forms": ["hampers", "hampered", "hampering"], "decks": {"ai": 64}, "ref_ja": "…をじゃまする,妨げる / (食べ物を入れるふた付きの)手さげかご / 《米》洗たく物かご"}
+{"id": "w.incremental", "lemma": "incremental", "pos": "adj", "senses": [{"id": "w.incremental.1", "ja": "漸進的な，増分の"}], "decks": {"ai": 65}, "ref_ja": "増加の"}
+{"id": "w.iterative", "lemma": "iterative", "pos": "adj", "senses": [{"id": "w.iterative.1", "ja": "反復的な"}], "decks": {"ai": 66}}
+{"id": "w.iteration", "lemma": "iteration", "pos": "noun", "senses": [{"id": "w.iteration.1", "ja": "反復，繰り返し"}], "forms": ["iterations"], "decks": {"ai": 67}, "ref_ja": "反復,繰り返し"}
+{"id": "w.exploratory", "lemma": "exploratory", "pos": "adj", "senses": [{"id": "w.exploratory.1", "ja": "探索的な"}], "decks": {"ai": 68}, "ref_ja": "探検の;調査の"}
+{"id": "w.exhaustive", "lemma": "exhaustive", "pos": "adj", "senses": [{"id": "w.exhaustive.1", "ja": "網羅的な，徹底的な"}], "decks": {"ai": 69}, "ref_ja": "余すところのない,徹底的な"}
+{"id": "w.holistic", "lemma": "holistic", "pos": "adj", "senses": [{"id": "w.holistic.1", "ja": "全体的な，包括的な"}], "decks": {"ai": 70}}
+{"id": "w.heterogeneous", "lemma": "heterogeneous", "pos": "adj", "senses": [{"id": "w.heterogeneous.1", "ja": "異種の，不均一な"}], "decks": {"ai": 71}, "ref_ja": "異種の,異質の / 異成分から成る,不均質の"}
+{"id": "w.homogeneous", "lemma": "homogeneous", "pos": "adj", "senses": [{"id": "w.homogeneous.1", "ja": "同種の，均質な"}], "decks": {"ai": 72}, "ref_ja": "同種の,同性の;均質の,等質の"}
+{"id": "w.canonical", "lemma": "canonical", "pos": "adj", "senses": [{"id": "w.canonical.1", "ja": "標準的な，正準の"}], "decks": {"ai": 73}, "ref_ja": "宗規の,教会法による / 正典と認められた,正統の / (聖職者の)祭服"}
+{"id": "w.analogous", "lemma": "analogous", "pos": "adj", "senses": [{"id": "w.analogous.1", "ja": "類似した"}], "decks": {"ai": 74}, "ref_ja": "類似の,相似;(…に)類似の《+『to』(『with』)+『名』》"}
+{"id": "w.akin", "lemma": "akin", "pos": "adj", "senses": [{"id": "w.akin.1", "ja": "（～に）似た，同種の"}], "decks": {"ai": 75}, "ref_ja": "(…と)同じ家族の,血族の《+『to』+『名』》 / (…と)類似の,同類の《+『to』+『名』》"}
+{"id": "w.orthogonal", "lemma": "orthogonal", "pos": "adj", "senses": [{"id": "w.orthogonal.1", "ja": "直交する，無関係な"}], "decks": {"ai": 76}, "ref_ja": "直角の,直交の"}
+{"id": "w.complementary", "lemma": "complementary", "pos": "adj", "senses": [{"id": "w.complementary.1", "ja": "相補的な，補完し合う"}], "decks": {"ai": 77}, "ref_ja": "補足的な,補充する"}
+{"id": "w.commensurate", "lemma": "commensurate", "pos": "adj", "senses": [{"id": "w.commensurate.1", "ja": "釣り合った，相応の"}], "decks": {"ai": 78}, "ref_ja": "同じ大きさ(量,長さ)の;(…と)同量の,同積の《+『with』(『to』)+『名』》 / 適切な,適した;(…と)相応の,釣り合いのとれた《+『with』(『to』)+『名』》"}
+{"id": "w.prohibitive", "lemma": "prohibitive", "pos": "adj", "senses": [{"id": "w.prohibitive.1", "ja": "（費用が）法外な"}], "decks": {"ai": 79}, "ref_ja": "禁止する,禁制の / (価格が)手がでないほど高い;(顔つきなどから)近づきにくい"}
+{"id": "w.pervasive", "lemma": "pervasive", "pos": "adj", "senses": [{"id": "w.pervasive.1", "ja": "広く浸透した"}], "decks": {"ai": 80}, "ref_ja": "広がる,みなぎる;普及する"}
+{"id": "w.remarkably", "lemma": "remarkably", "pos": "adv", "senses": [{"id": "w.remarkably.1", "ja": "驚くほど，際立って"}], "decks": {"ai": 81}, "ref_ja": "著しく,目立って"}
+{"id": "w.henceforth", "lemma": "henceforth", "pos": "adv", "senses": [{"id": "w.henceforth.1", "ja": "今後は，以下では"}], "decks": {"ai": 82}, "ref_ja": "これから先,今後"}
+{"id": "w.wherein", "lemma": "wherein", "pos": "adv", "senses": [{"id": "w.wherein.1", "ja": "その中で，そこにおいて"}], "decks": {"ai": 83}, "ref_ja": "《疑問副詞》どの点で(in what way);どういう意味で(in what sense) / 《関係副詞》 / 《制限用法》[…で]…するところの(in which) / 《非制限用法》そしてそこに(で)"}
+{"id": "w.notwithstanding", "lemma": "notwithstanding", "pos": "prep", "senses": [{"id": "w.notwithstanding.1", "ja": "～にもかかわらず"}], "decks": {"ai": 84}, "ref_ja": "…にもかかわらず / 《文》それにもかかわらず(nevertheless)"}
+{"id": "w.a_priori", "lemma": "a priori", "pos": "adv", "senses": [{"id": "w.a_priori.1", "ja": "先験的に，事前に"}], "decks": {"ai": 85}, "ref_ja": "(推論が)原因より結果を導いて(導いた);演繹(えんえき)的に(な);先験的に(な);先天的に(な)"}
+{"id": "w.de_facto", "lemma": "de facto", "pos": "adj", "senses": [{"id": "w.de_facto.1", "ja": "事実上の"}], "decks": {"ai": 86}, "ref_ja": "事実上[の]"}
+{"id": "w.ad_hoc", "lemma": "ad hoc", "pos": "adj", "senses": [{"id": "w.ad_hoc.1", "ja": "その場限りの，特別の"}], "decks": {"ai": 87}, "ref_ja": "特別の目的のための / 特別の目的のために"}
+{"id": "w.per_se", "lemma": "per se", "pos": "adv", "senses": [{"id": "w.per_se.1", "ja": "それ自体（は）"}], "decks": {"ai": 88}, "ref_ja": "それ自体は(で)(in itself),本質的に"}
+{"id": "w.vice_versa", "lemma": "vice versa", "pos": "adv", "senses": [{"id": "w.vice_versa.1", "ja": "逆もまた同様"}], "decks": {"ai": 89}, "ref_ja": "逆に,反対に,逆もまた同様(《略》V.V.)"}
+{"id": "w.caveat", "lemma": "caveat", "pos": "noun", "senses": [{"id": "w.caveat.1", "ja": "注意事項，但し書き"}], "forms": ["caveats"], "decks": {"ai": 90}, "ref_ja": "(取引き上の)警告,予告 / (裁判で)手続停止要請書"}
+{"id": "w.shortcoming", "lemma": "shortcoming", "pos": "noun", "senses": [{"id": "w.shortcoming.1", "ja": "欠点，不備"}], "forms": ["shortcomings"], "decks": {"ai": 91}, "ref_ja": "欠点,短所(fault) / 《英》《複数形》失敗;(要求された基準)に達しないこと"}
+{"id": "w.pitfall", "lemma": "pitfall", "pos": "noun", "senses": [{"id": "w.pitfall.1", "ja": "落とし穴"}], "forms": ["pitfalls"], "decks": {"ai": 92}, "ref_ja": "(動物を捕らえる)落とし穴 / 《比喩(ひゆ)的に》隠された危険(困難)"}
+{"id": "w.dichotomy", "lemma": "dichotomy", "pos": "noun", "senses": [{"id": "w.dichotomy.1", "ja": "二分法，二項対立"}], "forms": ["dichotomies"], "decks": {"ai": 93}, "ref_ja": "〈C〉二分,両分 / 〈U〉(論理学で)二分法 / 〈U〉〈C〉(生物の)叉(さ)状分枝,両軸分枝 / 〈U〉半月,弦月"}
+{"id": "w.criterion", "lemma": "criterion", "pos": "noun", "senses": [{"id": "w.criterion.1", "ja": "基準，尺度"}], "forms": ["criteria"], "decks": {"ai": 94}, "ref_ja": "(価値判断の)規準,尺度"}
+{"id": "w.desideratum", "lemma": "desideratum", "pos": "noun", "senses": [{"id": "w.desideratum.1", "ja": "望ましい要件"}], "forms": ["desiderata"], "decks": {"ai": 95}, "ref_ja": "必要な物,なくては困る物"}
+{"id": "w.granularity", "lemma": "granularity", "pos": "noun", "senses": [{"id": "w.granularity.1", "ja": "粒度，細かさ"}], "forms": ["granularities"], "decks": {"ai": 96}}
+{"id": "w.fidelity", "lemma": "fidelity", "pos": "noun", "senses": [{"id": "w.fidelity.1", "ja": "忠実度，忠誠"}], "forms": ["fidelities"], "decks": {"ai": 97}, "ref_ja": "(…に対する)忠実,誠実,忠節,貞節《+『to』+『名』》 / (事実に対しての)正確さ,厳密さ / (ラジオの音などの)忠実度"}
+{"id": "w.precision", "lemma": "precision", "pos": "noun", "senses": [{"id": "w.precision.1", "ja": "精度，正確さ"}], "forms": ["precisions"], "decks": {"ai": 98}, "ref_ja": "正確,きちょうめん / (計器などが)精密な"}
+{"id": "w.calibration", "lemma": "calibration", "pos": "noun", "senses": [{"id": "w.calibration.1", "ja": "較正，調整"}], "forms": ["calibrations"], "decks": {"ai": 99}, "ref_ja": "目盛り修正 / 口径測定"}
+{"id": "w.ablation", "lemma": "ablation", "pos": "noun", "senses": [{"id": "w.ablation.1", "ja": "除去実験，切除"}], "forms": ["ablations"], "decks": {"ai": 100}, "ref_ja": "切除,除去;融除 / 溶発(ロケットの先端が大気圏突入で溶解すること)"}
+{"id": "w.ground_truth", "lemma": "ground truth", "pos": "phrase", "senses": [{"id": "w.ground_truth.1", "ja": "正解（データ），真値"}], "decks": {"ai": 101}}
+{"id": "w.upper_bound", "lemma": "upper bound", "pos": "phrase", "senses": [{"id": "w.upper_bound.1", "ja": "上界，上限"}], "forms": ["upper", "bounds"], "decks": {"ai": 102}}
+{"id": "w.lower_bound", "lemma": "lower bound", "pos": "phrase", "senses": [{"id": "w.lower_bound.1", "ja": "下界，下限"}], "forms": ["lower", "bounds"], "decks": {"ai": 103}}
+{"id": "w.sanity_check", "lemma": "sanity check", "pos": "phrase", "senses": [{"id": "w.sanity_check.1", "ja": "簡易確認"}], "forms": ["sanity", "checks"], "decks": {"ai": 104}}
+{"id": "w.rule_of_thumb", "lemma": "rule of thumb", "pos": "phrase", "senses": [{"id": "w.rule_of_thumb.1", "ja": "経験則"}], "forms": ["rules", "of", "thumb"], "decks": {"ai": 105}}
+{"id": "w.proof_of_concept", "lemma": "proof of concept", "pos": "phrase", "senses": [{"id": "w.proof_of_concept.1", "ja": "概念実証"}], "forms": ["proofs", "of", "concept"], "decks": {"ai": 106}}
+{"id": "w.end-to-end", "lemma": "end-to-end", "pos": "adj", "senses": [{"id": "w.end-to-end.1", "ja": "最初から最後まで一貫した"}], "decks": {"ai": 107}}
+{"id": "w.off-the-shelf", "lemma": "off-the-shelf", "pos": "adj", "senses": [{"id": "w.off-the-shelf.1", "ja": "既製の，市販の"}], "decks": {"ai": 108}, "ref_ja": "でき合いの,すぐに役立つ"}
+{"id": "w.estimator", "lemma": "estimator", "pos": "noun", "senses": [{"id": "w.estimator.1", "ja": "推定量，推定器"}], "forms": ["estimators"], "decks": {"ai": 109}, "ref_ja": "見積りをする人,評価をする人"}
+{"id": "w.deduce", "lemma": "deduce", "pos": "verb", "senses": [{"id": "w.deduce.1", "ja": "推論する，演繹する"}], "forms": ["deduces", "deduced", "deducing"], "decks": {"ai": 110}, "ref_ja": "…を導き出す,推論する"}
+{"id": "w.derivation", "lemma": "derivation", "pos": "noun", "senses": [{"id": "w.derivation.1", "ja": "導出，由来"}], "forms": ["derivations"], "decks": {"ai": 111}, "ref_ja": "〈U〉導き出すこと,誘導 / 〈U〉〈C〉起源,由来,語源 / 〈U〉(語の)派生,展開;派生語[論]"}
+{"id": "w.formulate", "lemma": "formulate", "pos": "verb", "senses": [{"id": "w.formulate.1", "ja": "定式化する，策定する"}], "forms": ["formulates", "formulated", "formulating"], "decks": {"ai": 112}, "ref_ja": "〈考え・理論・計画など〉を明確に(系統立てて)述べる / …を公式で表す"}
+{"id": "w.quantify", "lemma": "quantify", "pos": "verb", "senses": [{"id": "w.quantify.1", "ja": "定量化する"}], "forms": ["quantifies", "quantified", "quantifying"], "decks": {"ai": 113}, "ref_ja": "…の量を定める,を定量化する"}
+{"id": "w.elucidate", "lemma": "elucidate", "pos": "verb", "senses": [{"id": "w.elucidate.1", "ja": "解明する"}], "forms": ["elucidates", "elucidated", "elucidating"], "decks": {"ai": 114}, "ref_ja": "〈不明な点など〉を明らかにする,解明する"}
+{"id": "w.delineate", "lemma": "delineate", "pos": "verb", "senses": [{"id": "w.delineate.1", "ja": "輪郭を描く，明示する"}], "forms": ["delineates", "delineated", "delineating"], "decks": {"ai": 115}, "ref_ja": "…の輪郭を描く;…を図で表す,描く / …を言葉で描写する"}
+{"id": "w.scrutinize", "lemma": "scrutinize", "pos": "verb", "senses": [{"id": "w.scrutinize.1", "ja": "精査する"}], "forms": ["scrutinizes", "scrutinized", "scrutinizing"], "decks": {"ai": 116}, "ref_ja": "…を綿密に(注意深く)調べる"}
+{"id": "w.discern", "lemma": "discern", "pos": "verb", "senses": [{"id": "w.discern.1", "ja": "見分ける，識別する"}], "forms": ["discerns", "discerned", "discerning"], "decks": {"ai": 117}, "ref_ja": "…を『見分ける』,識別する / (…と…を)識別する,見分ける《+『between』+『名』》"}
+{"id": "w.ascertain", "lemma": "ascertain", "pos": "verb", "senses": [{"id": "w.ascertain.1", "ja": "確かめる"}], "forms": ["ascertains", "ascertained", "ascertaining"], "decks": {"ai": 118}, "ref_ja": "〈事実など〉を『確かめる』,つきとめる"}
+{"id": "w.exemplify", "lemma": "exemplify", "pos": "verb", "senses": [{"id": "w.exemplify.1", "ja": "例示する"}], "forms": ["exemplifies", "exemplified", "exemplifying"], "decks": {"ai": 119}, "ref_ja": "…を例で示す;…のよい例となる"}
+{"id": "w.juxtapose", "lemma": "juxtapose", "pos": "verb", "senses": [{"id": "w.juxtapose.1", "ja": "並べて比較する"}], "forms": ["juxtaposes", "juxtaposed", "juxtaposing"], "decks": {"ai": 120}, "ref_ja": "…を並べて置く,並列する"}
+{"id": "w.showcase", "lemma": "showcase", "pos": "verb", "senses": [{"id": "w.showcase.1", "ja": "披露する，示す"}], "forms": ["showcases", "showcased", "showcasing"], "decks": {"ai": 121}, "ref_ja": "(店や博物館の)陳列ケース,陳列だな"}
+{"id": "w.underscore", "lemma": "underscore", "pos": "verb", "senses": [{"id": "w.underscore.1", "ja": "強調する"}], "forms": ["underscores", "underscored", "underscoring"], "decks": {"ai": 122}, "ref_ja": "=underline"}
+{"id": "w.uncover", "lemma": "uncover", "pos": "verb", "senses": [{"id": "w.uncover.1", "ja": "明らかにする，暴く"}], "forms": ["uncovers", "uncovered", "uncovering"], "decks": {"ai": 123}, "ref_ja": "…の『おおい』(ふた)『を取る』 / 〈秘密など〉を『明らかにする』,暴露する / 《古》(敬意を表して)〈頭〉から帽子を取る / (敬意を表して)脱帽する"}
+{"id": "w.disentangle", "lemma": "disentangle", "pos": "verb", "senses": [{"id": "w.disentangle.1", "ja": "解きほぐす，分離する"}], "forms": ["disentangles", "disentangled", "disentangling"], "decks": {"ai": 124}, "ref_ja": "…のもつれを解く,ほどく / (ごたごたから)…を解き放す《+『名』+『from』+『名』》 / ほぐれる,ほどける"}
+{"id": "w.decompose", "lemma": "decompose", "pos": "verb", "senses": [{"id": "w.decompose.1", "ja": "分解する"}], "forms": ["decomposes", "decomposed", "decomposing"], "decks": {"ai": 125}, "ref_ja": "…を分解する,…を腐敗させる / 分解する,腐敗する(有機物が菌類などの働きで)"}
+{"id": "w.consolidate", "lemma": "consolidate", "pos": "verb", "senses": [{"id": "w.consolidate.1", "ja": "統合する，強化する"}], "forms": ["consolidates", "consolidated", "consolidating"], "decks": {"ai": 126}, "ref_ja": "〈組織など〉を固める,〈地位・勢力・知識など〉を強化する / …を一つにする,を合わせて(…に)する《+『名』+『into』+『名』》"}
+{"id": "w.instantiate", "lemma": "instantiate", "pos": "verb", "senses": [{"id": "w.instantiate.1", "ja": "具体化する，インスタンス化する"}], "forms": ["instantiates", "instantiated", "instantiating"], "decks": {"ai": 127}}
+{"id": "w.parameterize", "lemma": "parameterize", "pos": "verb", "senses": [{"id": "w.parameterize.1", "ja": "媒介変数で表す"}], "forms": ["parameterizes", "parameterized", "parameterizing"], "decks": {"ai": 128}}
+{"id": "w.interpolate", "lemma": "interpolate", "pos": "verb", "senses": [{"id": "w.interpolate.1", "ja": "補間する"}], "forms": ["interpolates", "interpolated", "interpolating"], "decks": {"ai": 129}, "ref_ja": "(新材料を加えて)〈原文〉に手を加える,を書き改める / (原文などへ)〈新材料・でたらめ〉を挿入する《+『名』+『in』(『into』)+『名』》 / (対数のような関数関係の)〈中間項〉を級数に挿入する"}
+{"id": "w.extrapolate", "lemma": "extrapolate", "pos": "verb", "senses": [{"id": "w.extrapolate.1", "ja": "外挿する，推し量る"}], "forms": ["extrapolates", "extrapolated", "extrapolating"], "decks": {"ai": 130}, "ref_ja": "(数学で,与えられた値から)〈未確認の変数値〉を推定する,外挿する / (既知のものから)…を推定する,推測する"}
+{"id": "w.marginalize", "lemma": "marginalize", "pos": "verb", "senses": [{"id": "w.marginalize.1", "ja": "周辺化する，軽視する"}], "forms": ["marginalizes", "marginalized", "marginalizing"], "decks": {"ai": 131}}
+{"id": "w.saturate", "lemma": "saturate", "pos": "verb", "senses": [{"id": "w.saturate.1", "ja": "飽和させる"}], "forms": ["saturates", "saturated", "saturating"], "decks": {"ai": 132}, "ref_ja": "《しばしば受動態で》〈水などが〉…にしみ込む,…を浸す;(で)…を浸す《+『名』+『with』+『名』》 / (一般に)(…で)…を満たす《+『名』+『with』(『in』)+『名』》 / (…で)〈溶媒・溶液〉を飽和させる《+『名』+『with』+『名』》"}
+{"id": "w.culminate", "lemma": "culminate", "pos": "verb", "senses": [{"id": "w.culminate.1", "ja": "最高潮に達する，結実する"}], "forms": ["culminates", "culminated", "culminating"], "decks": {"ai": 133}, "ref_ja": "(…の)最高潮(頂点)に達する,全盛をきわめる《+『in』+『名』(do『ing』)》 / …を最高潮(頂点)に到達させる"}
+{"id": "w.curate", "lemma": "curate", "pos": "verb", "senses": [{"id": "w.curate.1", "ja": "選び抜いて整理する"}], "forms": ["curates", "curated", "curating"], "decks": {"ai": 134}, "ref_ja": "(おもに英国国教会の)牧師補,副牧師(rectorまたはvicarの助手または代理);(カトリックの)助任司祭"}
+{"id": "w.explode", "lemma": "explode", "pos": "verb", "senses": [{"id": "w.explode.1", "ja": "爆発する，急増する"}], "forms": ["explodes", "exploded", "exploding"], "decks": {"ai": 135}, "ref_ja": "〈火薬など爆発物が〉『爆発する』,破裂する / (怒り・笑いなどで)〈人が〉爆発する《+『with』(『in』)+『名』》 / 〈人口などが〉急激に増す / 〈物〉を破裂させる;〈火薬など〉を爆発させる / 〈習慣・迷信・学説など〉をくつがえす,が誤りであることを証明する"}
+{"id": "w.modality", "lemma": "modality", "pos": "noun", "senses": [{"id": "w.modality.1", "ja": "様式，モダリティ"}], "forms": ["modalities"], "decks": {"ai": 136}}
+{"id": "w.multimodal", "lemma": "multimodal", "pos": "adj", "senses": [{"id": "w.multimodal.1", "ja": "多様式の，マルチモーダルの"}], "decks": {"ai": 137}}
+{"id": "w.modular", "lemma": "modular", "pos": "adj", "senses": [{"id": "w.modular.1", "ja": "モジュール式の"}], "decks": {"ai": 138}, "ref_ja": "(建築材料が)規格部品でできている / 測定基準の"}
+{"id": "w.backbone", "lemma": "backbone", "pos": "noun", "senses": [{"id": "w.backbone.1", "ja": "背骨，基幹"}], "forms": ["backbones"], "decks": {"ai": 139}, "ref_ja": "〈C〉《the~》《話》背骨(=spine) / 〈C〉《the》(…の)最も強力な(重要な)部分,主力《+『of』+『名』》 / 〈U〉気骨,精神力"}
+{"id": "w.embedding", "lemma": "embedding", "pos": "noun", "senses": [{"id": "w.embedding.1", "ja": "埋め込み（表現）"}], "forms": ["embeddings"], "decks": {"ai": 140}}
+{"id": "w.annotation", "lemma": "annotation", "pos": "noun", "senses": [{"id": "w.annotation.1", "ja": "注釈，ラベル付け"}], "forms": ["annotations"], "decks": {"ai": 141}, "ref_ja": "注釈,注"}
+{"id": "w.supervised", "lemma": "supervised", "pos": "adj", "senses": [{"id": "w.supervised.1", "ja": "教師ありの，監督された"}], "decks": {"ai": 142}}
+{"id": "w.reinforcement", "lemma": "reinforcement", "pos": "noun", "senses": [{"id": "w.reinforcement.1", "ja": "強化，補強"}], "forms": ["reinforcements"], "decks": {"ai": 143}, "ref_ja": "〈U〉増強,補強 / 〈C〉補強材 / 《複数形で》援軍,増援隊"}
+{"id": "w.exploration", "lemma": "exploration", "pos": "noun", "senses": [{"id": "w.exploration.1", "ja": "探索，探検"}], "forms": ["explorations"], "decks": {"ai": 144}, "ref_ja": "(未知・未調査の場所の)『探検』,『実地調査』《+『of』+『名』》 / (問題の)探索,調査《+『of』+『名』》"}
+{"id": "w.descent", "lemma": "descent", "pos": "noun", "senses": [{"id": "w.descent.1", "ja": "降下，下降"}], "forms": ["descents"], "decks": {"ai": 145}, "ref_ja": "〈U〉〈C〉『降下』 / 〈C〉『下り坂』,下り傾斜 / 〈U〉『家系』,血統,家柄 / 〈C〉急襲,不意の訪問"}
+{"id": "w.diverge", "lemma": "diverge", "pos": "verb", "senses": [{"id": "w.diverge.1", "ja": "分岐する，発散する"}], "forms": ["diverges", "diverged", "diverging"], "decks": {"ai": 146}, "ref_ja": "(一点から)分岐する,分かれる《+『from』+『名』》 / (定まったコースから)それる,外れる《+『from』+『名』》"}
+{"id": "w.suboptimal", "lemma": "suboptimal", "pos": "adj", "senses": [{"id": "w.suboptimal.1", "ja": "最適ではない"}], "decks": {"ai": 147}}
+{"id": "w.regularization", "lemma": "regularization", "pos": "noun", "senses": [{"id": "w.regularization.1", "ja": "正則化"}], "forms": ["regularizations"], "decks": {"ai": 148}}
+{"id": "w.overfit", "lemma": "overfit", "pos": "verb", "senses": [{"id": "w.overfit.1", "ja": "過学習する，過剰適合する"}], "forms": ["overfits", "overfitted", "overfitting"], "decks": {"ai": 149}}
+{"id": "w.covariance", "lemma": "covariance", "pos": "noun", "senses": [{"id": "w.covariance.1", "ja": "共分散"}], "forms": ["covariances"], "decks": {"ai": 150}}
+{"id": "w.posterior", "lemma": "posterior", "pos": "adj", "senses": [{"id": "w.posterior.1", "ja": "事後の，後部の"}], "decks": {"ai": 151}, "ref_ja": "《名詞の前にのみ用いて》(生物学的に,位置が)後ろの,後部の / (時間・順序が)後の;(…より)後の《+『to』+『名』》(later) / しり(buttocks)"}
+{"id": "w.probabilistic", "lemma": "probabilistic", "pos": "adj", "senses": [{"id": "w.probabilistic.1", "ja": "確率論的な"}], "decks": {"ai": 152}}
+{"id": "w.sampling", "lemma": "sampling", "pos": "noun", "senses": [{"id": "w.sampling.1", "ja": "標本抽出，サンプリング"}], "forms": ["samplings"], "decks": {"ai": 153}}
+{"id": "w.entropy", "lemma": "entropy", "pos": "noun", "senses": [{"id": "w.entropy.1", "ja": "エントロピー，乱雑さ"}], "forms": ["entropies"], "decks": {"ai": 154}, "ref_ja": "エントロピー(物質の熱力学上の量) / (熱などエネルギーの)拡散,同質化"}
+{"id": "w.perplexity", "lemma": "perplexity", "pos": "noun", "senses": [{"id": "w.perplexity.1", "ja": "困惑，パープレキシティ"}], "forms": ["perplexities"], "decks": {"ai": 155}, "ref_ja": "〈U〉困惑,当惑;〈C〉困ったこと"}
+{"id": "w.activation", "lemma": "activation", "pos": "noun", "senses": [{"id": "w.activation.1", "ja": "活性化，起動"}], "forms": ["activations"], "decks": {"ai": 156}, "ref_ja": "活動化 / (物質の)活性化(化学反応を起こしやすくすること)"}
+{"id": "w.convolution", "lemma": "convolution", "pos": "noun", "senses": [{"id": "w.convolution.1", "ja": "畳み込み"}], "forms": ["convolutions"], "decks": {"ai": 157}, "ref_ja": "《複数形で》渦巻き[状のもの] / (脳の)脳回,回転[部](いわゆる脳のしわの隆起した部分)"}
+{"id": "w.recurrent", "lemma": "recurrent", "pos": "adj", "senses": [{"id": "w.recurrent.1", "ja": "繰り返し起こる，再帰的な"}], "decks": {"ai": 158}, "ref_ja": "再発する;繰り返し起こる"}
+{"id": "w.recursive", "lemma": "recursive", "pos": "adj", "senses": [{"id": "w.recursive.1", "ja": "再帰的な"}], "decks": {"ai": 159}}
+{"id": "w.normalization", "lemma": "normalization", "pos": "noun", "senses": [{"id": "w.normalization.1", "ja": "正規化，標準化"}], "forms": ["normalizations"], "decks": {"ai": 160}, "ref_ja": "正常化;標準化,規準化"}
+{"id": "w.epoch", "lemma": "epoch", "pos": "noun", "senses": [{"id": "w.epoch.1", "ja": "時代，エポック"}], "forms": ["epoches"], "decks": {"ai": 161}, "ref_ja": "『画期的な時代』,時期 / (歴史上の)新時代,新紀元 / 世(せい)(紀(period)の次に小さい単位)"}
+{"id": "w.initialize", "lemma": "initialize", "pos": "verb", "senses": [{"id": "w.initialize.1", "ja": "初期化する"}], "forms": ["initializes", "initialized", "initializing"], "decks": {"ai": 162}}
+{"id": "w.checkpoint", "lemma": "checkpoint", "pos": "noun", "senses": [{"id": "w.checkpoint.1", "ja": "検問所，チェックポイント"}], "forms": ["checkpoints"], "decks": {"ai": 163}, "ref_ja": "検問所"}
+{"id": "w.downstream", "lemma": "downstream", "pos": "adj", "senses": [{"id": "w.downstream.1", "ja": "下流の，後段の"}], "decks": {"ai": 164}, "ref_ja": "流れを下って,下流に / 下流の,川下の"}
+{"id": "w.upstream", "lemma": "upstream", "pos": "adj", "senses": [{"id": "w.upstream.1", "ja": "上流の，前段の"}], "decks": {"ai": 165}, "ref_ja": "上流に,流れをさかのぼって / 上流の"}
+{"id": "w.distillation", "lemma": "distillation", "pos": "noun", "senses": [{"id": "w.distillation.1", "ja": "蒸留，抽出"}], "forms": ["distillations"], "decks": {"ai": 166}, "ref_ja": "〈U〉蒸留 / 〈C〉蒸留液;〈U〉蒸留製品"}
+{"id": "w.prune", "lemma": "prune", "pos": "verb", "senses": [{"id": "w.prune.1", "ja": "刈り込む，枝刈りする"}], "forms": ["prunes", "pruned", "pruning"], "decks": {"ai": 167}, "ref_ja": "(草木から)…を切り取る / 〈草木〉を刈り込む / (不要なものを)…から除く / 干しスモモ / 《英話》間抜け"}
+{"id": "w.quantization", "lemma": "quantization", "pos": "noun", "senses": [{"id": "w.quantization.1", "ja": "量子化"}], "forms": ["quantizations"], "decks": {"ai": 168}}
+{"id": "w.compression", "lemma": "compression", "pos": "noun", "senses": [{"id": "w.compression.1", "ja": "圧縮"}], "forms": ["compressions"], "decks": {"ai": 169}, "ref_ja": "圧搾,圧縮;要約"}
+{"id": "w.dimensionality", "lemma": "dimensionality", "pos": "noun", "senses": [{"id": "w.dimensionality.1", "ja": "次元数"}], "forms": ["dimensionalities"], "decks": {"ai": 170}}
+{"id": "w.manifold", "lemma": "manifold", "pos": "noun", "senses": [{"id": "w.manifold.1", "ja": "多様体"}], "forms": ["manifolds"], "decks": {"ai": 171}, "ref_ja": "いろいろの,多種多様の / 多方面の / (エンジンの)多岐管(エンジンのガスの吸排をする) / (カーボン紙でとった)写し"}
+{"id": "w.subspace", "lemma": "subspace", "pos": "noun", "senses": [{"id": "w.subspace.1", "ja": "部分空間"}], "forms": ["subspaces"], "decks": {"ai": 172}}
+{"id": "w.eigenvalue", "lemma": "eigenvalue", "pos": "noun", "senses": [{"id": "w.eigenvalue.1", "ja": "固有値"}], "forms": ["eigenvalues"], "decks": {"ai": 173}}
+{"id": "w.invariant", "lemma": "invariant", "pos": "adj", "senses": [{"id": "w.invariant.1", "ja": "不変の"}], "decks": {"ai": 174}}
+{"id": "w.equivariant", "lemma": "equivariant", "pos": "adj", "senses": [{"id": "w.equivariant.1", "ja": "同変の"}], "decks": {"ai": 175}}
+{"id": "w.symmetric", "lemma": "symmetric", "pos": "adj", "senses": [{"id": "w.symmetric.1", "ja": "対称的な"}], "decks": {"ai": 176}, "ref_ja": "(左右)相称的の,対称的な / 均整(つりあい)のとれた"}
+{"id": "w.monotonic", "lemma": "monotonic", "pos": "adj", "senses": [{"id": "w.monotonic.1", "ja": "単調な"}], "decks": {"ai": 177}}
+{"id": "w.asymptotic", "lemma": "asymptotic", "pos": "adj", "senses": [{"id": "w.asymptotic.1", "ja": "漸近的な"}], "decks": {"ai": 178}}
+{"id": "w.bounded", "lemma": "bounded", "pos": "adj", "senses": [{"id": "w.bounded.1", "ja": "有界の，限られた"}], "decks": {"ai": 179}}
+{"id": "w.differentiable", "lemma": "differentiable", "pos": "adj", "senses": [{"id": "w.differentiable.1", "ja": "微分可能な"}], "decks": {"ai": 180}}
+{"id": "w.infinitesimal", "lemma": "infinitesimal", "pos": "adj", "senses": [{"id": "w.infinitesimal.1", "ja": "微小な，無限小の"}], "decks": {"ai": 181}, "ref_ja": "極小の,極微の"}
+{"id": "w.proportional", "lemma": "proportional", "pos": "adj", "senses": [{"id": "w.proportional.1", "ja": "比例した"}], "decks": {"ai": 182}, "ref_ja": "比例の,比例による;(…と)比例として《+『to』+『名』》 / 釣り合った,調和した;(…に)釣り合った《+『to』+『名』》"}
+{"id": "w.inversely", "lemma": "inversely", "pos": "adv", "senses": [{"id": "w.inversely.1", "ja": "逆比例して，逆に"}], "decks": {"ai": 183}}
+{"id": "w.stationary", "lemma": "stationary", "pos": "adj", "senses": [{"id": "w.stationary.1", "ja": "静止した，定常的な"}], "decks": {"ai": 184}, "ref_ja": "動かない,静止した / 固定された,不変の / 駐留の,常備の / 一定不変の,増減しない"}
+{"id": "w.vanishing", "lemma": "vanishing", "pos": "adj", "senses": [{"id": "w.vanishing.1", "ja": "消えゆく，消失する"}], "decks": {"ai": 185}}
+{"id": "w.plateau", "lemma": "plateau", "pos": "noun", "senses": [{"id": "w.plateau.1", "ja": "停滞期，高原"}], "forms": ["plateaus"], "decks": {"ai": 186}, "ref_ja": "『高原』,台地 / (発展の途中の)段階"}
+{"id": "w.imbalance", "lemma": "imbalance", "pos": "noun", "senses": [{"id": "w.imbalance.1", "ja": "不均衡"}], "forms": ["imbalances"], "decks": {"ai": 187}, "ref_ja": "不均衡,釣り合いがとれていないこと"}
+{"id": "w.skewed", "lemma": "skewed", "pos": "adj", "senses": [{"id": "w.skewed.1", "ja": "偏った，ゆがんだ"}], "decks": {"ai": 188}}
+{"id": "w.specificity", "lemma": "specificity", "pos": "noun", "senses": [{"id": "w.specificity.1", "ja": "特異性，具体性"}], "forms": ["specificities"], "decks": {"ai": 189}, "ref_ja": "特性を持っていること;特質,特性"}
+{"id": "w.scaling", "lemma": "scaling", "pos": "noun", "senses": [{"id": "w.scaling.1", "ja": "規模の拡大，スケーリング"}], "forms": ["scalings"], "decks": {"ai": 190}}
+{"id": "w.corollary", "lemma": "corollary", "pos": "noun", "senses": [{"id": "w.corollary.1", "ja": "系，当然の結果"}], "forms": ["corollaries"], "decks": {"ai": 191}, "ref_ja": "(数学で)系 / 《文》必然的結果,帰結"}
+{"id": "w.supplementary", "lemma": "supplementary", "pos": "adj", "senses": [{"id": "w.supplementary.1", "ja": "補足の，追加の"}], "decks": {"ai": 192}, "ref_ja": "補足の,追加の,付録の;(…を)補う《+to+名》"}
+{"id": "w.citation", "lemma": "citation", "pos": "noun", "senses": [{"id": "w.citation.1", "ja": "引用（文献）"}], "forms": ["citations"], "decks": {"ai": 193}, "ref_ja": "〈U〉(事実などの)引用,挙例《+『of』+『名』》;〈C〉引用文 / 〈C〉(…の)召喚状 / 〈C〉(軍人・部隊などに与えられる)感状;(一般に)表彰状"}
+{"id": "w.rebuttal", "lemma": "rebuttal", "pos": "noun", "senses": [{"id": "w.rebuttal.1", "ja": "反論，反駁"}], "forms": ["rebuttals"], "decks": {"ai": 194}, "ref_ja": "反ばく,反証"}
+{"id": "w.proceedings", "lemma": "proceedings", "pos": "noun", "senses": [{"id": "w.proceedings.1", "ja": "議事録，論文集"}], "decks": {"ai": 195}}
+{"id": "w.novelty", "lemma": "novelty", "pos": "noun", "senses": [{"id": "w.novelty.1", "ja": "新規性，目新しさ"}], "forms": ["novelties"], "decks": {"ai": 196}, "ref_ja": "〈U〉『新奇さ』,『珍しさ』,ざん新さ(newness) / 〈C〉『珍しいもの』,珍しいこと / 〈C〉《複数形で》(装飾品やおもちゃなどの)珍奇な商品,新型商品"}
+{"id": "w.intuition", "lemma": "intuition", "pos": "noun", "senses": [{"id": "w.intuition.1", "ja": "直観"}], "forms": ["intuitions"], "decks": {"ai": 197}, "ref_ja": "〈U〉直観[力],直覚[力] / 〈C〉直観的洞察(知識)"}
+{"id": "w.inductive", "lemma": "inductive", "pos": "adj", "senses": [{"id": "w.inductive.1", "ja": "帰納的な"}], "decks": {"ai": 198}, "ref_ja": "帰納的 / (電気が)誘導の,感応の"}
+{"id": "w.deductive", "lemma": "deductive", "pos": "adj", "senses": [{"id": "w.deductive.1", "ja": "演繹的な"}], "decks": {"ai": 199}, "ref_ja": "演繹(えんえき)的な,推論的な"}
+{"id": "w.fallacy", "lemma": "fallacy", "pos": "noun", "senses": [{"id": "w.fallacy.1", "ja": "誤った考え，誤謬"}], "forms": ["fallacies"], "decks": {"ai": 200}, "ref_ja": "〈C〉間違った考え,誤信 / 〈U〉誤った議論(論理)"}
+{"id": "w.exemplar", "lemma": "exemplar", "pos": "noun", "senses": [{"id": "w.exemplar.1", "ja": "模範，典型例"}], "forms": ["exemplars"], "decks": {"ai": 201}, "ref_ja": "(まねすべき)手本,模範 / 例,典型"}
+{"id": "w.prototypical", "lemma": "prototypical", "pos": "adj", "senses": [{"id": "w.prototypical.1", "ja": "典型的な"}], "decks": {"ai": 202}}
+{"id": "w.taxonomy", "lemma": "taxonomy", "pos": "noun", "senses": [{"id": "w.taxonomy.1", "ja": "分類体系，分類学"}], "forms": ["taxonomies"], "decks": {"ai": 203}, "ref_ja": "分類学;分類法"}
+{"id": "w.ontology", "lemma": "ontology", "pos": "noun", "senses": [{"id": "w.ontology.1", "ja": "存在論，オントロジー"}], "forms": ["ontologies"], "decks": {"ai": 204}, "ref_ja": "存在学,本体論(哲学の一分野)"}
+{"id": "w.anecdotal", "lemma": "anecdotal", "pos": "adj", "senses": [{"id": "w.anecdotal.1", "ja": "逸話的な，裏付けのない"}], "decks": {"ai": 205}, "ref_ja": "逸話の;逸話の多い"}
+{"id": "w.overarching", "lemma": "overarching", "pos": "adj", "senses": [{"id": "w.overarching.1", "ja": "包括的な，全体を貫く"}], "decks": {"ai": 206}}
+{"id": "w.nuanced", "lemma": "nuanced", "pos": "adj", "senses": [{"id": "w.nuanced.1", "ja": "微妙な差異のある"}], "decks": {"ai": 207}}
+{"id": "w.succinct", "lemma": "succinct", "pos": "adj", "senses": [{"id": "w.succinct.1", "ja": "手短な，簡明な"}], "decks": {"ai": 208}, "ref_ja": "(文章などが)簡潔な,簡明な(concise) / 簡潔さを特徴とする"}
+{"id": "w.tentative", "lemma": "tentative", "pos": "adj", "senses": [{"id": "w.tentative.1", "ja": "ためらいがちな，仮の"}], "decks": {"ai": 209}, "ref_ja": "試験的な,仮の;一時的な / ためらいがちな"}
+{"id": "w.provisional", "lemma": "provisional", "pos": "adj", "senses": [{"id": "w.provisional.1", "ja": "暫定的な，一時的な"}], "decks": {"ai": 210}, "ref_ja": "仮の,一時的な,暫定的"}
+{"id": "w.versatile", "lemma": "versatile", "pos": "adj", "senses": [{"id": "w.versatile.1", "ja": "用途の広い，多才な"}], "decks": {"ai": 211}, "ref_ja": "(人が)多才の,多芸な,なんでもじょうずな / (道具などが)用途が広い,万能の"}
+{"id": "w.seamless", "lemma": "seamless", "pos": "adj", "senses": [{"id": "w.seamless.1", "ja": "継ぎ目のない，円滑な"}], "decks": {"ai": 212}, "ref_ja": "縫い目(継ぎ目)のない"}
+{"id": "w.bespoke", "lemma": "bespoke", "pos": "adj", "senses": [{"id": "w.bespoke.1", "ja": "特注の，個別対応の"}], "decks": {"ai": 213}, "ref_ja": "bespeakの過去・過去分詞 / (服装について)注文で作る"}
+{"id": "w.granular", "lemma": "granular", "pos": "adj", "senses": [{"id": "w.granular.1", "ja": "粒状の，きめ細かい"}], "decks": {"ai": 214}, "ref_ja": "(砂糖などが)粒の,粒状の / (紙・革などが)表面がざらざらしている"}
+{"id": "w.disparity", "lemma": "disparity", "pos": "noun", "senses": [{"id": "w.disparity.1", "ja": "格差，不均衡"}], "forms": ["disparities"], "decks": {"ai": 215}, "ref_ja": "(…の)本質的な相違;〈C〉本質的な相違点《+『in』(『of』)+『名』》"}
+{"id": "w.extrinsic", "lemma": "extrinsic", "pos": "adj", "senses": [{"id": "w.extrinsic.1", "ja": "外在的な"}], "decks": {"ai": 216}, "ref_ja": "固有でない付帯的な;(…にとって)非本質的な《+『to』+『名』》"}
+{"id": "w.interpretability", "lemma": "interpretability", "pos": "noun", "senses": [{"id": "w.interpretability.1", "ja": "解釈可能性"}], "forms": ["interpretabilities"], "decks": {"ai": 217}}
+{"id": "w.fairness", "lemma": "fairness", "pos": "noun", "senses": [{"id": "w.fairness.1", "ja": "公平性"}], "forms": ["fairnesses"], "decks": {"ai": 218}, "ref_ja": "《古》美しさ / 色白,金髪 / 公平,公正,正々堂々"}
+{"id": "w.alignment", "lemma": "alignment", "pos": "noun", "senses": [{"id": "w.alignment.1", "ja": "整合，アラインメント"}], "forms": ["alignments"], "decks": {"ai": 219}, "ref_ja": "整列 / 提携,連合"}
+{"id": "w.hallucination", "lemma": "hallucination", "pos": "noun", "senses": [{"id": "w.hallucination.1", "ja": "幻覚，（AI の）作り話"}], "forms": ["hallucinations"], "decks": {"ai": 220}, "ref_ja": "〈U〉〈C〉幻覚 / 〈C〉(幻覚に現れる)幻影,幻"}
+{"id": "w.emergent", "lemma": "emergent", "pos": "adj", "senses": [{"id": "w.emergent.1", "ja": "創発的な，新たに現れる"}], "decks": {"ai": 221}, "ref_ja": "見えてくる,現れる"}
+{"id": "w.footprint", "lemma": "footprint", "pos": "noun", "senses": [{"id": "w.footprint.1", "ja": "足跡，占有量"}], "forms": ["footprints"], "decks": {"ai": 222}, "ref_ja": "足跡"}
+{"id": "w.parallelism", "lemma": "parallelism", "pos": "noun", "senses": [{"id": "w.parallelism.1", "ja": "並列性，類似"}], "forms": ["parallelisms"], "decks": {"ai": 223}, "ref_ja": "平行位置,平行関係 / (傾向・性格などの)類似,対応"}
+{"id": "w.distributed", "lemma": "distributed", "pos": "adj", "senses": [{"id": "w.distributed.1", "ja": "分散した，分布した"}], "decks": {"ai": 224}}
+{"id": "w.accelerator", "lemma": "accelerator", "pos": "noun", "senses": [{"id": "w.accelerator.1", "ja": "加速装置，アクセラレータ"}], "forms": ["accelerators"], "decks": {"ai": 225}, "ref_ja": "加速装置;(自動車の)アクセル / (化学反応の)促進剤 / (またatom smasher)粒子加速機"}
+{"id": "w.kernel", "lemma": "kernel", "pos": "noun", "senses": [{"id": "w.kernel.1", "ja": "核，カーネル"}], "forms": ["kernels"], "decks": {"ai": 226}, "ref_ja": "(果実の)仁(じん) / (麦・とうもろこしなどの)穀粒(grain) / (問題の)核心,眼目"}
+{"id": "w.reproducibility", "lemma": "reproducibility", "pos": "noun", "senses": [{"id": "w.reproducibility.1", "ja": "再現性"}], "forms": ["reproducibilities"], "decks": {"ai": 227}}
+{"id": "w.randomness", "lemma": "randomness", "pos": "noun", "senses": [{"id": "w.randomness.1", "ja": "無作為性，ランダム性"}], "forms": ["randomnesses"], "decks": {"ai": 228}}
+{"id": "w.outlier", "lemma": "outlier", "pos": "noun", "senses": [{"id": "w.outlier.1", "ja": "外れ値"}], "forms": ["outliers"], "decks": {"ai": 229}}
+{"id": "w.anomaly", "lemma": "anomaly", "pos": "noun", "senses": [{"id": "w.anomaly.1", "ja": "異常，変則"}], "forms": ["anomalies"], "decks": {"ai": 230}, "ref_ja": "〈U〉〈C〉変則,例外;異常 / 〈C〉変則的な事態,異例な人(物)"}
+{"id": "w.adversarial", "lemma": "adversarial", "pos": "adj", "senses": [{"id": "w.adversarial.1", "ja": "敵対的な"}], "decks": {"ai": 231}}
+{"id": "w.perturbation", "lemma": "perturbation", "pos": "noun", "senses": [{"id": "w.perturbation.1", "ja": "摂動，動揺"}], "forms": ["perturbations"], "decks": {"ai": 232}, "ref_ja": "〈U〉動揺,不安;混乱 / 〈C〉不安(混乱)のもと"}
+{"id": "w.spurious", "lemma": "spurious", "pos": "adj", "senses": [{"id": "w.spurious.1", "ja": "見せかけの，偽の"}], "decks": {"ai": 233}, "ref_ja": "にせの,偽造の"}
+{"id": "w.causal", "lemma": "causal", "pos": "adj", "senses": [{"id": "w.causal.1", "ja": "因果の，原因となる"}], "decks": {"ai": 234}, "ref_ja": "原因の,原因となる,原因を示す"}
+{"id": "w.counterfactual", "lemma": "counterfactual", "pos": "adj", "senses": [{"id": "w.counterfactual.1", "ja": "反事実的な"}], "decks": {"ai": 235}}
+{"id": "w.proxy", "lemma": "proxy", "pos": "noun", "senses": [{"id": "w.proxy.1", "ja": "代理，代用"}], "forms": ["proxies"], "decks": {"ai": 236}, "ref_ja": "〈U〉(…の)代理,代理権;〈C〉代理人《+『for』+『名』》 / 〈C〉委任状"}
+{"id": "w.surrogate", "lemma": "surrogate", "pos": "adj", "senses": [{"id": "w.surrogate.1", "ja": "代理の，代用の"}], "decks": {"ai": 237}, "ref_ja": "(…の)代理人;代用品《+of(for)+名》 / 《米》(ある州での)遺言検認判事"}
+{"id": "w.naive", "lemma": "naive", "pos": "adj", "senses": [{"id": "w.naive.1", "ja": "素朴な，単純な"}], "decks": {"ai": 238}, "ref_ja": "(若き・経験不足から)〈人・言葉などが〉無邪気な,天真らんまんな,世間知らずな / 人を信じやすい,だまされやすい,日本語で「繊細な」という意味で「ナイーブ」使われることがありますが、英語では「ナイーブ」にそのようなニュアンスは含まれません。"}
+{"id": "w.agnostic", "lemma": "agnostic", "pos": "adj", "senses": [{"id": "w.agnostic.1", "ja": "（～に）依存しない，不可知論の"}], "decks": {"ai": 239}, "ref_ja": "不可知論者 / 不可知論の;不可知論者の"}
+{"id": "w.retrieval", "lemma": "retrieval", "pos": "noun", "senses": [{"id": "w.retrieval.1", "ja": "検索，取り出し"}], "forms": ["retrievals"], "decks": {"ai": 240}, "ref_ja": "再帰,修正;回復[の見込み]"}
+{"id": "w.classifier", "lemma": "classifier", "pos": "noun", "senses": [{"id": "w.classifier.1", "ja": "分類器"}], "forms": ["classifiers"], "decks": {"ai": 241}}
+{"id": "w.segmentation", "lemma": "segmentation", "pos": "noun", "senses": [{"id": "w.segmentation.1", "ja": "分割，区分"}], "forms": ["segmentations"], "decks": {"ai": 242}, "ref_ja": "区分,分割,分断"}
+{"id": "w.generative", "lemma": "generative", "pos": "adj", "senses": [{"id": "w.generative.1", "ja": "生成の，生成的な"}], "decks": {"ai": 243}, "ref_ja": "発生の,生殖の;生成力(繁殖力)のある"}
+{"id": "w.discriminative", "lemma": "discriminative", "pos": "adj", "senses": [{"id": "w.discriminative.1", "ja": "識別的な"}], "decks": {"ai": 244}}
+{"id": "w.autoregressive", "lemma": "autoregressive", "pos": "adj", "senses": [{"id": "w.autoregressive.1", "ja": "自己回帰の"}], "decks": {"ai": 245}}
+{"id": "w.denoise", "lemma": "denoise", "pos": "verb", "senses": [{"id": "w.denoise.1", "ja": "ノイズを除去する"}], "forms": ["denoises", "denoised", "denoising"], "decks": {"ai": 246}}
+{"id": "w.reconstruction", "lemma": "reconstruction", "pos": "noun", "senses": [{"id": "w.reconstruction.1", "ja": "再構成，再建"}], "forms": ["reconstructions"], "decks": {"ai": 247}, "ref_ja": "〈U〉再建,改造,復興,復元 / 〈C〉再建(改造,復元)された物 / 《the R-》《米》南部諸州の再統合期,再建時代(南北戦争後,法律・諸制度を改正した1865年から1877年までの期間)"}
+{"id": "w.augmentation", "lemma": "augmentation", "pos": "noun", "senses": [{"id": "w.augmentation.1", "ja": "拡張，増強"}], "forms": ["augmentations"], "decks": {"ai": 248}, "ref_ja": "増大,増加 / 増加した物,付加物"}
+{"id": "w.oracle", "lemma": "oracle", "pos": "noun", "senses": [{"id": "w.oracle.1", "ja": "神託，オラクル"}], "forms": ["oracles"], "decks": {"ai": 249}, "ref_ja": "(古代ギリシアの)神託;神のお告げ / 神託所 / (神託を告げる)神官,巫女(みこ) / 賢人;賢人の忠告"}
+{"id": "w.contamination", "lemma": "contamination", "pos": "noun", "senses": [{"id": "w.contamination.1", "ja": "汚染，混入"}], "forms": ["contaminations"], "decks": {"ai": 250}, "ref_ja": "〈U〉汚染(状態) / 〈C〉汚染(物)"}
+{"id": "w.leakage", "lemma": "leakage", "pos": "noun", "senses": [{"id": "w.leakage.1", "ja": "漏れ，漏洩"}], "forms": ["leakages"], "decks": {"ai": 251}, "ref_ja": "〈U〉漏ること,漏れ / 〈C〉漏る量,漏出量 / 〈U〉(秘密などの)漏えい《+『of』+『名』》"}
+{"id": "w.memorization", "lemma": "memorization", "pos": "noun", "senses": [{"id": "w.memorization.1", "ja": "暗記，記憶"}], "forms": ["memorizations"], "decks": {"ai": 252}, "ref_ja": "記憶,暗記"}
+{"id": "w.repository", "lemma": "repository", "pos": "noun", "senses": [{"id": "w.repository.1", "ja": "保管場所，リポジトリ"}], "forms": ["repositories"], "decks": {"ai": 253}, "ref_ja": "倉庫,貯蔵所"}
+{"id": "w.refactor", "lemma": "refactor", "pos": "verb", "senses": [{"id": "w.refactor.1", "ja": "（コードを）整理し直す"}], "forms": ["refactors", "refactored", "refactoring"], "decks": {"ai": 254}}
+{"id": "w.deprecate", "lemma": "deprecate", "pos": "verb", "senses": [{"id": "w.deprecate.1", "ja": "非推奨にする，軽視する"}], "forms": ["deprecates", "deprecated", "deprecating"], "decks": {"ai": 255}, "ref_ja": "…に不賛成の意を表す,を非難する / を軽べつする"}
+{"id": "w.legacy", "lemma": "legacy", "pos": "noun", "senses": [{"id": "w.legacy.1", "ja": "遺産，旧来のもの"}], "forms": ["legacies"], "decks": {"ai": 256}, "ref_ja": "(特に遺言によって相続する)遺産 / (祖先・先人から受け継いだ精神的・物質的)遺産"}
+{"id": "w.patch", "lemma": "patch", "pos": "noun", "senses": [{"id": "w.patch.1", "ja": "継ぎ当て，修正プログラム"}], "forms": ["patches"], "decks": {"ai": 257}, "ref_ja": "(補修・補強のための)『つぎ当て』;当て布;当て板,当て金;(アップリケで縫いつけた)布切れ / (傷口などを覆う)『傷当て』 / (色などが周囲と区別できる)(…の)まだら,班点;断片,破片《+『of』+『名』》 / 小さな地面(畑) / (補修・補強のために)…に『つぎ当てる』;(装飾のために)…に当て布をする / …をつぎ合わせて作る"}
+{"id": "w.debug", "lemma": "debug", "pos": "verb", "senses": [{"id": "w.debug.1", "ja": "不具合を取り除く"}], "forms": ["debugs", "debugged", "debugging"], "decks": {"ai": 258}, "ref_ja": "…の欠陥(誤り)を調べて除く;〈部屋など〉から盗聴装置を取り除く"}
+{"id": "w.troubleshoot", "lemma": "troubleshoot", "pos": "verb", "senses": [{"id": "w.troubleshoot.1", "ja": "問題を突き止めて直す"}], "forms": ["troubleshoots", "troubleshot", "troubleshooting"], "decks": {"ai": 259}, "ref_ja": "機械の故障を発見して修理する / 紛争を解決する / …の故障を発見して修理する / …の紛争を解決(仲裁)する"}
+{"id": "w.workaround", "lemma": "workaround", "pos": "noun", "senses": [{"id": "w.workaround.1", "ja": "回避策"}], "forms": ["workarounds"], "decks": {"ai": 260}, "ref_ja": "次善策・本来の方法でうまくいかないときの代わりの方法・回避方法"}
+{"id": "w.rollback", "lemma": "rollback", "pos": "noun", "senses": [{"id": "w.rollback.1", "ja": "巻き戻し，以前の状態に戻すこと"}], "forms": ["rollbacks"], "decks": {"ai": 261}, "ref_ja": "巻き返し(割戻し)物価対策(政府の処置によって物価などを元の水準に戻すこと)"}
+{"id": "w.edge_case", "lemma": "edge case", "pos": "phrase", "senses": [{"id": "w.edge_case.1", "ja": "例外的な事例"}], "forms": ["edge", "cases"], "decks": {"ai": 262}}
+{"id": "w.race_condition", "lemma": "race condition", "pos": "phrase", "senses": [{"id": "w.race_condition.1", "ja": "競合状態"}], "forms": ["race", "conditions"], "decks": {"ai": 263}}
+{"id": "w.rate_limit", "lemma": "rate limit", "pos": "phrase", "senses": [{"id": "w.rate_limit.1", "ja": "利用回数の上限"}], "forms": ["rate", "limits"], "decks": {"ai": 264}}
+{"id": "w.pull_request", "lemma": "pull request", "pos": "phrase", "senses": [{"id": "w.pull_request.1", "ja": "変更の取り込み依頼"}], "forms": ["pull", "requests"], "decks": {"ai": 265}}
+{"id": "w.assertion", "lemma": "assertion", "pos": "noun", "senses": [{"id": "w.assertion.1", "ja": "主張，断言"}], "forms": ["assertions"], "decks": {"ai": 266}, "ref_ja": "〈C〉(しばしば根拠のない)『断言』,主張 / 〈U〉主張(断言)すること"}
+{"id": "w.compiler", "lemma": "compiler", "pos": "noun", "senses": [{"id": "w.compiler.1", "ja": "編集者，コンパイラ"}], "forms": ["compilers"], "decks": {"ai": 267}, "ref_ja": "編集者"}
+{"id": "w.runtime", "lemma": "runtime", "pos": "noun", "senses": [{"id": "w.runtime.1", "ja": "実行時，実行環境"}], "forms": ["runtimes"], "decks": {"ai": 268}}
+{"id": "w.invoke", "lemma": "invoke", "pos": "verb", "senses": [{"id": "w.invoke.1", "ja": "呼び出す，発動する"}], "forms": ["invokes", "invoked", "invoking"], "decks": {"ai": 269}, "ref_ja": "(救いを求めて)〈神〉に呼びかける,祈願する / …を懇願する / 〈悪魔など〉を呼び出す / 〈法律など〉に訴える"}
+{"id": "w.asynchronous", "lemma": "asynchronous", "pos": "adj", "senses": [{"id": "w.asynchronous.1", "ja": "非同期の"}], "decks": {"ai": 270}}
+{"id": "w.synchronous", "lemma": "synchronous", "pos": "adj", "senses": [{"id": "w.synchronous.1", "ja": "同期の"}], "decks": {"ai": 271}, "ref_ja": "同時に起こる / 調子を合わせて動く(進行する)"}
+{"id": "w.concurrent", "lemma": "concurrent", "pos": "adj", "senses": [{"id": "w.concurrent.1", "ja": "同時に起こる，並行の"}], "decks": {"ai": 272}, "ref_ja": "(…と)同時に起こる(発生する)《+『with』+『名』》 / (線などが)同一点に集合する / (意見などが)一致した,同一の"}
+{"id": "w.deadlock", "lemma": "deadlock", "pos": "noun", "senses": [{"id": "w.deadlock.1", "ja": "行き詰まり，デッドロック"}], "forms": ["deadlocks"], "decks": {"ai": 273}, "ref_ja": "(交渉などの)行き詰り"}
+{"id": "w.idempotent", "lemma": "idempotent", "pos": "adj", "senses": [{"id": "w.idempotent.1", "ja": "冪等な"}], "decks": {"ai": 274}}
+{"id": "w.cache", "lemma": "cache", "pos": "noun", "senses": [{"id": "w.cache.1", "ja": "隠し場所，キャッシュ"}], "forms": ["caches"], "decks": {"ai": 275}, "ref_ja": "(食糧・武器などの)隠し場所,貯蔵所 / 隠しておいた物,貯蔵物 / (隠し場所に)…を隠す,貯蔵する"}
+{"id": "w.invalidate", "lemma": "invalidate", "pos": "verb", "senses": [{"id": "w.invalidate.1", "ja": "無効にする"}], "forms": ["invalidates", "invalidated", "invalidating"], "decks": {"ai": 276}, "ref_ja": "〈遺言・協定など〉を無効にする"}
+{"id": "w.persistence", "lemma": "persistence", "pos": "noun", "senses": [{"id": "w.persistence.1", "ja": "粘り強さ，永続性"}], "forms": ["persistences"], "decks": {"ai": 277}, "ref_ja": "(…を)あくまでもやり抜くこと,(…における)ねばり強さ,がん張り;執ようさ《『+in+名(doing』)》 / (…が)永く続くこと,(…の)持続《+『of』+『名』》"}
+{"id": "w.serialize", "lemma": "serialize", "pos": "verb", "senses": [{"id": "w.serialize.1", "ja": "連載する，直列化する"}], "forms": ["serializes", "serialized", "serializing"], "decks": {"ai": 278}, "ref_ja": "…を順番に(連続して)放送(放映,刊行)する"}
+{"id": "w.parse", "lemma": "parse", "pos": "verb", "senses": [{"id": "w.parse.1", "ja": "構文解析する"}], "forms": ["parses", "parsed", "parsing"], "decks": {"ai": 279}, "ref_ja": "〈文〉を文法的に説明する;〈文〉を構成要素に分析する"}
+{"id": "w.schema", "lemma": "schema", "pos": "noun", "senses": [{"id": "w.schema.1", "ja": "図式，スキーマ"}], "forms": ["schemas"], "decks": {"ai": 280}, "ref_ja": "図式,図解;あらまし,概要"}
+{"id": "w.replica", "lemma": "replica", "pos": "noun", "senses": [{"id": "w.replica.1", "ja": "複製，レプリカ"}], "forms": ["replicas"], "decks": {"ai": 281}, "ref_ja": "(原作者が作った)原作の写し / 模写,複製(copy),模型"}
+{"id": "w.shard", "lemma": "shard", "pos": "noun", "senses": [{"id": "w.shard.1", "ja": "破片，断片"}], "forms": ["shards"], "decks": {"ai": 282}, "ref_ja": "瀬戸物(ガラス)のかけら"}
+{"id": "w.redundant", "lemma": "redundant", "pos": "adj", "senses": [{"id": "w.redundant.1", "ja": "余分な，冗長な"}], "decks": {"ai": 283}, "ref_ja": "余計な; 冗長な, くどい; 豊富な; 〔英〕 解雇された, (労働力が)余剰な・余分な表現が多い・(物などが)余分な,必要以上の"}
+{"id": "w.resilience", "lemma": "resilience", "pos": "noun", "senses": [{"id": "w.resilience.1", "ja": "回復力，復元力"}], "forms": ["resiliences"], "decks": {"ai": 284}, "ref_ja": "はね返り;弾力[性] / (病気や不幸などからの)回復"}
+{"id": "w.downtime", "lemma": "downtime", "pos": "noun", "senses": [{"id": "w.downtime.1", "ja": "停止時間，休止時間"}], "forms": ["downtimes"], "decks": {"ai": 285}}
+{"id": "w.postmortem", "lemma": "postmortem", "pos": "noun", "senses": [{"id": "w.postmortem.1", "ja": "検死，事後検証"}], "forms": ["postmortems"], "decks": {"ai": 286}, "ref_ja": "死後の,検死の / 事後の / 死体解剖,検死 / 事後の検討"}
+{"id": "w.telemetry", "lemma": "telemetry", "pos": "noun", "senses": [{"id": "w.telemetry.1", "ja": "遠隔測定"}], "forms": ["telemetries"], "decks": {"ai": 287}, "ref_ja": "遠隔計測[法](テレメーターによる情報収集)"}
+{"id": "w.buffer", "lemma": "buffer", "pos": "noun", "senses": [{"id": "w.buffer.1", "ja": "緩衝材，バッファ"}], "forms": ["buffers"], "decks": {"ai": 288}, "ref_ja": "(鉄道車両などの衝突の衝撃を弱める)緩衝器 / 間に立って争いや衝突の衝撃を弱める人(物) / 物をみがく人(道具) / …を緩和する,和らげる / …を緩衝液で処理する / ばかな老人 / やつ"}
+{"id": "w.overflow", "lemma": "overflow", "pos": "noun", "senses": [{"id": "w.overflow.1", "ja": "あふれること，超過"}], "forms": ["overflows"], "decks": {"ai": 289}, "ref_ja": "〈川が〉『氾濫(はんらん)する』,〈容器が〉あふれる / 〈中の物・人などが〉(…へ)『あふれ出る』《+『into』(『onto』)+『名』》 / 〈場所が〉(…で)『いっぱいになる』《+『with』+『名』》 / 〈川・水などが〉…からあふれ出る / 〈川・水などが〉…を水浸しにする / 〈U〉〈C〉あふれ出ること氾濫,洪水(こうずい);(物・人数の)超過《+『of』+『名』》 / 〈C〉あふれ"}
+{"id": "w.heap", "lemma": "heap", "pos": "noun", "senses": [{"id": "w.heap.1", "ja": "山積み，ヒープ"}], "forms": ["heaps"], "decks": {"ai": 290}, "ref_ja": "〈C〉(積み重なった物の)『山』,塊,堆積(たいせき) / 《米方》《英語》《a~, heaps》『たくさん』(の…),多数[量](の…)《+『of』+『名』》 / 《複数形で》《副詞的に》《話》非常に,大いに(much) / …を『積み上げる』,蓄積する《+『up』+『名』,+『名』+『up』》 / (…を)…に山と積む《+『名』+『with』+『名』》 / (…に)…を山と積む,山ほど与える《"}
+{"id": "w.orchestrate", "lemma": "orchestrate", "pos": "verb", "senses": [{"id": "w.orchestrate.1", "ja": "取りまとめる，編曲する"}], "forms": ["orchestrates", "orchestrated", "orchestrating"], "decks": {"ai": 291}, "ref_ja": "…をオーケストラ用に作曲(編曲)する / (努力・材料など)を結集する,編成する,整える"}
+{"id": "w.credential", "lemma": "credential", "pos": "noun", "senses": [{"id": "w.credential.1", "ja": "資格，認証情報"}], "forms": ["credentials"], "decks": {"ai": 292}}
+{"id": "w.authentication", "lemma": "authentication", "pos": "noun", "senses": [{"id": "w.authentication.1", "ja": "認証"}], "forms": ["authentications"], "decks": {"ai": 293}, "ref_ja": "証明,立証,確証"}
+{"id": "w.encrypt", "lemma": "encrypt", "pos": "verb", "senses": [{"id": "w.encrypt.1", "ja": "暗号化する"}], "forms": ["encrypts", "encrypted", "encrypting"], "decks": {"ai": 294}}
+{"id": "w.vulnerability", "lemma": "vulnerability", "pos": "noun", "senses": [{"id": "w.vulnerability.1", "ja": "脆弱性，弱さ"}], "forms": ["vulnerabilities"], "decks": {"ai": 295}, "ref_ja": "傷つきやすいこと,(批判・皮肉などに)弱いこと,脆弱性"}
+{"id": "w.sanitize", "lemma": "sanitize", "pos": "verb", "senses": [{"id": "w.sanitize.1", "ja": "消毒する，無害化する"}], "forms": ["sanitizes", "sanitized", "sanitizing"], "decks": {"ai": 296}, "ref_ja": "(清掃・消毒などで)…を衛生的にする,清潔にする"}
+{"id": "w.gateway", "lemma": "gateway", "pos": "noun", "senses": [{"id": "w.gateway.1", "ja": "玄関口，出入り口"}], "forms": ["gateways"], "decks": {"ai": 297}, "ref_ja": "(さく・へいについている門で開閉される)『出入口』;(…への)『入り口』,通路《+『to』+『名』》"}
+{"id": "w.endpoint", "lemma": "endpoint", "pos": "noun", "senses": [{"id": "w.endpoint.1", "ja": "終点，接続先"}], "forms": ["endpoints"], "decks": {"ai": 298}}
+{"id": "w.payload", "lemma": "payload", "pos": "noun", "senses": [{"id": "w.payload.1", "ja": "積載物，データ本体"}], "forms": ["payloads"], "decks": {"ai": 299}, "ref_ja": "有効荷重(船舶・飛行機などの自重と区別して,乗客・貨物など収入の対象となるもの) / (ロケットの)ペイロード(乗員・観測機器などを含めたもの) / (ミサイルなどの)[実戦]弾頭(warhead)"}
+{"id": "w.retry", "lemma": "retry", "pos": "verb", "senses": [{"id": "w.retry.1", "ja": "再試行する，やり直す"}], "forms": ["retries", "retried", "retrying"], "decks": {"ai": 300}}
+{"id": "w.throttle", "lemma": "throttle", "pos": "verb", "senses": [{"id": "w.throttle.1", "ja": "絞る，制限する"}], "forms": ["throttles", "throttled", "throttling"], "decks": {"ai": 301}, "ref_ja": "絞り弁(蒸気・ガスの流れを調節する機械装置) / 絞り(絞り弁を操作するレバーやペダル) / 絞め殺す,…ののどを絞める / (絞り弁で)〈蒸気・ガス〉を調節する / …を抑圧する,制圧する"}
+{"id": "w.quota", "lemma": "quota", "pos": "noun", "senses": [{"id": "w.quota.1", "ja": "割り当て，上限"}], "forms": ["quotas"], "decks": {"ai": 302}, "ref_ja": "(生産・分配などの個個への)割当・分け前; 割当て(額)・移民割当人数"}
+{"id": "w.stakeholder", "lemma": "stakeholder", "pos": "noun", "senses": [{"id": "w.stakeholder.1", "ja": "利害関係者"}], "forms": ["stakeholders"], "decks": {"ai": 303}, "ref_ja": "(勝負がつくまで)賭(かけ)金を預かる人 / 管財人"}
+{"id": "w.deliverable", "lemma": "deliverable", "pos": "noun", "senses": [{"id": "w.deliverable.1", "ja": "成果物"}], "forms": ["deliverables"], "decks": {"ai": 304}}
+{"id": "w.milestone", "lemma": "milestone", "pos": "noun", "senses": [{"id": "w.milestone.1", "ja": "節目，重要な段階"}], "forms": ["milestones"], "decks": {"ai": 305}, "ref_ja": "(次の町までの距離を示すために道ばたに立てられた)里程標 / (歴史・人生での)重大なでき事,重大事件"}
+{"id": "w.roadmap", "lemma": "roadmap", "pos": "noun", "senses": [{"id": "w.roadmap.1", "ja": "工程表，ロードマップ"}], "forms": ["roadmaps"], "decks": {"ai": 306}}
+{"id": "w.backlog", "lemma": "backlog", "pos": "noun", "senses": [{"id": "w.backlog.1", "ja": "未処理の仕事，残務"}], "forms": ["backlogs"], "decks": {"ai": 307}, "ref_ja": "(火持ちをよくするため)炉の奥に置く大きなまき / (…の)未処理の仕事の山,残務,手持ち《+『of』+『名』》"}
+{"id": "w.prioritize", "lemma": "prioritize", "pos": "verb", "senses": [{"id": "w.prioritize.1", "ja": "優先順位をつける"}], "forms": ["prioritizes", "prioritized", "prioritizing"], "decks": {"ai": 308}}
+{"id": "w.prototype", "lemma": "prototype", "pos": "noun", "senses": [{"id": "w.prototype.1", "ja": "試作品，原型"}], "forms": ["prototypes"], "decks": {"ai": 309}, "ref_ja": "(…の)原型;典型,模範《+『of』+『名』》"}
+{"id": "w.usability", "lemma": "usability", "pos": "noun", "senses": [{"id": "w.usability.1", "ja": "使いやすさ"}], "forms": ["usabilities"], "decks": {"ai": 310}}
+{"id": "w.accessibility", "lemma": "accessibility", "pos": "noun", "senses": [{"id": "w.accessibility.1", "ja": "利用しやすさ，アクセシビリティ"}], "forms": ["accessibilities"], "decks": {"ai": 311}, "ref_ja": "近づきやすさ,到達可能性 / (高齢者・障害者に対する)利用しやすさ,アクセシビリティ / (まれに)影響を受けやすいこと,感受性"}
+{"id": "w.localization", "lemma": "localization", "pos": "noun", "senses": [{"id": "w.localization.1", "ja": "現地化，位置特定"}], "forms": ["localizations"], "decks": {"ai": 312}, "ref_ja": "局限;地方色を与えること"}
+{"id": "w.contributor", "lemma": "contributor", "pos": "noun", "senses": [{"id": "w.contributor.1", "ja": "貢献者，寄稿者"}], "forms": ["contributors"], "decks": {"ai": 313}, "ref_ja": "(…への)寄付者《+『to』+『名』(do『ing』)》 / (…への)貢献者,寄与者;一助,一因《+『to』+『名』(do『ing』)》 / (雑誌・新聞などへの)寄稿家《+『to』+『名』》"}
+{"id": "w.maintainer", "lemma": "maintainer", "pos": "noun", "senses": [{"id": "w.maintainer.1", "ja": "保守担当者，管理者"}], "forms": ["maintainers"], "decks": {"ai": 314}}
+{"id": "w.readability", "lemma": "readability", "pos": "noun", "senses": [{"id": "w.readability.1", "ja": "読みやすさ"}], "forms": ["readabilities"], "decks": {"ai": 315}, "ref_ja": "読みやすさ;おもしろく読めること / 判読できること"}
+{"id": "w.boilerplate", "lemma": "boilerplate", "pos": "noun", "senses": [{"id": "w.boilerplate.1", "ja": "定型文，決まり文句"}], "forms": ["boilerplates"], "decks": {"ai": 316}}
+{"id": "w.abstraction", "lemma": "abstraction", "pos": "noun", "senses": [{"id": "w.abstraction.1", "ja": "抽象化，抽象概念"}], "forms": ["abstractions"], "decks": {"ai": 317}, "ref_ja": "〈U〉抽象[作用] / 〈C〉抽象的概念 / 〈U〉(化学的な)抽出[作用] / 〈U〉放心[状態] / 〈C〉抽象美術の作品"}
+{"id": "w.encapsulation", "lemma": "encapsulation", "pos": "noun", "senses": [{"id": "w.encapsulation.1", "ja": "カプセル化，要約"}], "forms": ["encapsulations"], "decks": {"ai": 318}}
+{"id": "w.inheritance", "lemma": "inheritance", "pos": "noun", "senses": [{"id": "w.inheritance.1", "ja": "相続，継承"}], "forms": ["inheritances"], "decks": {"ai": 319}, "ref_ja": "〈U〉『相続』,継承 / 〈C〉『遺産』,相続財産 / 〈C〉(両親・前任者・前代などから)受け継いだもの"}
+{"id": "w.polymorphism", "lemma": "polymorphism", "pos": "noun", "senses": [{"id": "w.polymorphism.1", "ja": "多形性，多態性"}], "forms": ["polymorphisms"], "decks": {"ai": 320}}
+{"id": "w.immutable", "lemma": "immutable", "pos": "adj", "senses": [{"id": "w.immutable.1", "ja": "変更できない"}], "decks": {"ai": 321}, "ref_ja": "(法則などが)不変の,不易の"}
+{"id": "w.handler", "lemma": "handler", "pos": "noun", "senses": [{"id": "w.handler.1", "ja": "扱う人，処理する仕組み"}], "forms": ["handlers"], "decks": {"ai": 322}, "ref_ja": "(人・物を)扱う人 / 犬(馬など)を品評会に出す人 / (ボクシングの)介添え人"}
+{"id": "w.fallback", "lemma": "fallback", "pos": "noun", "senses": [{"id": "w.fallback.1", "ja": "代替手段，予備"}], "forms": ["fallbacks"], "decks": {"ai": 323}}
+{"id": "w.override", "lemma": "override", "pos": "verb", "senses": [{"id": "w.override.1", "ja": "覆す，優先する"}], "forms": ["overrides", "overrode", "overridden", "overriding"], "decks": {"ai": 324}, "ref_ja": "…を圧倒する,に優先する,取って代わる / 〈人の意見,決定など〉を踏みにじる,無視する,無効にする"}
+{"id": "w.wrapper", "lemma": "wrapper", "pos": "noun", "senses": [{"id": "w.wrapper.1", "ja": "包装，ラッパー"}], "forms": ["wrappers"], "decks": {"ai": 325}, "ref_ja": "包むもの,包み紙 / 包装する人 / 本のカバー / (新聞・雑誌の)帯封 / (婦人用)化粧着,部屋着"}
+{"id": "w.executable", "lemma": "executable", "pos": "adj", "senses": [{"id": "w.executable.1", "ja": "実行可能な"}], "decks": {"ai": 326}}
+{"id": "w.sandbox", "lemma": "sandbox", "pos": "noun", "senses": [{"id": "w.sandbox.1", "ja": "砂場，隔離された実行環境"}], "forms": ["sandboxes"], "decks": {"ai": 327}, "ref_ja": "砂箱(中に入って遊べる比較的広い砂場)"}
+{"id": "w.automation", "lemma": "automation", "pos": "noun", "senses": [{"id": "w.automation.1", "ja": "自動化"}], "forms": ["automations"], "decks": {"ai": 328}, "ref_ja": "オートメーション,自動操作"}
+{"id": "w.verbose", "lemma": "verbose", "pos": "adj", "senses": [{"id": "w.verbose.1", "ja": "言葉数の多い，冗長な"}], "decks": {"ai": 329}, "ref_ja": "(人・表現が)言葉数の多すぎる,くどい,冗長な"}
+{"id": "w.extensible", "lemma": "extensible", "pos": "adj", "senses": [{"id": "w.extensible.1", "ja": "拡張可能な"}], "decks": {"ai": 330}}
+{"id": "w.portability", "lemma": "portability", "pos": "noun", "senses": [{"id": "w.portability.1", "ja": "持ち運びやすさ，移植性"}], "forms": ["portabilities"], "decks": {"ai": 331}, "ref_ja": "持ち運び(携帯)のできること,軽便さ"}
+{"id": "w.interoperability", "lemma": "interoperability", "pos": "noun", "senses": [{"id": "w.interoperability.1", "ja": "相互運用性"}], "forms": ["interoperabilities"], "decks": {"ai": 332}}
+{"id": "w.compliant", "lemma": "compliant", "pos": "adj", "senses": [{"id": "w.compliant.1", "ja": "準拠した，従順な"}], "decks": {"ai": 333}, "ref_ja": "従順な,素直な"}
+{"id": "w.anonymize", "lemma": "anonymize", "pos": "verb", "senses": [{"id": "w.anonymize.1", "ja": "匿名化する"}], "forms": ["anonymizes", "anonymized", "anonymizing"], "decks": {"ai": 334}}
+{"id": "w.triage", "lemma": "triage", "pos": "noun", "senses": [{"id": "w.triage.1", "ja": "優先順位付け，トリアージ"}], "forms": ["triages"], "decks": {"ai": 335}, "ref_ja": "(商品を)選別すること / (戦場で行う重傷者の)選別"}
+{"id": "w.bandwidth", "lemma": "bandwidth", "pos": "noun", "senses": [{"id": "w.bandwidth.1", "ja": "帯域幅，処理能力"}], "forms": ["bandwidths"], "decks": {"ai": 336}}
+{"id": "w.disclaimer", "lemma": "disclaimer", "pos": "noun", "senses": [{"id": "w.disclaimer.1", "ja": "免責事項"}], "forms": ["disclaimers"], "decks": {"ai": 337}, "ref_ja": "〈C〉免責事項 / 否認声明 / 放棄声明"}
+{"id": "w.rationale", "lemma": "rationale", "pos": "noun", "senses": [{"id": "w.rationale.1", "ja": "判断の根拠"}], "forms": ["rationales"], "decks": {"ai": 338}, "ref_ja": "理由の説明 / (ある物・事の)論理的根拠;原理"}
+{"id": "w.hyperparameter", "lemma": "hyperparameter", "pos": "noun", "senses": [{"id": "w.hyperparameter.1", "ja": "超母数"}], "forms": ["hyperparameters"], "decks": {"ai": 339}}
+{"id": "w.revert", "lemma": "revert", "pos": "verb", "senses": [{"id": "w.revert.1", "ja": "元の状態に復元する"}], "forms": ["reverts", "reverted", "reverting"], "decks": {"ai": 340}, "ref_ja": "(元の状態・話題・習慣などへ)戻る,逆戻りする《+『to』+『名』(doing)》 / 〈生物が〉先祖返りする / 〈財産・権利などが〉(前の所有者などに)復帰する《+『to』+『名』》"}
+{"id": "w.seminal", "lemma": "seminal", "pos": "adj", "senses": [{"id": "w.seminal.1", "ja": "先駆的な"}], "decks": {"ai": 341}, "ref_ja": "独創的な,将来性のある / (比較変化なし)精液の"}
+{"id": "w.cross-validation", "lemma": "cross-validation", "pos": "noun", "senses": [{"id": "w.cross-validation.1", "ja": "交差検証"}], "forms": ["cross-validations"], "decks": {"ai": 342}}
+{"id": "w.rollout", "lemma": "rollout", "pos": "noun", "senses": [{"id": "w.rollout.1", "ja": "新機能の展開"}], "forms": ["rollouts"], "decks": {"ai": 343}}
+{"id": "w.conflate", "lemma": "conflate", "pos": "verb", "senses": [{"id": "w.conflate.1", "ja": "混同する"}], "forms": ["conflates", "conflated", "conflating"], "decks": {"ai": 344}, "ref_ja": "〈写本の異文〉を合成する / 異本をまとめる"}
+{"id": "w.backpropagation", "lemma": "backpropagation", "pos": "noun", "senses": [{"id": "w.backpropagation.1", "ja": "誤差逆伝播"}], "forms": ["backpropagations"], "decks": {"ai": 345}}
+{"id": "w.timeout", "lemma": "timeout", "pos": "noun", "senses": [{"id": "w.timeout.1", "ja": "時間切れ"}], "forms": ["timeouts"], "decks": {"ai": 346}, "ref_ja": "タイム[アウト](試合の一時中止);休憩"}
+{"id": "w.warrant", "lemma": "warrant", "pos": "verb", "senses": [{"id": "w.warrant.1", "ja": "正当化する"}], "forms": ["warrants", "warranted", "warranting"], "decks": {"ai": 347}, "ref_ja": "〈C〉(逮捕・差し押さえなどの)『令状』《+for+名》 / 〈U〉(…の)『正当な理由』,権限《+for+名(doing)》 / 〈C〉『保証[となるもの]』,保証人,担保物件 / …を『認可する』,公式に認める / 〈行為など〉を正当化する / 〈品物・品質など〉を『保証する』,確約する(guarantee) / 《話》…を確信(断言)する;断じて請け合う"}
+{"id": "w.gradient_descent", "lemma": "gradient descent", "pos": "phrase", "senses": [{"id": "w.gradient_descent.1", "ja": "勾配降下法"}], "decks": {"ai": 348}}
+{"id": "w.escalate", "lemma": "escalate", "pos": "verb", "senses": [{"id": "w.escalate.1", "ja": "上位担当者に連絡する"}], "forms": ["escalates", "escalated", "escalating"], "decks": {"ai": 349}, "ref_ja": "…を段階的に増す(強める,拡大する) / 段階的に増す(強まる,拡大する)"}
+{"id": "w.counterexample", "lemma": "counterexample", "pos": "noun", "senses": [{"id": "w.counterexample.1", "ja": "反例"}], "forms": ["counterexamples"], "decks": {"ai": 350}}
+{"id": "w.cross-entropy", "lemma": "cross-entropy", "pos": "noun", "senses": [{"id": "w.cross-entropy.1", "ja": "交差エントロピー"}], "forms": ["cross-entropies"], "decks": {"ai": 351}}
+{"id": "w.observability", "lemma": "observability", "pos": "noun", "senses": [{"id": "w.observability.1", "ja": "可観測性"}], "decks": {"ai": 352}}
+{"id": "w.contingent", "lemma": "contingent", "pos": "adj", "senses": [{"id": "w.contingent.1", "ja": "条件次第の"}], "decks": {"ai": 353}, "ref_ja": "起こるかもしれない,不測の;(…に)起こり得る《+『to』+『名』》 / 《補語にのみ用いて》(他の条件などに)依存する,…次第の《+『on』(『upon』)+『名』》 / 《集合的に》《《米》単数扱い,《英》単数・複数扱い》派遣団,代表団 / 分遣隊(艦隊)"}
+{"id": "w.tensor", "lemma": "tensor", "pos": "noun", "senses": [{"id": "w.tensor.1", "ja": "多次元配列"}], "forms": ["tensors"], "decks": {"ai": 354}}
+{"id": "w.revoke", "lemma": "revoke", "pos": "verb", "senses": [{"id": "w.revoke.1", "ja": "権限を無効化する"}], "forms": ["revokes", "revoked", "revoking"], "decks": {"ai": 355}, "ref_ja": "〈命令・約束など〉を取り消す,廃止する,無効にする"}
+{"id": "w.insofar_as", "lemma": "insofar as", "pos": "phrase", "senses": [{"id": "w.insofar_as.1", "ja": "～する限り"}], "decks": {"ai": 356}}
+{"id": "w.tokenization", "lemma": "tokenization", "pos": "noun", "senses": [{"id": "w.tokenization.1", "ja": "字句分割"}], "forms": ["tokenizations"], "decks": {"ai": 357}}
+{"id": "w.codebase", "lemma": "codebase", "pos": "noun", "senses": [{"id": "w.codebase.1", "ja": "ソースコード全体"}], "forms": ["codebases"], "decks": {"ai": 358}}
+{"id": "w.underpin", "lemma": "underpin", "pos": "verb", "senses": [{"id": "w.underpin.1", "ja": "根拠を提供する"}], "forms": ["underpins", "underpined", "underpining"], "decks": {"ai": 359}, "ref_ja": "(支柱・けたなどで)…を下から支える,に基礎(根拠)を与える《+名+with(by)+名》"}
+{"id": "w.maximum_likelihood", "lemma": "maximum likelihood", "pos": "phrase", "senses": [{"id": "w.maximum_likelihood.1", "ja": "最尤，最大尤度"}], "decks": {"ai": 360}}
+{"id": "w.queue", "lemma": "queue", "pos": "noun", "senses": [{"id": "w.queue.1", "ja": "処理待ちの列"}], "forms": ["queues"], "decks": {"ai": 361}, "ref_ja": "(昔男性が後頭部から編んで下げた)弁髪 / 《おもに英》(順番を待っている人・乗り物の)列 / 〈人が〉(乗物などを)列を作って待つ《+『up for』+『名』》"}
+{"id": "w.in_light_of", "lemma": "in light of", "pos": "phrase", "senses": [{"id": "w.in_light_of.1", "ja": "～を踏まえて"}], "decks": {"ai": 362}}
+{"id": "w.confidence_interval", "lemma": "confidence interval", "pos": "phrase", "senses": [{"id": "w.confidence_interval.1", "ja": "信頼区間"}], "decks": {"ai": 363}}
+{"id": "w.ingest", "lemma": "ingest", "pos": "verb", "senses": [{"id": "w.ingest.1", "ja": "データを取り込み処理する"}], "forms": ["ingests", "ingested", "ingesting"], "decks": {"ai": 364}, "ref_ja": "〈食物〉を摂取する"}
+{"id": "w.refine", "lemma": "refine", "pos": "verb", "senses": [{"id": "w.refine.1", "ja": "精緻化する"}], "forms": ["refines", "refined", "refining"], "decks": {"ai": 365}, "ref_ja": "…を『精製する』,精錬する / 〈言葉・態度など〉を『洗練する』,上品にする,優雅にする"}
+{"id": "w.logit", "lemma": "logit", "pos": "noun", "senses": [{"id": "w.logit.1", "ja": "対数オッズ，未正規化値"}], "forms": ["logits"], "decks": {"ai": 366}}
+{"id": "w.metadata", "lemma": "metadata", "pos": "noun", "senses": [{"id": "w.metadata.1", "ja": "データの付帯情報"}], "decks": {"ai": 367}}
+{"id": "w.reconcile", "lemma": "reconcile", "pos": "verb", "senses": [{"id": "w.reconcile.1", "ja": "不整合を解消する"}], "forms": ["reconciles", "reconciled", "reconciling"], "decks": {"ai": 368}, "ref_ja": "(…と)…を『和解させる』《+『名』+『with』+『名』》 / 《受動態で》(…に)〈人・自分〉を甘んじさせる《+『to』+『名』(do『ing』)》 / 〈不一致・紛争など〉を解決する,調停する / (…と)…を調和(一致)させる《+『名』+『with』+『名』》"}
+{"id": "w.convex", "lemma": "convex", "pos": "adj", "senses": [{"id": "w.convex.1", "ja": "凸な"}], "decks": {"ai": 369}, "ref_ja": "凸(とつ)状の凸面の / 凸面[体]"}
+{"id": "w.batch", "lemma": "batch", "pos": "noun", "senses": [{"id": "w.batch.1", "ja": "一括処理の単位"}], "forms": ["batches"], "decks": {"ai": 370}, "ref_ja": "(パンなどの)一焼き分《+『of』+『名』》 / (…の)1度分の[の分量]《+『of』+『名』》 / 《話》(…の)束;群,組《+『of』+『名』》"}
+{"id": "w.covariate", "lemma": "covariate", "pos": "noun", "senses": [{"id": "w.covariate.1", "ja": "共変量"}], "forms": ["covariates"], "decks": {"ai": 371}}
+{"id": "w.distribution_shift", "lemma": "distribution shift", "pos": "phrase", "senses": [{"id": "w.distribution_shift.1", "ja": "分布のずれ"}], "decks": {"ai": 372}}
+{"id": "w.redact", "lemma": "redact", "pos": "verb", "senses": [{"id": "w.redact.1", "ja": "機密部分を伏字にする"}], "forms": ["redacts", "redacted", "redacting"], "decks": {"ai": 373}, "ref_ja": "〈布告など〉を作成する / …を編集する;…を校正(改訂)する"}
+{"id": "w.by_contrast", "lemma": "by contrast", "pos": "phrase", "senses": [{"id": "w.by_contrast.1", "ja": "対照的に"}], "decks": {"ai": 374}}
+{"id": "w.eigenvector", "lemma": "eigenvector", "pos": "noun", "senses": [{"id": "w.eigenvector.1", "ja": "固有ベクトル"}], "forms": ["eigenvectors"], "decks": {"ai": 375}}
+{"id": "w.overwrite", "lemma": "overwrite", "pos": "verb", "senses": [{"id": "w.overwrite.1", "ja": "上書きする"}], "forms": ["overwrites", "overwrote", "overwritten", "overwriting"], "decks": {"ai": 376}}
+{"id": "w.disparate", "lemma": "disparate", "pos": "adj", "senses": [{"id": "w.disparate.1", "ja": "大きく異質な"}], "decks": {"ai": 377}, "ref_ja": "本質的に異なる,異種の"}
+{"id": "w.dropout", "lemma": "dropout", "pos": "noun", "senses": [{"id": "w.dropout.1", "ja": "ユニットの無作為無効化"}], "forms": ["dropouts"], "decks": {"ai": 378}, "ref_ja": "(世間一般とは別の生き方を求める)脱落者 / 中途退学者 / (ラグビーで)ドロップアウト"}
+{"id": "w.firewall", "lemma": "firewall", "pos": "noun", "senses": [{"id": "w.firewall.1", "ja": "通信を選別する防壁"}], "forms": ["firewalls"], "decks": {"ai": 379}}
+{"id": "w.efficacy", "lemma": "efficacy", "pos": "noun", "senses": [{"id": "w.efficacy.1", "ja": "有効性"}], "forms": ["efficacies"], "decks": {"ai": 380}, "ref_ja": "(…に対する,における)効きめ,効力《+『against』(『in』)+『名』》"}
+{"id": "w.beam_search", "lemma": "beam search", "pos": "phrase", "senses": [{"id": "w.beam_search.1", "ja": "幅制限付き探索"}], "decks": {"ai": 381}}
+{"id": "w.malware", "lemma": "malware", "pos": "noun", "senses": [{"id": "w.malware.1", "ja": "悪意のあるソフト"}], "decks": {"ai": 382}}
+{"id": "w.postulate", "lemma": "postulate", "pos": "verb", "senses": [{"id": "w.postulate.1", "ja": "仮定する"}], "forms": ["postulates", "postulated", "postulating"], "decks": {"ai": 383}, "ref_ja": "(自明のこととして)…を仮定する;…だと仮定する《+『that節』》 / (推論の基礎となる)仮説,仮定;(数学の)公理"}
+{"id": "w.scalar", "lemma": "scalar", "pos": "noun", "senses": [{"id": "w.scalar.1", "ja": "単一の数値"}], "forms": ["scalars"], "decks": {"ai": 384}, "ref_ja": "段階状の,はしご状の / (数学で)スカラーの / スカラー(空間・平面上の関数) / スカラー量(温度・時間など目盛り上の単位で表される量)"}
+{"id": "w.cadence", "lemma": "cadence", "pos": "noun", "senses": [{"id": "w.cadence.1", "ja": "実施の周期"}], "forms": ["cadences"], "decks": {"ai": 385}, "ref_ja": "(音の)律動(rhythm),(詩の)韻律 / (律動的な動きを持っている)拍子,速さ / (会話の文の最後につける)抑揚 / カデンツ(楽曲・楽章・楽句などを終結させる一連の音または和音)"}
+{"id": "w.encompass", "lemma": "encompass", "pos": "verb", "senses": [{"id": "w.encompass.1", "ja": "包含する"}], "forms": ["encompasses", "encompassed", "encompassing"], "decks": {"ai": 386}, "ref_ja": "(…で)…を取り囲む;取り巻く(surround)《+『名』+『with』(『by』)+『名』》 / …を包み込む,包含する(include)"}
+{"id": "w.value_function", "lemma": "value function", "pos": "phrase", "senses": [{"id": "w.value_function.1", "ja": "価値関数"}], "decks": {"ai": 387}}
+{"id": "w.retrospective", "lemma": "retrospective", "pos": "noun", "senses": [{"id": "w.retrospective.1", "ja": "振り返り会"}], "forms": ["retrospectives"], "decks": {"ai": 388}, "ref_ja": "回顧的な,回想の / (法律などが)遡及(そきゅう)して効力を有する"}
+{"id": "w.putative", "lemma": "putative", "pos": "adj", "senses": [{"id": "w.putative.1", "ja": "推定上の"}], "decks": {"ai": 389}, "ref_ja": "推定[上]の;うわさに伝わる"}
+{"id": "w.optical_flow", "lemma": "optical flow", "pos": "phrase", "senses": [{"id": "w.optical_flow.1", "ja": "画像上の動き場"}], "decks": {"ai": 390}}
+{"id": "w.runbook", "lemma": "runbook", "pos": "noun", "senses": [{"id": "w.runbook.1", "ja": "運用手順書"}], "forms": ["runbooks"], "decks": {"ai": 391}}
+{"id": "w.on_par_with", "lemma": "on par with", "pos": "phrase", "senses": [{"id": "w.on_par_with.1", "ja": "～と同等の"}], "decks": {"ai": 392}}
+{"id": "w.quantile", "lemma": "quantile", "pos": "noun", "senses": [{"id": "w.quantile.1", "ja": "分位点"}], "forms": ["quantiles"], "decks": {"ai": 393}}
+{"id": "w.flaky", "lemma": "flaky", "pos": "adj", "senses": [{"id": "w.flaky.1", "ja": "結果が不安定な"}], "decks": {"ai": 394}, "ref_ja": "薄片[状]の;薄片から成る / 薄くはがれる"}
+{"id": "w.irrespective_of", "lemma": "irrespective of", "pos": "phrase", "senses": [{"id": "w.irrespective_of.1", "ja": "～にかかわらず"}], "decks": {"ai": 395}}
+{"id": "w.factorization", "lemma": "factorization", "pos": "noun", "senses": [{"id": "w.factorization.1", "ja": "因子分解，因数分解"}], "forms": ["factorizations"], "decks": {"ai": 396}}
+{"id": "w.token", "lemma": "token", "pos": "noun", "senses": [{"id": "w.token.1", "ja": "認証用の文字列"}], "forms": ["tokens"], "decks": {"ai": 397}, "ref_ja": "(…の)『しるし』,象徴《+of+名》 / (…の)『記念品』,形見《+of+名》 / (また token coin)代用硬貨(バスや地下鉄などで切符の代りに用いられるもの) / 名(形)ばかりの,ほんのわずかの"}
+{"id": "w.ill-posed", "lemma": "ill-posed", "pos": "adj", "senses": [{"id": "w.ill-posed.1", "ja": "設定が不適切な"}], "decks": {"ai": 398}}
+{"id": "w.affine", "lemma": "affine", "pos": "adj", "senses": [{"id": "w.affine.1", "ja": "線形変換と平行移動の"}], "decks": {"ai": 399}}
+{"id": "w.canary", "lemma": "canary", "pos": "noun", "senses": [{"id": "w.canary.1", "ja": "先行展開の対象"}], "forms": ["canaries"], "decks": {"ai": 400}, "ref_ja": "〈C〉『カナリア』 / (また 『canary yellow』)〈U〉カナリア色,淡黄色 / (また 『canary wine』)〈U〉カナリア諸島産ぶどう酒 / カナリア色の"}
+{"id": "w.ascribe", "lemma": "ascribe", "pos": "verb", "senses": [{"id": "w.ascribe.1", "ja": "～に起因するとする"}], "forms": ["ascribes", "ascribed", "ascribing"], "decks": {"ai": 401}, "ref_ja": "《『ascribe』+『名』+『to』+『名』》〈物・事〉を(…の)せいにする,(…に)…が基づいていると考える"}
+{"id": "w.transpose", "lemma": "transpose", "pos": "verb", "senses": [{"id": "w.transpose.1", "ja": "転置する"}], "forms": ["transposes", "transposed", "transposing"], "decks": {"ai": 402}, "ref_ja": "〈位置・順序など〉を逆にする,置き換える,移す / (楽曲で)…を移調する / (等式で)…を移項する"}
+{"id": "w.backfill", "lemma": "backfill", "pos": "verb", "senses": [{"id": "w.backfill.1", "ja": "過去データを補完する"}], "forms": ["backfills", "backfilled", "backfilling"], "decks": {"ai": 403}}
+{"id": "w.stipulate", "lemma": "stipulate", "pos": "verb", "senses": [{"id": "w.stipulate.1", "ja": "条件を明示する"}], "forms": ["stipulates", "stipulated", "stipulating"], "decks": {"ai": 404}, "ref_ja": "(契約の条件として)…を規定する,明記する"}
+{"id": "w.sigmoid", "lemma": "sigmoid", "pos": "noun", "senses": [{"id": "w.sigmoid.1", "ja": "Ｓ字形関数"}], "forms": ["sigmoids"], "decks": {"ai": 405}}
+{"id": "w.quarantine", "lemma": "quarantine", "pos": "verb", "senses": [{"id": "w.quarantine.1", "ja": "隔離する"}], "forms": ["quarantines", "quarantined", "quarantining"], "decks": {"ai": 406}, "ref_ja": "(伝染病予防のための人・動物・船・積み荷などの)隔離 / 〈U〉隔離(検疫)期間 / 〈C〉隔離所,検疫所;停船港 / 〈U〉(一般に)強制的隔離 / 〈伝染病患者など〉を隔離(検疫)する"}
+{"id": "w.elicit", "lemma": "elicit", "pos": "verb", "senses": [{"id": "w.elicit.1", "ja": "反応を誘発する"}], "forms": ["elicits", "elicited", "eliciting"], "decks": {"ai": 407}, "ref_ja": "(…から)〈事・動作など〉を引き出す,誘い出す《+『名』+『from』+『名』》"}
+{"id": "w.at_odds_with", "lemma": "at odds with", "pos": "phrase", "senses": [{"id": "w.at_odds_with.1", "ja": "～と矛盾して"}], "decks": {"ai": 408}}
+{"id": "w.occlusion", "lemma": "occlusion", "pos": "noun", "senses": [{"id": "w.occlusion.1", "ja": "遮蔽"}], "forms": ["occlusions"], "decks": {"ai": 409}}
+{"id": "w.ephemeral", "lemma": "ephemeral", "pos": "adj", "senses": [{"id": "w.ephemeral.1", "ja": "短命な"}], "decks": {"ai": 410}, "ref_ja": "(昆虫・草などが)1日限りの / 短命の,はかない,つかの間の"}
+{"id": "w.enumerate", "lemma": "enumerate", "pos": "verb", "senses": [{"id": "w.enumerate.1", "ja": "列挙する"}], "forms": ["enumerates", "enumerated", "enumerating"], "decks": {"ai": 411}, "ref_ja": "…を列挙する;…を数え上げる"}
+{"id": "w.multivariate", "lemma": "multivariate", "pos": "adj", "senses": [{"id": "w.multivariate.1", "ja": "多変量の"}], "decks": {"ai": 412}}
+{"id": "w.stale", "lemma": "stale", "pos": "adj", "senses": [{"id": "w.stale.1", "ja": "古い状態の"}], "decks": {"ai": 413}, "ref_ja": "(食物などが)『新鮮でない』,腐り始めた;(酒などが)気の抜けた;(空気などが)むっとする / 新鮮さを失った,古くさい,陳腐な / (過老・退屈などで)生気がない,頭のぼんやりした,(練習不足などで)調子をくずした / 古くさくなる,気が抜ける;陳腐になる"}
+{"id": "w.normative", "lemma": "normative", "pos": "adj", "senses": [{"id": "w.normative.1", "ja": "規範的な"}], "decks": {"ai": 414}, "ref_ja": "標準[通り]の,規範的な"}
+{"id": "w.permutation", "lemma": "permutation", "pos": "noun", "senses": [{"id": "w.permutation.1", "ja": "順列，置換"}], "forms": ["permutations"], "decks": {"ai": 415}, "ref_ja": "並べ変えること,順序を変えること / (数学で)順列,置換"}
+{"id": "w.contention", "lemma": "contention", "pos": "noun", "senses": [{"id": "w.contention.1", "ja": "資源の取り合い"}], "forms": ["contentions"], "decks": {"ai": 416}, "ref_ja": "競争; 論争; 論(争)点, 主張; 【コンピュータ】(通信の)競合, コンテンション〈C〉(論争における)言い分"}
+{"id": "w.substantive", "lemma": "substantive", "pos": "adj", "senses": [{"id": "w.substantive.1", "ja": "実質的な"}], "decks": {"ai": 417}, "ref_ja": "名詞;名詞相当語句 / 名詞[相当語句]に用いられた / (動詞が)存在を示す / 現実の,実際の / 独立の,自立の"}
+{"id": "w.diagonal", "lemma": "diagonal", "pos": "adj", "senses": [{"id": "w.diagonal.1", "ja": "対角の"}], "decks": {"ai": 418}, "ref_ja": "対角線の,対角面の / 斜めの;斜め模様の / 対角線,対角面 / 斜線 / 斜め模様"}
+{"id": "w.governance", "lemma": "governance", "pos": "noun", "senses": [{"id": "w.governance.1", "ja": "組織の統治"}], "decks": {"ai": 419}, "ref_ja": "支配(統治)すること / 支配(統治)されている状態"}
+{"id": "w.exogenous", "lemma": "exogenous", "pos": "adj", "senses": [{"id": "w.exogenous.1", "ja": "外生的な"}], "decks": {"ai": 420}, "ref_ja": "(植物の生長が)外生の(木部年輪が外方へ追加されて生長すること) / 外因性の"}
+{"id": "w.determinant", "lemma": "determinant", "pos": "noun", "senses": [{"id": "w.determinant.1", "ja": "行列式"}], "forms": ["determinants"], "decks": {"ai": 421}, "ref_ja": "決定要素 / 決定力のある"}
+{"id": "w.prerequisite", "lemma": "prerequisite", "pos": "noun", "senses": [{"id": "w.prerequisite.1", "ja": "前提条件"}], "forms": ["prerequisites"], "decks": {"ai": 422}, "ref_ja": "必須の,あらかじめ必要な,条件として必要な;(…に)必須の《+『for』(『to』)+『名』》 / (…の)前提条件,前もって必要なもの《+『for』(『to』,『of』)+『名』(do『ing』)》"}
+{"id": "w.cosine", "lemma": "cosine", "pos": "noun", "senses": [{"id": "w.cosine.1", "ja": "余弦"}], "forms": ["cosines"], "decks": {"ai": 423}, "ref_ja": "コサイン,余弦"}
+{"id": "w.sprint", "lemma": "sprint", "pos": "noun", "senses": [{"id": "w.sprint.1", "ja": "短期の開発サイクル"}], "forms": ["sprints"], "decks": {"ai": 424}, "ref_ja": "短距離競走 / (ゴール前などの)全力疾走 / (短距離を)全速力で走る(こぐ)"}
+{"id": "w.falsifiable", "lemma": "falsifiable", "pos": "adj", "senses": [{"id": "w.falsifiable.1", "ja": "反証可能な"}], "decks": {"ai": 425}}
+{"id": "w.binomial", "lemma": "binomial", "pos": "adj", "senses": [{"id": "w.binomial.1", "ja": "二項の"}], "decks": {"ai": 426}, "ref_ja": "二項式の / 二名範による(動・植物を属名・種名の2つの名前によって分ける) / 〈C〉二項式 / 〈U〉(動・植物の分類の)二名範"}
+{"id": "w.technical_debt", "lemma": "technical debt", "pos": "phrase", "senses": [{"id": "w.technical_debt.1", "ja": "技術的負債"}], "decks": {"ai": 427}}
+{"id": "w.markedly", "lemma": "markedly", "pos": "adv", "senses": [{"id": "w.markedly.1", "ja": "顕著に"}], "decks": {"ai": 428}, "ref_ja": "著しく,きわだって,明瞭に"}
+{"id": "w.quadratic", "lemma": "quadratic", "pos": "adj", "senses": [{"id": "w.quadratic.1", "ja": "二次の"}], "decks": {"ai": 429}, "ref_ja": "(代数で)二次の"}
+{"id": "w.dataset", "lemma": "dataset", "pos": "noun", "senses": [{"id": "w.dataset.1", "ja": "データ集合"}], "forms": ["datasets"], "decks": {"ai": 430}}
+{"id": "w.disproportionately", "lemma": "disproportionately", "pos": "adv", "senses": [{"id": "w.disproportionately.1", "ja": "不釣り合いに"}], "decks": {"ai": 431}}
+{"id": "w.nonparametric", "lemma": "nonparametric", "pos": "adj", "senses": [{"id": "w.nonparametric.1", "ja": "非母数の"}], "decks": {"ai": 432}}
+{"id": "w.on-call", "lemma": "on-call", "pos": "adj", "senses": [{"id": "w.on-call.1", "ja": "緊急対応当番の"}], "decks": {"ai": 433}}
+{"id": "w.in_line_with", "lemma": "in line with", "pos": "phrase", "senses": [{"id": "w.in_line_with.1", "ja": "～と一致して"}], "decks": {"ai": 434}}
+{"id": "w.centroid", "lemma": "centroid", "pos": "noun", "senses": [{"id": "w.centroid.1", "ja": "重心"}], "forms": ["centroids"], "decks": {"ai": 435}}
+{"id": "w.jitter", "lemma": "jitter", "pos": "noun", "senses": [{"id": "w.jitter.1", "ja": "遅延のばらつき"}], "decks": {"ai": 436}, "ref_ja": "(…についての)神経過敏《+『about』+『名』》 / いらいらする"}
+{"id": "w.by_virtue_of", "lemma": "by virtue of", "pos": "phrase", "senses": [{"id": "w.by_virtue_of.1", "ja": "～によって"}], "decks": {"ai": 437}}
+{"id": "w.histogram", "lemma": "histogram", "pos": "noun", "senses": [{"id": "w.histogram.1", "ja": "度数分布図"}], "forms": ["histograms"], "decks": {"ai": 438}, "ref_ja": "(統計の)度数分布図,柱状図表"}
+{"id": "w.evict", "lemma": "evict", "pos": "verb", "senses": [{"id": "w.evict.1", "ja": "キャッシュから除去する"}], "forms": ["evicts", "evicted", "evicting"], "decks": {"ai": 439}, "ref_ja": "(法律の力で)(家・土地などから)〈人〉を立ち退かせる《+『名』+『from』+『名』》"}
+{"id": "w.offset", "lemma": "offset", "pos": "verb", "senses": [{"id": "w.offset.1", "ja": "相殺する"}], "forms": ["offsets", "offsetting"], "decks": {"ai": 440}, "ref_ja": "(…を)相殺(そうさい)するもの,(…の)埋め合わせ《+『to』(『for』)+『名』》 / (地面に近い幹から出る)側枝,横枝 / =offset printing / …を埋め合わせる,相殺する / …をオフセット印刷する"}
+{"id": "w.median", "lemma": "median", "pos": "noun", "senses": [{"id": "w.median.1", "ja": "中央値"}], "forms": ["medians"], "decks": {"ai": 441}, "ref_ja": "中央の,中間の / 中間数の,中央値の / (統計・数学で)中間数,中央値;中点"}
+{"id": "w.stub", "lemma": "stub", "pos": "noun", "senses": [{"id": "w.stub.1", "ja": "固定応答の仮実装"}], "forms": ["stubs"], "decks": {"ai": 442}, "ref_ja": "(鉛筆・たばこなどの)使い残り;短い切れ端,(木の)切り株 / (小切手帳などの)控え;《米》(入場券などの)半券 / (…に)〈つま先〉をぶつける《+名+against+名》"}
+{"id": "w.pertinent", "lemma": "pertinent", "pos": "adj", "senses": [{"id": "w.pertinent.1", "ja": "関連性のある"}], "decks": {"ai": 443}, "ref_ja": "直接の関係がある"}
+{"id": "w.mock", "lemma": "mock", "pos": "noun", "senses": [{"id": "w.mock.1", "ja": "呼び出し検証用の代役"}], "forms": ["mocks"], "decks": {"ai": 444}, "ref_ja": "〈人,人の言動〉を『あざける』,ばかにする / 〈人の言動〉を『ふざけてまねる』 / 〈努力・力など〉を無視する,無にする / (…を)あざける,ばかにする(scoff)《+『at』+『名』》 / 《名詞の前にのみ用いて》にせの,ごまかしの / あざけり"}
+{"id": "w.indicative", "lemma": "indicative", "pos": "adj", "senses": [{"id": "w.indicative.1", "ja": "示唆的な"}], "decks": {"ai": 445}, "ref_ja": "《補語にのみ用いて》(…を)表す,表示する《+『of』+『名』》;(…であると)表す《+『that節』》 / (文法で)直説法の / (文法で)直説法"}
+{"id": "w.confounder", "lemma": "confounder", "pos": "noun", "senses": [{"id": "w.confounder.1", "ja": "交絡因子"}], "forms": ["confounders"], "decks": {"ai": 446}}
+{"id": "w.lint", "lemma": "lint", "pos": "verb", "senses": [{"id": "w.lint.1", "ja": "コードを静的に検査する"}], "forms": ["lints", "linted", "linting"], "decks": {"ai": 447}, "ref_ja": "リント布(柔らかくした綿布で包帯用) / (ほこりのようになってつく)糸くず"}
+{"id": "w.conjecture", "lemma": "conjecture", "pos": "noun", "senses": [{"id": "w.conjecture.1", "ja": "推測"}], "forms": ["conjectures"], "decks": {"ai": 448}, "ref_ja": "〈U〉推測すること,憶測 / 〈C〉(…についての)推論,推量した意見《+『on』+『名』》;(…という)推論《+『that節』》 / (…について)推測する,推量する《+『about』+『名』(『wh-節』)》 / …を推測する,推量する"}
+{"id": "w.bandit", "lemma": "bandit", "pos": "noun", "senses": [{"id": "w.bandit.1", "ja": "バンディット問題"}], "forms": ["bandits"], "decks": {"ai": 449}, "ref_ja": "追いはぎ,盗賊"}
+{"id": "w.purge", "lemma": "purge", "pos": "verb", "senses": [{"id": "w.purge.1", "ja": "不要データを一括削除する"}], "forms": ["purges", "purged", "purging"], "decks": {"ai": 450}, "ref_ja": "(…を除いて)…を『清める』,きれいにする《+『名』+『of』+『名』》;(…から)…を除いて清める《+『名』+『from』+『名』》 / (…を除いて)〈政党など〉を粛清する《+『名』+『of』+『名』》;(…から)〈異分子〉を追放する《+『名』+『from』+『名』》 / 〈腹〉に下剤をかける / 清めること / (異分子の)粛清,追放,パージ / 下剤"}
+{"id": "w.ostensibly", "lemma": "ostensibly", "pos": "adv", "senses": [{"id": "w.ostensibly.1", "ja": "表向きは"}], "decks": {"ai": 451}, "ref_ja": "表面上,表向きは"}
+{"id": "w.greedy", "lemma": "greedy", "pos": "adj", "senses": [{"id": "w.greedy.1", "ja": "貪欲な"}], "decks": {"ai": 452}, "ref_ja": "『どん欲な』,欲張りの / 『食い意地の張った』,がつがつした"}
+{"id": "w.provenance", "lemma": "provenance", "pos": "noun", "senses": [{"id": "w.provenance.1", "ja": "データの出所"}], "decks": {"ai": 453}, "ref_ja": "起源,由来,出所"}
+{"id": "w.purportedly", "lemma": "purportedly", "pos": "adv", "senses": [{"id": "w.purportedly.1", "ja": "伝えられるところでは"}], "decks": {"ai": 454}}
+{"id": "w.truncation", "lemma": "truncation", "pos": "noun", "senses": [{"id": "w.truncation.1", "ja": "切り詰め，切断"}], "forms": ["truncations"], "decks": {"ai": 455}}
+{"id": "w.lineage", "lemma": "lineage", "pos": "noun", "senses": [{"id": "w.lineage.1", "ja": "データの処理履歴"}], "forms": ["lineages"], "decks": {"ai": 456}, "ref_ja": "(原稿・印刷物の)行数 / 血統,家系 / 《集合的に》子孫,一族"}
+{"id": "w.presuppose", "lemma": "presuppose", "pos": "verb", "senses": [{"id": "w.presuppose.1", "ja": "前提とする"}], "forms": ["presupposes", "presupposed", "presupposing"], "decks": {"ai": 457}, "ref_ja": "(当然のこととして)…を予期する,予想する;〈…であること〉を予期する《+『that節』》;(…すると)…を予想する《+『名』+『to』 do》 / …を前提とする;〈…であること〉を前提する《+『that節』》"}
+{"id": "w.concatenate", "lemma": "concatenate", "pos": "verb", "senses": [{"id": "w.concatenate.1", "ja": "連結する"}], "forms": ["concatenates", "concatenated", "concatenating"], "decks": {"ai": 458}, "ref_ja": "…を連結する,鎖状につなぐ"}
+{"id": "w.checksum", "lemma": "checksum", "pos": "noun", "senses": [{"id": "w.checksum.1", "ja": "整合性検査値"}], "forms": ["checksums"], "decks": {"ai": 459}}
+{"id": "w.verbatim", "lemma": "verbatim", "pos": "adv", "senses": [{"id": "w.verbatim.1", "ja": "一語一句そのまま"}], "decks": {"ai": 460}, "ref_ja": "言葉通りに,逐語的に / 言葉通りの;逐語的な"}
+{"id": "w.decode", "lemma": "decode", "pos": "verb", "senses": [{"id": "w.decode.1", "ja": "復号する"}], "forms": ["decodes", "decoded", "decoding"], "decks": {"ai": 461}, "ref_ja": "…の暗号(code)を解く"}
+{"id": "w.phishing", "lemma": "phishing", "pos": "noun", "senses": [{"id": "w.phishing.1", "ja": "偽装による情報詐取"}], "decks": {"ai": 462}}
+{"id": "w.in_the_absence_of", "lemma": "in the absence of", "pos": "phrase", "senses": [{"id": "w.in_the_absence_of.1", "ja": "～がない場合に"}], "decks": {"ai": 463}}
+{"id": "w.imputation", "lemma": "imputation", "pos": "noun", "senses": [{"id": "w.imputation.1", "ja": "欠損値補完"}], "forms": ["imputations"], "decks": {"ai": 464}, "ref_ja": "〈U〉(罰などの原因を)人のせいにすること / 〈C〉(押しかぶされた)汚名,そしり"}
+{"id": "w.spoof", "lemma": "spoof", "pos": "verb", "senses": [{"id": "w.spoof.1", "ja": "送信元を偽装する"}], "forms": ["spoofs", "spoofed", "spoofing"], "decks": {"ai": 465}, "ref_ja": "…をだます,かつぐ(deceive) / …のまねをしてからかう,をひやかす(mock) / (軽く陽気に)ちゃかす / 人をだます(かつぐ)こと / (陽気で悪意のない)もじり,ちゃかし"}
+{"id": "w.disambiguation", "lemma": "disambiguation", "pos": "noun", "senses": [{"id": "w.disambiguation.1", "ja": "曖昧性解消"}], "forms": ["disambiguations"], "decks": {"ai": 466}}
+{"id": "w.tamper", "lemma": "tamper", "pos": "verb", "senses": [{"id": "w.tamper.1", "ja": "不正に改変する"}], "forms": ["tampers", "tampered", "tampering"], "decks": {"ai": 467}, "ref_ja": "(へたに)(…に)干渉する,よけいな手出しをする《+with+名(doing)》 / (人と)不正な交渉をする,(人に)わいろを使う《+with+名》"}
+{"id": "w.meta-analysis", "lemma": "meta-analysis", "pos": "noun", "senses": [{"id": "w.meta-analysis.1", "ja": "複数研究の統計的統合"}], "forms": ["meta-analyses"], "decks": {"ai": 468}}
+{"id": "w.lemmatization", "lemma": "lemmatization", "pos": "noun", "senses": [{"id": "w.lemmatization.1", "ja": "辞書形への変換"}], "forms": ["lemmatizations"], "decks": {"ai": 469}}
+{"id": "w.obfuscate", "lemma": "obfuscate", "pos": "verb", "senses": [{"id": "w.obfuscate.1", "ja": "難読化する"}], "forms": ["obfuscates", "obfuscated", "obfuscating"], "decks": {"ai": 470}, "ref_ja": "《文》…を混乱させる,わかりにくくさせる / 〈人の心〉を暗くする,曇らせる"}
+{"id": "w.preprint", "lemma": "preprint", "pos": "noun", "senses": [{"id": "w.preprint.1", "ja": "刊行前の公開原稿"}], "forms": ["preprints"], "decks": {"ai": 471}}
+{"id": "w.coreference", "lemma": "coreference", "pos": "noun", "senses": [{"id": "w.coreference.1", "ja": "共参照"}], "forms": ["coreferences"], "decks": {"ai": 472}}
+{"id": "w.perimeter", "lemma": "perimeter", "pos": "noun", "senses": [{"id": "w.perimeter.1", "ja": "防御範囲の境界"}], "forms": ["perimeters"], "decks": {"ai": 473}, "ref_ja": "(平面的なものの)周囲 / 周辺の長さ / 視野計"}
+{"id": "w.revisit", "lemma": "revisit", "pos": "verb", "senses": [{"id": "w.revisit.1", "ja": "再検討する"}], "forms": ["revisits", "revisited", "revisiting"], "decks": {"ai": 474}}
+{"id": "w.keypoint", "lemma": "keypoint", "pos": "noun", "senses": [{"id": "w.keypoint.1", "ja": "画像の特徴点"}], "forms": ["keypoints"], "decks": {"ai": 475}}
+{"id": "w.socket", "lemma": "socket", "pos": "noun", "senses": [{"id": "w.socket.1", "ja": "通信の接続口"}], "forms": ["sockets"], "decks": {"ai": 476}, "ref_ja": "(物を差し込む)穴,受け口,ソケット / 窩(か)(体の部分で落ちくぼんだ所)"}
+{"id": "w.coincide", "lemma": "coincide", "pos": "verb", "senses": [{"id": "w.coincide.1", "ja": "一致する"}], "forms": ["coincides", "coincided", "coinciding"], "decks": {"ai": 477}, "ref_ja": "(…と)『同時に起こる』《+『with』+『名』》 / 〈人・性格・意見などが〉(…と)『一致する』,ぴったり合う《+『with』(『in』)+『名』》"}
+{"id": "w.stride", "lemma": "stride", "pos": "noun", "senses": [{"id": "w.stride.1", "ja": "窓の移動間隔"}], "forms": ["strides"], "decks": {"ai": 478}, "ref_ja": "+副(句)(元気よくまたはいばって)大またに歩く・ +前+(代)名〔…を〕またぎ越す,またぐ 〔across,over〕・〈溝(みぞ)などを〉またぐ,またぎ越す・〈道などを〉大またに歩く,闊歩する・〈ものに〉またがる・大またに歩くこと,闊歩・ [通例単数形で] 歩幅; (歩く)ペース・ひとまたぎ・ [通例複数形で] 進歩,発展"}
+{"id": "w.daemon", "lemma": "daemon", "pos": "noun", "senses": [{"id": "w.daemon.1", "ja": "常駐プロセス"}], "forms": ["daemons"], "decks": {"ai": 479}, "ref_ja": "(コンピューター用語)OSのバックグラウンドで動作するプロセス / ダイモン(ギリシア神話で神々と人間の中間者) / 人間の守護霊 / =demon"}
+{"id": "w.stratify", "lemma": "stratify", "pos": "verb", "senses": [{"id": "w.stratify.1", "ja": "層別化する"}], "forms": ["stratifies", "stratified", "stratifying"], "decks": {"ai": 480}, "ref_ja": "…を層に配列する,層にする / 〈社会・人〉を階層に区別する / 層になる"}
+{"id": "w.replay", "lemma": "replay", "pos": "noun", "senses": [{"id": "w.replay.1", "ja": "経験の再利用"}], "forms": ["replays"], "decks": {"ai": 481}, "ref_ja": "〈レコード・テープ〉を再びかける / 〈試合〉を再びする / 再試合する / 再試合 / (テープ・レコードの)再生"}
+{"id": "w.namespace", "lemma": "namespace", "pos": "noun", "senses": [{"id": "w.namespace.1", "ja": "名前空間"}], "forms": ["namespaces"], "decks": {"ai": 482}}
+{"id": "w.supersede", "lemma": "supersede", "pos": "verb", "senses": [{"id": "w.supersede.1", "ja": "従来のものを置換する"}], "forms": ["supersedes", "superseded", "superseding"], "decks": {"ai": 483}, "ref_ja": "《しばしば受動態で》…に取って代わる / 〈人が〉(…として)…に代わって就任する,…の地位(職務)を奪う《+名+as+名》"}
+{"id": "w.episodic", "lemma": "episodic", "pos": "adj", "senses": [{"id": "w.episodic.1", "ja": "試行単位の"}], "decks": {"ai": 484}, "ref_ja": "挿話的な"}
+{"id": "w.callback", "lemma": "callback", "pos": "noun", "senses": [{"id": "w.callback.1", "ja": "後で呼ぶ関数"}], "forms": ["callbacks"], "decks": {"ai": 485}, "ref_ja": "(電話の)折り返し電話 / (演劇・オーディションなどの)再招集,再審査の呼び出し / (プログラミング)コールバック関数"}
+{"id": "w.stringent", "lemma": "stringent", "pos": "adj", "senses": [{"id": "w.stringent.1", "ja": "厳格な"}], "decks": {"ai": 486}, "ref_ja": "(規則などが)厳しい,厳格な(strict) / (金融市場などが)金詰まりの,ひっ迫した"}
+{"id": "w.tabular", "lemma": "tabular", "pos": "adj", "senses": [{"id": "w.tabular.1", "ja": "表形式の"}], "decks": {"ai": 487}, "ref_ja": "表になった,表で表した / 表面が平たい,平板状の"}
+{"id": "w.cursor", "lemma": "cursor", "pos": "noun", "senses": [{"id": "w.cursor.1", "ja": "取得位置の目印"}], "forms": ["cursors"], "decks": {"ai": 488}}
+{"id": "w.pivotal", "lemma": "pivotal", "pos": "adj", "senses": [{"id": "w.pivotal.1", "ja": "極めて重要な"}], "decks": {"ai": 489}, "ref_ja": "旋回軸の / 中枢の,中心となる,重大な"}
+{"id": "w.exploitation", "lemma": "exploitation", "pos": "noun", "senses": [{"id": "w.exploitation.1", "ja": "推定上最良の行動選択"}], "forms": ["exploitations"], "decks": {"ai": 490}, "ref_ja": "(鉱山・資源などの)開発;活用《+『of』+『名』》 / (…の)利己的な利用,(労働などの)搾取《+『of』+『名』》"}
+{"id": "w.definitive", "lemma": "definitive", "pos": "adj", "senses": [{"id": "w.definitive.1", "ja": "決定的な"}], "decks": {"ai": 491}, "ref_ja": "決定的な,最終的な(final)"}
+{"id": "w.curvature", "lemma": "curvature", "pos": "noun", "senses": [{"id": "w.curvature.1", "ja": "曲率"}], "forms": ["curvatures"], "decks": {"ai": 492}, "ref_ja": "湾曲;湾曲部"}
+{"id": "w.quorum", "lemma": "quorum", "pos": "noun", "senses": [{"id": "w.quorum.1", "ja": "合意に必要な最小数"}], "forms": ["quorums"], "decks": {"ai": 493}, "ref_ja": "(会議の成立に必要な)定数,定足数"}
+{"id": "w.suppress", "lemma": "suppress", "pos": "verb", "senses": [{"id": "w.suppress.1", "ja": "抑制する"}], "forms": ["suppresses", "suppressed", "suppressing"], "decks": {"ai": 494}, "ref_ja": "〈反乱など〉を『鎮圧する』,…の活動を押える / 〈感情・欲望など〉を『抑制する』,抑える / …の発表を禁止する,伏せる"}
+{"id": "w.concave", "lemma": "concave", "pos": "adj", "senses": [{"id": "w.concave.1", "ja": "凹な"}], "decks": {"ai": 495}, "ref_ja": "凹(おう)面の,くぼんだ / 凹面"}
+{"id": "w.propagate", "lemma": "propagate", "pos": "verb", "senses": [{"id": "w.propagate.1", "ja": "変更を伝播する"}], "forms": ["propagates", "propagated", "propagating"], "decks": {"ai": 496}, "ref_ja": "〈動植物・菌など〉を増殖させる,繁殖させる / …を普及させる,広める / 〈音・光など〉を伝える / 〈動植物・菌などが〉増殖する,繁殖する"}
+{"id": "w.attenuate", "lemma": "attenuate", "pos": "verb", "senses": [{"id": "w.attenuate.1", "ja": "弱化する"}], "forms": ["attenuates", "attenuated", "attenuating"], "decks": {"ai": 497}, "ref_ja": "〈固体など〉を細くする;〈体など〉をやせさせる / 〈力・価値など〉を減じる,弱める"}
+{"id": "w.saddle", "lemma": "saddle", "pos": "noun", "senses": [{"id": "w.saddle.1", "ja": "鞍点"}], "forms": ["saddles"], "decks": {"ai": 498}, "ref_ja": "〈C〉(馬や他の動物の背にのせる)『くら』 / 〈C〉(くらを置く)動物の背 / 〈C〉(自転車などの)サドル / 〈C〉(二つの峰の間の尾根の)あん部 / 《おもに英》〈U〉〈C〉(羊などの)くら下肉 / 〈馬など〉にくらを置く(つける)《+『up』+『名』,+『名』+『up』》 / (重荷・責任などを)〈人など〉に負わせる《+『名』〈人など〉+『with』+『名』(do『ing』)》 / (人"}
+{"id": "w.abort", "lemma": "abort", "pos": "verb", "senses": [{"id": "w.abort.1", "ja": "処理を中止する"}], "forms": ["aborts", "aborted", "aborting"], "decks": {"ai": 499}, "ref_ja": "〈計画などを〉中止する,中断する,やめる,打ち切る / 流産する / 〈動植物や器官などが〉十分に発育しない / 〈計画が〉失敗する,中止となる / 〈胎児〉を流産させる"}
+{"id": "w.precedent", "lemma": "precedent", "pos": "noun", "senses": [{"id": "w.precedent.1", "ja": "先例"}], "forms": ["precedents"], "decks": {"ai": 500}, "ref_ja": "〈C〉(…の)先例,前例《+『for』+『名』》 / 〈U〉先例にならうこと"}
+{"id": "w.proximal", "lemma": "proximal", "pos": "adj", "senses": [{"id": "w.proximal.1", "ja": "近接の"}], "decks": {"ai": 501}, "ref_ja": "(骨などが)近位の(体の中心に近いこと)"}
+{"id": "w.defer", "lemma": "defer", "pos": "verb", "senses": [{"id": "w.defer.1", "ja": "処理を延期する"}], "forms": ["defers", "defered", "defering"], "decks": {"ai": 502}, "ref_ja": "…を『延ばす』,延期する(postpone) / 《『defer to』+『名』》(人・希望・意見などに)従う"}
+{"id": "w.tenable", "lemma": "tenable", "pos": "adj", "senses": [{"id": "w.tenable.1", "ja": "擁護可能な"}], "decks": {"ai": 503}, "ref_ja": "防御できる,攻撃に耐えられる / 《補語にのみ用いて》(…の間)自分で持っていられる,持続(維持)できる《+for+名》"}
+{"id": "w.annealing", "lemma": "annealing", "pos": "noun", "senses": [{"id": "w.annealing.1", "ja": "焼きなまし"}], "forms": ["annealings"], "decks": {"ai": 504}}
+{"id": "w.flush", "lemma": "flush", "pos": "verb", "senses": [{"id": "w.flush.1", "ja": "バッファを強制出力する"}], "forms": ["flushes", "flushed", "flushing"], "decks": {"ai": 505}, "ref_ja": "〈顔が〉『赤らむ』,〈人が〉赤面する《+『up』》 / 〈水などが〉『どっと流れる』;水をどっと流す《+『out』》 / 《しばしば受動態で》〈顔など〉を『赤くさせる』,〈人〉を赤面させる / …に水をどっと流す(流して洗う) / 《受動態で》(成功などで)〈人〉を興奮させる,得意がらせる《+『with』+『名』》 / 〈C〉(顔などの)『紅潮』,赤らみ / 〈C〉(…の)興奮,得意《+『of』+"}
+{"id": "w.tractable", "lemma": "tractable", "pos": "adj", "senses": [{"id": "w.tractable.1", "ja": "処理が容易な"}], "decks": {"ai": 506}, "ref_ja": "細工しやすい・従順な,御しやすい・扱いやすい"}
+{"id": "w.pseudorandom", "lemma": "pseudorandom", "pos": "adj", "senses": [{"id": "w.pseudorandom.1", "ja": "擬似乱数の"}], "decks": {"ai": 507}}
+{"id": "w.toggle", "lemma": "toggle", "pos": "verb", "senses": [{"id": "w.toggle.1", "ja": "状態を反転する"}], "forms": ["toggles", "toggled", "toggling"], "decks": {"ai": 508}, "ref_ja": "(縄の端の輪や鎖の輪などに通す)留め金,留め棒 / (洋服のボタン代りに使う)細長い棒状の飾りボタン"}
+{"id": "w.irreducible", "lemma": "irreducible", "pos": "adj", "senses": [{"id": "w.irreducible.1", "ja": "低減不能な，還元不能な"}], "decks": {"ai": 509}, "ref_ja": "(それ以上)削減(減少)できない / 《補語にのみ用いて》(…に)変えられない,簡約化できない《+『to』+『名』》"}
+{"id": "w.additive", "lemma": "additive", "pos": "adj", "senses": [{"id": "w.additive.1", "ja": "加法的な"}], "decks": {"ai": 510}, "ref_ja": "(製造品に)添加された;足し算の / 添加物"}
+{"id": "w.subsume", "lemma": "subsume", "pos": "verb", "senses": [{"id": "w.subsume.1", "ja": "上位概念に包含する"}], "forms": ["subsumes", "subsumed", "subsuming"], "decks": {"ai": 511}, "ref_ja": "…を包括する,包含する"}
+{"id": "w.multiplicative", "lemma": "multiplicative", "pos": "adj", "senses": [{"id": "w.multiplicative.1", "ja": "乗法的な"}], "decks": {"ai": 512}}
+{"id": "w.remediation", "lemma": "remediation", "pos": "noun", "senses": [{"id": "w.remediation.1", "ja": "不具合の是正"}], "forms": ["remediations"], "decks": {"ai": 513}}
+{"id": "w.parsimonious", "lemma": "parsimonious", "pos": "adj", "senses": [{"id": "w.parsimonious.1", "ja": "構成が簡潔な"}], "decks": {"ai": 514}, "ref_ja": "《文》吝嗇(りんしょく)な,けちな,しみったれた"}
+{"id": "w.orthonormal", "lemma": "orthonormal", "pos": "adj", "senses": [{"id": "w.orthonormal.1", "ja": "正規直交の"}], "decks": {"ai": 515}}
+{"id": "w.accountability", "lemma": "accountability", "pos": "noun", "senses": [{"id": "w.accountability.1", "ja": "説明責任"}], "decks": {"ai": 516}}
+{"id": "w.contend", "lemma": "contend", "pos": "verb", "senses": [{"id": "w.contend.1", "ja": "主張する"}], "forms": ["contends", "contended", "contending"], "decks": {"ai": 517}, "ref_ja": "(…のことで…と)『争う』(compete),戦う《+『against』(『with』)+『名』+『for』(『about』)+『名』》 / (…について…と)論争する《+『against』(『with』)+『名』〈人〉+『about』(『against, for』)+『名』〈事〉》"}
+{"id": "w.separable", "lemma": "separable", "pos": "adj", "senses": [{"id": "w.separable.1", "ja": "分離可能な"}], "decks": {"ai": 518}, "ref_ja": "分離できる・引き離せる・(…から)分離できる《+『from』+『名』》"}
+{"id": "w.charter", "lemma": "charter", "pos": "noun", "senses": [{"id": "w.charter.1", "ja": "目的や権限の規定書"}], "forms": ["charters"], "decks": {"ai": 519}, "ref_ja": "(君主・政府などが人民・組織・個人に与える権利の)『特許状』,免許状,憲章 / (組織の趣旨を述べた)『憲章』 / (バス・飛行機・船などの)貸借契約 / 〈組織など〉に『特許(免許)を与える』 / (契約によって)〈バス・飛行機・船など〉を『借り切る』"}
+{"id": "w.in_turn", "lemma": "in turn", "pos": "phrase", "senses": [{"id": "w.in_turn.1", "ja": "ひいては"}], "decks": {"ai": 520}}
+{"id": "w.primal", "lemma": "primal", "pos": "adj", "senses": [{"id": "w.primal.1", "ja": "主問題の"}], "decks": {"ai": 521}, "ref_ja": "最初の,原始の / 主要な,根本の"}
+{"id": "w.bisect", "lemma": "bisect", "pos": "verb", "senses": [{"id": "w.bisect.1", "ja": "二分探索で特定する"}], "forms": ["bisects", "bisected", "bisecting"], "decks": {"ai": 522}, "ref_ja": "…を2分する,2等分する"}
+{"id": "w.endogenous", "lemma": "endogenous", "pos": "adj", "senses": [{"id": "w.endogenous.1", "ja": "内生的な"}], "decks": {"ai": 523}, "ref_ja": "(生物が)内部から成長する,内性の,内因性の"}
+{"id": "w.dual", "lemma": "dual", "pos": "adj", "senses": [{"id": "w.dual.1", "ja": "双対の"}], "decks": {"ai": 524}, "ref_ja": "二つの部分(2個)から成る / 二重の性質がある"}
+{"id": "w.squash", "lemma": "squash", "pos": "verb", "senses": [{"id": "w.squash.1", "ja": "コミットを集約する"}], "forms": ["squashes", "squashed", "squashing"], "decks": {"ai": 525}, "ref_ja": "…を押しつぶす,ぐしゃぐしゃにする / (…の中に)…を押し込める,詰め込む《+名+into(in)+名》 / 〈暴動など〉を鎮圧する;《話》〈人〉をやり込めて黙らせる / つぶれる,ぺしゃんこになる / (…の中に)割り込んでいく《+『into』(『in』)+『名』》 / 《a~》雑踏,群衆(crowd) / 〈U〉押しつぶすこと;押しつぶされた状態;〈C〉ペシャッ[とつぶれる音],ペタン[と落"}
+{"id": "w.disjoint", "lemma": "disjoint", "pos": "adj", "senses": [{"id": "w.disjoint.1", "ja": "互いに素な"}], "decks": {"ai": 526}, "ref_ja": "{形}〈数学〉共通部分を持たない / 交差しない / {動}分離する / 関節を外す"}
+{"id": "w.isotropic", "lemma": "isotropic", "pos": "adj", "senses": [{"id": "w.isotropic.1", "ja": "等方性の"}], "decks": {"ai": 527}}
+{"id": "w.rebase", "lemma": "rebase", "pos": "verb", "senses": [{"id": "w.rebase.1", "ja": "変更の基点を移動する"}], "forms": ["rebases", "rebased", "rebasing"], "decks": {"ai": 528}}
+{"id": "w.epistemic", "lemma": "epistemic", "pos": "adj", "senses": [{"id": "w.epistemic.1", "ja": "認識上の"}], "decks": {"ai": 529}}
+{"id": "w.ordinal", "lemma": "ordinal", "pos": "adj", "senses": [{"id": "w.ordinal.1", "ja": "順序尺度の"}], "decks": {"ai": 530}, "ref_ja": "順序を示す,順序の / 序数"}
+{"id": "w.scaffold", "lemma": "scaffold", "pos": "verb", "senses": [{"id": "w.scaffold.1", "ja": "ひな型を生成する"}], "forms": ["scaffolds", "scaffolded", "scaffolding"], "decks": {"ai": 531}, "ref_ja": "(建築現場などの)足場 / 処刑台,断頭台 / (組み立て式の)野外舞台;組み立てさじき"}
+{"id": "w.detrimental", "lemma": "detrimental", "pos": "adj", "senses": [{"id": "w.detrimental.1", "ja": "有害な"}], "decks": {"ai": 532}, "ref_ja": "有害な;(…を)傷つける,(…に)有害な《+『to』+『名』》"}
+{"id": "w.autocorrelation", "lemma": "autocorrelation", "pos": "noun", "senses": [{"id": "w.autocorrelation.1", "ja": "自己相関"}], "forms": ["autocorrelations"], "decks": {"ai": 533}}
+{"id": "w.coerce", "lemma": "coerce", "pos": "verb", "senses": [{"id": "w.coerce.1", "ja": "型を強制変換する"}], "forms": ["coerces", "coerced", "coercing"], "decks": {"ai": 534}, "ref_ja": "(力・権威などで)〈事〉を強制する,抑圧する,〈人〉を強制する"}
+{"id": "w.disaggregate", "lemma": "disaggregate", "pos": "verb", "senses": [{"id": "w.disaggregate.1", "ja": "内訳に分解する"}], "forms": ["disaggregates", "disaggregated", "disaggregating"], "decks": {"ai": 535}}
+{"id": "w.dispersion", "lemma": "dispersion", "pos": "noun", "senses": [{"id": "w.dispersion.1", "ja": "散布度"}], "forms": ["dispersions"], "decks": {"ai": 536}, "ref_ja": "(また『dispersal』)分散[状態],散乱,消散 / (光の)分散;(微粒子の)分散"}
+{"id": "w.truncate", "lemma": "truncate", "pos": "verb", "senses": [{"id": "w.truncate.1", "ja": "指定長まで短縮する"}], "forms": ["truncates", "truncated", "truncating"], "decks": {"ai": 537}, "ref_ja": "〈円錐・樹木など〉の頭(端)を切る / 〈文章など〉を切って詰める / 切り取られた / (生物の形態が)切形の(先端を切り取ったような形をしていること)"}
+{"id": "w.concomitant", "lemma": "concomitant", "pos": "adj", "senses": [{"id": "w.concomitant.1", "ja": "付随的な"}], "decks": {"ai": 538}, "ref_ja": "付随する,同時に起こる;(…に)伴う《+『with』(『to』)+『名』》 / (…に)付随する物,(…の)つきもの;《複数形で》(…に)付随する事情《+『of』(『to』)+『名』》"}
+{"id": "w.resampling", "lemma": "resampling", "pos": "noun", "senses": [{"id": "w.resampling.1", "ja": "再標本抽出"}], "forms": ["resamplings"], "decks": {"ai": 539}}
+{"id": "w.equivocal", "lemma": "equivocal", "pos": "adj", "senses": [{"id": "w.equivocal.1", "ja": "曖昧な"}], "decks": {"ai": 540}, "ref_ja": "二つの意味(いろいろな意味)に取れる(ambiguous) / 疑わしい(doubtful) / 〈人・行動が〉いかがわしい"}
+{"id": "w.intercept", "lemma": "intercept", "pos": "noun", "senses": [{"id": "w.intercept.1", "ja": "切片"}], "forms": ["intercepts"], "decks": {"ai": 541}, "ref_ja": "〈進行する人・物〉を途中で捕まえる(奪う) / …の進行をさえぎる;…を妨げる,中断する / (数学で)〈線・平面〉を2点(2線)で切り取る"}
+{"id": "w.append", "lemma": "append", "pos": "verb", "senses": [{"id": "w.append.1", "ja": "末尾に追加する"}], "forms": ["appends", "appended", "appending"], "decks": {"ai": 542}, "ref_ja": "(…に)〈付録・署名など〉を添える,つけ加える《+『名』+『to』+『名』》"}
+{"id": "w.spline", "lemma": "spline", "pos": "noun", "senses": [{"id": "w.spline.1", "ja": "区分多項式曲線"}], "forms": ["splines"], "decks": {"ai": 543}}
+{"id": "w.prepend", "lemma": "prepend", "pos": "verb", "senses": [{"id": "w.prepend.1", "ja": "先頭に追加する"}], "forms": ["prepends", "prepended", "prepending"], "decks": {"ai": 544}}
+{"id": "w.emulate", "lemma": "emulate", "pos": "verb", "senses": [{"id": "w.emulate.1", "ja": "模倣する"}], "forms": ["emulates", "emulated", "emulating"], "decks": {"ai": 545}, "ref_ja": "…と張り合う,に負けまいとする / …を手本とする,見習う"}
+{"id": "w.subgradient", "lemma": "subgradient", "pos": "noun", "senses": [{"id": "w.subgradient.1", "ja": "劣勾配"}], "forms": ["subgradients"], "decks": {"ai": 546}}
+{"id": "w.transpile", "lemma": "transpile", "pos": "verb", "senses": [{"id": "w.transpile.1", "ja": "別言語のコードに変換する"}], "forms": ["transpiles", "transpiled", "transpiling"], "decks": {"ai": 547}}
+{"id": "w.instrumental", "lemma": "instrumental", "pos": "adj", "senses": [{"id": "w.instrumental.1", "ja": "実現に重要な"}], "decks": {"ai": 548}, "ref_ja": "役立つ;(…をするのに)役立つ《+『in』 do『ing』》 / 楽器の,器楽の"}
+{"id": "w.lexicon", "lemma": "lexicon", "pos": "noun", "senses": [{"id": "w.lexicon.1", "ja": "語彙目録"}], "forms": ["lexicons"], "decks": {"ai": 549}, "ref_ja": "辞書(特にギリシア語・ヘブライ語・ラテン語などの古典語辞典) (特定分野の)語彙用語集,語彙目録"}
+{"id": "w.inconclusive", "lemma": "inconclusive", "pos": "adj", "senses": [{"id": "w.inconclusive.1", "ja": "結論未確定の"}], "decks": {"ai": 550}, "ref_ja": "結論に到達しない,決定的でない"}
+{"id": "w.semidefinite", "lemma": "semidefinite", "pos": "adj", "senses": [{"id": "w.semidefinite.1", "ja": "半定値の"}], "decks": {"ai": 551}}
+{"id": "w.mutable", "lemma": "mutable", "pos": "adj", "senses": [{"id": "w.mutable.1", "ja": "変更可能な"}], "decks": {"ai": 552}, "ref_ja": "変わりやすい,不定の / 気の変わりやすい,浮気な"}
+{"id": "w.interchangeable", "lemma": "interchangeable", "pos": "adj", "senses": [{"id": "w.interchangeable.1", "ja": "代替可能な"}], "decks": {"ai": 553}, "ref_ja": "交換(交替)できる"}
+{"id": "w.vertex", "lemma": "vertex", "pos": "noun", "senses": [{"id": "w.vertex.1", "ja": "頂点"}], "forms": ["vertices"], "decks": {"ai": 554}, "ref_ja": "最高点,頂点,頂上 / (多角形・角錐・円錐などの)頂点;角頂;交点 / 頭頂"}
+{"id": "w.volatile", "lemma": "volatile", "pos": "adj", "senses": [{"id": "w.volatile.1", "ja": "揮発性の"}], "decks": {"ai": 555}, "ref_ja": "(液体が)揮発性の,揮発しやすい / (人・性格が)変わりやすい,気まぐれの / 不安定な;爆発しやすい / 怒りやすい,短気な"}
+{"id": "w.parity", "lemma": "parity", "pos": "noun", "senses": [{"id": "w.parity.1", "ja": "同等性"}], "forms": ["parities"], "decks": {"ai": 556}, "ref_ja": "同等,均等,類似 / (他国通貨との)等価,平価"}
+{"id": "w.adjacency", "lemma": "adjacency", "pos": "noun", "senses": [{"id": "w.adjacency.1", "ja": "隣接関係"}], "forms": ["adjacencies"], "decks": {"ai": 557}}
+{"id": "w.brittle", "lemma": "brittle", "pos": "adj", "senses": [{"id": "w.brittle.1", "ja": "変更に脆弱な"}], "decks": {"ai": 558}, "ref_ja": "(堅くて弾力がないために)壊れやすい,もろい"}
+{"id": "w.ancillary", "lemma": "ancillary", "pos": "adj", "senses": [{"id": "w.ancillary.1", "ja": "補助的な"}], "decks": {"ai": 559}, "ref_ja": "付属の,補助の;(…に)付随する《+『to』+『名』》"}
+{"id": "w.skewness", "lemma": "skewness", "pos": "noun", "senses": [{"id": "w.skewness.1", "ja": "歪度"}], "forms": ["skewnesses"], "decks": {"ai": 560}}
+{"id": "w.opaque", "lemma": "opaque", "pos": "adj", "senses": [{"id": "w.opaque.1", "ja": "内部が不透明な"}], "decks": {"ai": 561}, "ref_ja": "不透明な / にぶい,光沢のない,くすんだ / 不明確な,あいまいな(obscure) / 愚鈍な"}
+{"id": "w.synonymous", "lemma": "synonymous", "pos": "adj", "senses": [{"id": "w.synonymous.1", "ja": "同義の"}], "decks": {"ai": 562}, "ref_ja": "同義の,類語の;(…と)同義の《+with+名》"}
+{"id": "w.kurtosis", "lemma": "kurtosis", "pos": "noun", "senses": [{"id": "w.kurtosis.1", "ja": "尖度"}], "forms": ["kurtosises"], "decks": {"ai": 563}}
+{"id": "w.vet", "lemma": "vet", "pos": "verb", "senses": [{"id": "w.vet.1", "ja": "妥当性を審査する"}], "forms": ["vets", "veted", "veting"], "decks": {"ai": 564}, "ref_ja": "=veterinarian / 〈動物〉を診療する / 《話》〈人〉を診療する / 《話》〈人・物〉を注意深く調べる / =veteran"}
+{"id": "w.typology", "lemma": "typology", "pos": "noun", "senses": [{"id": "w.typology.1", "ja": "類型論"}], "forms": ["typologies"], "decks": {"ai": 565}}
+{"id": "w.heteroscedastic", "lemma": "heteroscedastic", "pos": "adj", "senses": [{"id": "w.heteroscedastic.1", "ja": "不等分散の"}], "decks": {"ai": 566}}
+{"id": "w.solicit", "lemma": "solicit", "pos": "verb", "senses": [{"id": "w.solicit.1", "ja": "意見を募集する"}], "forms": ["solicits", "solicited", "soliciting"], "decks": {"ai": 567}, "ref_ja": "〈金銭・援助など〉を『請い求める』,懇請する / 〈人〉に『せがむ』,懇願する / (…を)懇請する《+『for』+『名』》 / 〈売春婦などが〉客を誘う"}
+{"id": "w.propensity", "lemma": "propensity", "pos": "noun", "senses": [{"id": "w.propensity.1", "ja": "傾向"}], "forms": ["propensities"], "decks": {"ai": 568}, "ref_ja": "(好ましくないことに向かう)傾向,性癖《+『to』(『towards, for』)+『名』》;(…する)傾向《+『to』 do,+『for』 do『ing』》"}
+{"id": "w.stratification", "lemma": "stratification", "pos": "noun", "senses": [{"id": "w.stratification.1", "ja": "層別化"}], "forms": ["stratifications"], "decks": {"ai": 569}, "ref_ja": "層にすること;層をなす状態 / (岩などの)成層"}
+{"id": "w.indeterminate", "lemma": "indeterminate", "pos": "adj", "senses": [{"id": "w.indeterminate.1", "ja": "不確定な"}], "decks": {"ai": 570}, "ref_ja": "際限のない;不確定の,漠然とした"}
+{"id": "w.liaison", "lemma": "liaison", "pos": "noun", "senses": [{"id": "w.liaison.1", "ja": "連絡担当者"}], "forms": ["liaisons"], "decks": {"ai": 571}, "ref_ja": "〈U〉連絡 / 〈C〉リエゾン(フランス語などで語尾の子音を次の音頭の母音に連絡して発音すること) / 〈C〉(男女間の)密通,私通"}
+{"id": "w.tacit", "lemma": "tacit", "pos": "adj", "senses": [{"id": "w.tacit.1", "ja": "暗黙の"}], "decks": {"ai": 572}, "ref_ja": "言わず語らずの,暗黙の;無言の"}
+{"id": "w.identifiability", "lemma": "identifiability", "pos": "noun", "senses": [{"id": "w.identifiability.1", "ja": "識別可能性"}], "forms": ["identifiabilities"], "decks": {"ai": 573}}
+{"id": "w.mandate", "lemma": "mandate", "pos": "noun", "senses": [{"id": "w.mandate.1", "ja": "正式な任務"}], "forms": ["mandates"], "decks": {"ai": 574}, "ref_ja": "〈C〉命令,指令 / 〈C〉(上級裁判所から下級裁判所への,または上級官吏から下級官吏への)命令[書] / 《単数形で》(選挙民が選挙によって与える議員・議会への)委任,権能付与 / 〈U〉(国際連盟による)委任統治 / 〈領土・植民地など〉の統治を委任する"}
+{"id": "w.amplify", "lemma": "amplify", "pos": "verb", "senses": [{"id": "w.amplify.1", "ja": "増幅する"}], "forms": ["amplifies", "amplified", "amplifying"], "decks": {"ai": 575}, "ref_ja": "…を拡大する,さらに加える / 〈電流〉を増幅する / (…について)長々と述べる《+『on』(『upon』)+『名』》"}
+{"id": "w.whitening", "lemma": "whitening", "pos": "noun", "senses": [{"id": "w.whitening.1", "ja": "白色化"}], "forms": ["whitenings"], "decks": {"ai": 576}, "ref_ja": "=whiting"}
+{"id": "w.remit", "lemma": "remit", "pos": "noun", "senses": [{"id": "w.remit.1", "ja": "担当範囲"}], "forms": ["remits"], "decks": {"ai": 577}, "ref_ja": "〈金〉を送る / 〈罰金など〉を免除する,取り消す(cancel) / 〈罪〉を許す / …をゆるめる,減ずる / (権威ある人などに)〈決定など〉を持ちこむ,任せる《+『名』+『to』+『名』〈人〉》 / 送金する / 弱まる,和らぐ"}
+{"id": "w.obviate", "lemma": "obviate", "pos": "verb", "senses": [{"id": "w.obviate.1", "ja": "不要とする"}], "forms": ["obviates", "obviated", "obviating"], "decks": {"ai": 578}, "ref_ja": "〈危険や困難など〉を未然に防ぐ,前もって取り除く"}
+{"id": "w.shrinkage", "lemma": "shrinkage", "pos": "noun", "senses": [{"id": "w.shrinkage.1", "ja": "推定値の縮小"}], "forms": ["shrinkages"], "decks": {"ai": 579}, "ref_ja": "収縮;減少"}
+{"id": "w.stewardship", "lemma": "stewardship", "pos": "noun", "senses": [{"id": "w.stewardship.1", "ja": "データの管理責任"}], "decks": {"ai": 580}, "ref_ja": "stewardの職(義務) / 管理,運営"}
+{"id": "w.ratify", "lemma": "ratify", "pos": "verb", "senses": [{"id": "w.ratify.1", "ja": "正式に承認する"}], "forms": ["ratifies", "ratified", "ratifying"], "decks": {"ai": 581}, "ref_ja": "…を批准する"}
+{"id": "w.condense", "lemma": "condense", "pos": "verb", "senses": [{"id": "w.condense.1", "ja": "要約する"}], "forms": ["condenses", "condensed", "condensing"], "decks": {"ai": 582}, "ref_ja": "(…に)〈気体など〉を『凝縮する』,凝結させる,〈液体〉を『濃縮する』《+『名』+『to』(『into』)+『名』》 / (…に)〈思想・表現など〉を『縮約する』,要約する,短縮する《+『名』+『into』+『名』》 / 〈レンズが〉〈光〉を集める;〈電気〉を強くする / 凝縮する,凝結する;濃くなる / 〈レンズが〉集光する"}
+{"id": "w.endogeneity", "lemma": "endogeneity", "pos": "noun", "senses": [{"id": "w.endogeneity.1", "ja": "内生性"}], "forms": ["endogeneities"], "decks": {"ai": 583}}
+{"id": "w.convene", "lemma": "convene", "pos": "verb", "senses": [{"id": "w.convene.1", "ja": "会議を招集する"}], "forms": ["convenes", "convened", "convening"], "decks": {"ai": 584}, "ref_ja": "〈会・人など〉を召集する / 〈会が〉開かれる"}
+{"id": "w.impute", "lemma": "impute", "pos": "verb", "senses": [{"id": "w.impute.1", "ja": "欠測値を補完する"}], "forms": ["imputes", "imputed", "imputing"], "decks": {"ai": 585}, "ref_ja": "(…に)…の罪(責任,原因など)を押しつける《『名』~『to』+『名』》"}
+{"id": "w.lag", "lemma": "lag", "pos": "noun", "senses": [{"id": "w.lag.1", "ja": "時間差"}], "forms": ["lags"], "decks": {"ai": 586}, "ref_ja": "『遅れる』,(学業・仕事などで)遅れをとる《+『behind』》;(…より)遅れる《+『behind』+『名』》 / 〈関心などが〉衰える / 遅れること,遅延 / (熱の放散を防ぐために)〈ボイラー管など〉を被覆する,包む / 囚人,前科者"}
+{"id": "w.tweak", "lemma": "tweak", "pos": "verb", "senses": [{"id": "w.tweak.1", "ja": "小幅に調整する"}], "forms": ["tweaks", "tweaked", "tweaking"], "decks": {"ai": 587}, "ref_ja": "〈耳・鼻〉をつまむ,ひねる / (耳・鼻を)引っ張ること,ひねること"}
+{"id": "w.specious", "lemma": "specious", "pos": "adj", "senses": [{"id": "w.specious.1", "ja": "もっともらしいだけの"}], "decks": {"ai": 588}, "ref_ja": "見かけのよい,もっともらしい"}
+{"id": "w.minimax", "lemma": "minimax", "pos": "noun", "senses": [{"id": "w.minimax.1", "ja": "最大損失の最小化"}], "forms": ["minimaxes"], "decks": {"ai": 589}}
+{"id": "w.nit", "lemma": "nit", "pos": "noun", "senses": [{"id": "w.nit.1", "ja": "些細な指摘"}], "forms": ["nits"], "decks": {"ai": 590}, "ref_ja": "(シラミなどの)卵,幼虫 / 《英》=nitwit"}
+{"id": "w.exposition", "lemma": "exposition", "pos": "noun", "senses": [{"id": "w.exposition.1", "ja": "詳しい説明"}], "forms": ["expositions"], "decks": {"ai": 591}, "ref_ja": "〈C〉『展示会』,『展覧会』;博覧会 / 〈U〉〈C〉説明,解説,叙述 / 〈U〉〈C〉(フーガ・ソナタなどの)主題の呈示部"}
+{"id": "w.combinatorial", "lemma": "combinatorial", "pos": "adj", "senses": [{"id": "w.combinatorial.1", "ja": "組合せの"}], "decks": {"ai": 592}, "ref_ja": "(確率などの計算で)組み合わせの"}
+{"id": "w.delimiter", "lemma": "delimiter", "pos": "noun", "senses": [{"id": "w.delimiter.1", "ja": "区切り文字"}], "forms": ["delimiters"], "decks": {"ai": 593}}
+{"id": "w.rectify", "lemma": "rectify", "pos": "verb", "senses": [{"id": "w.rectify.1", "ja": "是正する"}], "forms": ["rectifies", "rectified", "rectifying"], "decks": {"ai": 594}, "ref_ja": "…を改める,正す / (くり返し蒸留して)〈アルコールなど〉を精留する;(電気で)…を整流する"}
+{"id": "w.bilinear", "lemma": "bilinear", "pos": "adj", "senses": [{"id": "w.bilinear.1", "ja": "双線形の"}], "decks": {"ai": 595}}
+{"id": "w.manifest", "lemma": "manifest", "pos": "noun", "senses": [{"id": "w.manifest.1", "ja": "構成情報の一覧"}], "forms": ["manifests"], "decks": {"ai": 596}, "ref_ja": "『明白な』,はっきりした(clear) / …を『はっきり表す』(『示す』),表明する・(税関に提出するための船・飛行機の)積み荷目録;乗客名簿・宣言・声明書・檄文・特に,共産党宣言・政策綱領(イギリスの選挙で政党から公表されるもので,具体性を欠く選挙スローガンや公約と異なり,政策の数値目標,実施期限,財源などを明示する)"}
+{"id": "w.invariably", "lemma": "invariably", "pos": "adv", "senses": [{"id": "w.invariably.1", "ja": "例外なく"}], "decks": {"ai": 597}, "ref_ja": "いつも変わらずに,必ず,常に"}
+{"id": "w.sublinear", "lemma": "sublinear", "pos": "adj", "senses": [{"id": "w.sublinear.1", "ja": "劣線形の"}], "decks": {"ai": 598}}
+{"id": "w.admissible", "lemma": "admissible", "pos": "adj", "senses": [{"id": "w.admissible.1", "ja": "許容可能な"}], "decks": {"ai": 599}, "ref_ja": "(理由・計画・証拠などが)受け入れられる / (地位に)つく資格がある《+『to』+『名』》"}
+{"id": "w.amortize", "lemma": "amortize", "pos": "verb", "senses": [{"id": "w.amortize.1", "ja": "計算費用を償却する"}], "forms": ["amortizes", "amortized", "amortizing"], "decks": {"ai": 600}, "ref_ja": "〈抵当・負債など〉を清算する;(特に減債基金で)…を償却する"}
+{"id": "w.percentile", "lemma": "percentile", "pos": "noun", "senses": [{"id": "w.percentile.1", "ja": "百分位数"}], "forms": ["percentiles"], "decks": {"ai": 601}, "ref_ja": "(統計で)百分位数 / 百分位数の"}
+{"id": "w.precursor", "lemma": "precursor", "pos": "noun", "senses": [{"id": "w.precursor.1", "ja": "先駆け"}], "forms": ["precursors"], "decks": {"ai": 602}, "ref_ja": "(…の)前兆,前触れ《+『of』+『名』》"}
+{"id": "w.luminance", "lemma": "luminance", "pos": "noun", "senses": [{"id": "w.luminance.1", "ja": "輝度"}], "forms": ["luminances"], "decks": {"ai": 603}}
+{"id": "w.cardinality", "lemma": "cardinality", "pos": "noun", "senses": [{"id": "w.cardinality.1", "ja": "集合の要素数"}], "forms": ["cardinalities"], "decks": {"ai": 604}}
+{"id": "w.debunk", "lemma": "debunk", "pos": "verb", "senses": [{"id": "w.debunk.1", "ja": "誤りを暴露する"}], "forms": ["debunks", "debunked", "debunking"], "decks": {"ai": 605}, "ref_ja": "〈人〉の仮面をはぐ,〈物事〉の正体を暴露する"}
+{"id": "w.blur", "lemma": "blur", "pos": "noun", "senses": [{"id": "w.blur.1", "ja": "ぼけ"}], "forms": ["blurs"], "decks": {"ai": 606}, "ref_ja": "にじみ;しみ,汚れ / 不鮮明;かすみ,曇り / (…で)…を汚す《+『名』+『with』+『名』》 / …をぼんやりさせる,曇らす"}
+{"id": "w.tuple", "lemma": "tuple", "pos": "noun", "senses": [{"id": "w.tuple.1", "ja": "順序付きの組"}], "forms": ["tuples"], "decks": {"ai": 607}}
+{"id": "w.disprove", "lemma": "disprove", "pos": "verb", "senses": [{"id": "w.disprove.1", "ja": "反証する"}], "forms": ["disproves", "disproved", "disproven", "disproving"], "decks": {"ai": 608}, "ref_ja": "〈相手の意見・考えなど〉に反証する,論ばくする"}
+{"id": "w.warping", "lemma": "warping", "pos": "noun", "senses": [{"id": "w.warping.1", "ja": "座標の変形"}], "forms": ["warpings"], "decks": {"ai": 609}}
+{"id": "w.concede", "lemma": "concede", "pos": "verb", "senses": [{"id": "w.concede.1", "ja": "譲歩する"}], "forms": ["concedes", "conceded", "conceding"], "decks": {"ai": 610}, "ref_ja": "(譲歩して)…を『真実と認める』 / 《『concede』+『名』〈間〉+『名』〈直〉=『concede』+『名』+『to』+『名』》〈権利など〉を〈人〉に与える / (…に)譲歩する,(…を)認める《+『to』+『名』》"}
+{"id": "w.inpainting", "lemma": "inpainting", "pos": "noun", "senses": [{"id": "w.inpainting.1", "ja": "画像の欠損補完"}], "forms": ["inpaintings"], "decks": {"ai": 611}}
+{"id": "w.disclosure", "lemma": "disclosure", "pos": "noun", "senses": [{"id": "w.disclosure.1", "ja": "脆弱性の公開"}], "forms": ["disclosures"], "decks": {"ai": 612}, "ref_ja": "〈U〉露見,暴露 / 〈C〉打ち明け話,暴露されたもの"}
+{"id": "w.endorse", "lemma": "endorse", "pos": "verb", "senses": [{"id": "w.endorse.1", "ja": "支持する"}], "forms": ["endorses", "endorsed", "endorsing"], "decks": {"ai": 613}, "ref_ja": "〈小切手・手形・証書など〉に裏書きをする / 〈意見・提案など〉を支持する,是認する,保証する"}
+{"id": "w.monocular", "lemma": "monocular", "pos": "adj", "senses": [{"id": "w.monocular.1", "ja": "単眼の"}], "decks": {"ai": 614}, "ref_ja": "片目しかない,単眼の / 単眼用の"}
+{"id": "w.digest", "lemma": "digest", "pos": "noun", "senses": [{"id": "w.digest.1", "ja": "データの要約値"}], "forms": ["digests"], "decks": {"ai": 615}, "ref_ja": "〈食物〉を『消化する』,こなす / …をこなして自分のものとする / …を系統的に整理する,要約する / 〈食物が〉『消化される』,こなれる / 『要約』,摘要;要約集"}
+{"id": "w.proponent", "lemma": "proponent", "pos": "noun", "senses": [{"id": "w.proponent.1", "ja": "支持者"}], "forms": ["proponents"], "decks": {"ai": 616}, "ref_ja": "(…の)提案者,主唱者《+『of』+『名』》 / (…の)弁護者,支持者《+『of』+『名』》"}
+{"id": "w.reflectance", "lemma": "reflectance", "pos": "noun", "senses": [{"id": "w.reflectance.1", "ja": "反射率"}], "forms": ["reflectances"], "decks": {"ai": 617}}
+{"id": "w.cipher", "lemma": "cipher", "pos": "noun", "senses": [{"id": "w.cipher.1", "ja": "暗号方式"}], "forms": ["ciphers"], "decks": {"ai": 618}, "ref_ja": "〈C〉ゼロ(zero) / 〈C〉ゼロを表す数字,0 / 〈C〉(個々の)アラビア数字 / 〈C〉取るに足りない人,無価値なもの / 〈U〉暗号,符牒(ふちょう) / 〈通信など〉を暗号で書く / 計算する,算出する / =cipher"}
+{"id": "w.concur", "lemma": "concur", "pos": "verb", "senses": [{"id": "w.concur.1", "ja": "同意する"}], "forms": ["concurs", "concured", "concuring"], "decks": {"ai": 619}, "ref_ja": "(…と)同意見である,(…に)同意する《+『with』(『in』)+『名』(do『ing』)》 / 〈事が〉同時に起こる"}
+{"id": "w.hue", "lemma": "hue", "pos": "noun", "senses": [{"id": "w.hue.1", "ja": "色相"}], "forms": ["hues"], "decks": {"ai": 620}, "ref_ja": "(color);〈U〉〈C〉『色合い』(tint) / (追跡の)叫び声"}
+{"id": "w.cryptography", "lemma": "cryptography", "pos": "noun", "senses": [{"id": "w.cryptography.1", "ja": "暗号技術"}], "decks": {"ai": 621}, "ref_ja": "暗号学,暗号作成法"}
+{"id": "w.attest", "lemma": "attest", "pos": "verb", "senses": [{"id": "w.attest.1", "ja": "確かさを証明する"}], "forms": ["attests", "attested", "attesting"], "decks": {"ai": 622}, "ref_ja": "〈真実性など〉を証明する,の証拠となる / (…を)証明する,立証する《+『to』+『名』(do『ing』)》"}
+{"id": "w.homography", "lemma": "homography", "pos": "noun", "senses": [{"id": "w.homography.1", "ja": "平面間の射影変換"}], "forms": ["homographies"], "decks": {"ai": 623}}
+{"id": "w.allude", "lemma": "allude", "pos": "verb", "senses": [{"id": "w.allude.1", "ja": "間接的に言及する"}], "forms": ["alludes", "alluded", "alluding"], "decks": {"ai": 624}, "ref_ja": "《文》(文や話の中で)(…のことを)『ほのめかす』,それとなく言う《+『to』+『名』(do『ing』)》"}
+{"id": "w.photometric", "lemma": "photometric", "pos": "adj", "senses": [{"id": "w.photometric.1", "ja": "測光の"}], "decks": {"ai": 625}}
+{"id": "w.impersonate", "lemma": "impersonate", "pos": "verb", "senses": [{"id": "w.impersonate.1", "ja": "他者の名で操作する"}], "forms": ["impersonates", "impersonated", "impersonating"], "decks": {"ai": 626}, "ref_ja": "〈他人〉のまねをする / 〈俳優が〉…の役を演じる"}
+{"id": "w.stark", "lemma": "stark", "pos": "adj", "senses": [{"id": "w.stark.1", "ja": "鮮明な"}], "decks": {"ai": 627}, "ref_ja": "《名詞の前にのみ用いて》全くの,正真正銘の / (景色・場所などが)荒れた,ものさびしい / (気候が)きびしい / (顔・態度が)こわばった,堅い"}
+{"id": "w.parallax", "lemma": "parallax", "pos": "noun", "senses": [{"id": "w.parallax.1", "ja": "視差"}], "forms": ["parallaxes"], "decks": {"ai": 628}, "ref_ja": "視差(視点によって対象物の位置が変わって見えること)"}
+{"id": "w.forensic", "lemma": "forensic", "pos": "adj", "senses": [{"id": "w.forensic.1", "ja": "証拠分析用の"}], "decks": {"ai": 629}, "ref_ja": "法廷の,法廷で用いている"}
+{"id": "w.appreciably", "lemma": "appreciably", "pos": "adv", "senses": [{"id": "w.appreciably.1", "ja": "はっきり分かるほど"}], "decks": {"ai": 630}, "ref_ja": "いくぶんか,評価されるほどに"}
+{"id": "w.dilate", "lemma": "dilate", "pos": "verb", "senses": [{"id": "w.dilate.1", "ja": "膨張処理する"}], "forms": ["dilates", "dilated", "dilating"], "decks": {"ai": 631}, "ref_ja": "…を広げる,膨張させる / 広がる;膨張する / 《文》(…を)詳しく述べる《+『on』(『upon』)+『名』》"}
+{"id": "w.exfiltrate", "lemma": "exfiltrate", "pos": "verb", "senses": [{"id": "w.exfiltrate.1", "ja": "データを不正搬出する"}], "forms": ["exfiltrates", "exfiltrated", "exfiltrating"], "decks": {"ai": 632}}
+{"id": "w.disregard", "lemma": "disregard", "pos": "verb", "senses": [{"id": "w.disregard.1", "ja": "無視する"}], "forms": ["disregards", "disregarded", "disregarding"], "decks": {"ai": 633}, "ref_ja": "…を『無視する』,軽視する,なおざりにする / (…に対する)『無関心』,無視《+『of』(『for』)+『名』》"}
+{"id": "w.erosion", "lemma": "erosion", "pos": "noun", "senses": [{"id": "w.erosion.1", "ja": "収縮処理"}], "forms": ["erosions"], "decks": {"ai": 634}, "ref_ja": "(酸などによる)腐食;(風・水・波・氷河などによる)浸食[作用]"}
+{"id": "w.vault", "lemma": "vault", "pos": "noun", "senses": [{"id": "w.vault.1", "ja": "機密情報の保管庫"}], "forms": ["vaults"], "decks": {"ai": 635}, "ref_ja": "〈C〉(石・コンクリート・れんがなどでできた)『アーチ型天井』,『丸屋根』,丸天井 / 〈U〉《the ~》《詩》丸天井に似たもの,青天井,大空 / 〈C〉(特に貯蔵用に使われる)『地下室』 / 〈C〉(特に銀行などの)金庫室,貴重品管理室 / 〈C〉(教会・墓地の)地下納骨堂 / 〈建物など〉に丸天井をつける / 〈建物など〉を丸天井様式にする / 《副詞[句]を伴って》(手で支えたり棒を使って"}
+{"id": "w.indistinguishable", "lemma": "indistinguishable", "pos": "adj", "senses": [{"id": "w.indistinguishable.1", "ja": "識別不能な"}], "decks": {"ai": 636}, "ref_ja": "区別できない;(…から)見分けのつかない《+『from』+『名』》"}
+{"id": "w.stereoscopic", "lemma": "stereoscopic", "pos": "adj", "senses": [{"id": "w.stereoscopic.1", "ja": "立体視の"}], "decks": {"ai": 637}, "ref_ja": "(写真・映画などが)立体的な,立体感を与える;立体(実体)鏡の"}
+{"id": "w.silo", "lemma": "silo", "pos": "noun", "senses": [{"id": "w.silo.1", "ja": "他と分断された組織"}], "forms": ["silos"], "decks": {"ai": 638}, "ref_ja": "サイロ(牛馬の飼料として牧草(silage)を貯蔵する普通円筒形の建物) / サイロ(ミサイルを格納し発射する地下設備)"}
+{"id": "w.pairwise", "lemma": "pairwise", "pos": "adj", "senses": [{"id": "w.pairwise.1", "ja": "対ごとの"}], "decks": {"ai": 639}}
+{"id": "w.extractive", "lemma": "extractive", "pos": "adj", "senses": [{"id": "w.extractive.1", "ja": "抽出型の"}], "decks": {"ai": 640}, "ref_ja": "抽出する,抜き取る,引き出す;抜粋的な"}
+{"id": "w.churn", "lemma": "churn", "pos": "noun", "senses": [{"id": "w.churn.1", "ja": "利用者の離脱"}], "decks": {"ai": 641}, "ref_ja": "かく乳器(クリームやミルクをかき混ぜてバターを作る) / 〈クリーム・ミルク〉をかく乳器に入れてかき混ぜる / 〈バター〉をかく乳器で作る / …を激しくかき混ぜる《+『名』+『up,』+『up』+『名』》 / 激しく動く"}
+{"id": "w.antecedent", "lemma": "antecedent", "pos": "noun", "senses": [{"id": "w.antecedent.1", "ja": "先行要因"}], "forms": ["antecedents"], "decks": {"ai": 642}, "ref_ja": "先だつ,先行する / (…に)先だつ人(物,事)《+『to』+『名』》 / (文法で,関係詞の)先行詞 / 《複数形で》先祖(ancestors) / 《複数形で》前歴,経歴,素性"}
+{"id": "w.abstractive", "lemma": "abstractive", "pos": "adj", "senses": [{"id": "w.abstractive.1", "ja": "生成型の"}], "decks": {"ai": 643}}
+{"id": "w.monolithic", "lemma": "monolithic", "pos": "adj", "senses": [{"id": "w.monolithic.1", "ja": "一体型の"}], "decks": {"ai": 644}, "ref_ja": "一枚石(岩)の / 一枚岩のような;どっしりとした"}
+{"id": "w.reiterate", "lemma": "reiterate", "pos": "verb", "senses": [{"id": "w.reiterate.1", "ja": "繰り返し強調する"}], "forms": ["reiterates", "reiterated", "reiterating"], "decks": {"ai": 645}, "ref_ja": "…を繰り返す(repeat);…だと繰り返し言う《+『that節』》"}
+{"id": "w.anaphora", "lemma": "anaphora", "pos": "noun", "senses": [{"id": "w.anaphora.1", "ja": "照応"}], "forms": ["anaphoras"], "decks": {"ai": 646}}
+{"id": "w.transitive", "lemma": "transitive", "pos": "adj", "senses": [{"id": "w.transitive.1", "ja": "推移的な"}], "decks": {"ai": 647}, "ref_ja": "(動詞が)目的語をとる,他動の / 他動詞"}
+{"id": "w.delimit", "lemma": "delimit", "pos": "verb", "senses": [{"id": "w.delimit.1", "ja": "範囲を限定する"}], "forms": ["delimits", "delimited", "delimiting"], "decks": {"ai": 648}, "ref_ja": "…の境界(限)を定める"}
+{"id": "w.morpheme", "lemma": "morpheme", "pos": "noun", "senses": [{"id": "w.morpheme.1", "ja": "形態素"}], "forms": ["morphemes"], "decks": {"ai": 649}, "ref_ja": "形態素(意味を持つ最小の言語の単位)"}
+{"id": "w.topology", "lemma": "topology", "pos": "noun", "senses": [{"id": "w.topology.1", "ja": "接続の構成"}], "forms": ["topologies"], "decks": {"ai": 650}}
+{"id": "w.bibliography", "lemma": "bibliography", "pos": "noun", "senses": [{"id": "w.bibliography.1", "ja": "参考文献一覧"}], "forms": ["bibliographies"], "decks": {"ai": 651}, "ref_ja": "書誌学(書物の歴史・分類などを研究する)"}
+{"id": "w.phoneme", "lemma": "phoneme", "pos": "noun", "senses": [{"id": "w.phoneme.1", "ja": "音素"}], "forms": ["phonemes"], "decks": {"ai": 652}, "ref_ja": "音素(一つの単語を他の単語と区別する役割をはたす最小の音声上の単位)"}
+{"id": "w.cohesion", "lemma": "cohesion", "pos": "noun", "senses": [{"id": "w.cohesion.1", "ja": "機能の凝集度"}], "decks": {"ai": 653}, "ref_ja": "粘着,結合 / 団結 / (分子の)凝集力"}
+{"id": "w.archetypal", "lemma": "archetypal", "pos": "adj", "senses": [{"id": "w.archetypal.1", "ja": "典型的な"}], "decks": {"ai": 654}, "ref_ja": "原型の,典型の"}
+{"id": "w.factuality", "lemma": "factuality", "pos": "noun", "senses": [{"id": "w.factuality.1", "ja": "事実性"}], "forms": ["factualities"], "decks": {"ai": 655}}
+{"id": "w.predicate", "lemma": "predicate", "pos": "noun", "senses": [{"id": "w.predicate.1", "ja": "真偽を返す条件式"}], "forms": ["predicates"], "decks": {"ai": 656}, "ref_ja": "(文法で)述部,述語 / 述部の,述語の / 《しばしば受動態で》(…に)〈行動・主張〉の根拠を置く《+『名』+『on』+『名』》 / 《文》…を断言する"}
+{"id": "w.interplay", "lemma": "interplay", "pos": "noun", "senses": [{"id": "w.interplay.1", "ja": "相互作用"}], "forms": ["interplays"], "decks": {"ai": 657}, "ref_ja": "相互作用"}
+{"id": "w.polysemy", "lemma": "polysemy", "pos": "noun", "senses": [{"id": "w.polysemy.1", "ja": "多義性"}], "forms": ["polysemies"], "decks": {"ai": 658}}
+{"id": "w.coalesce", "lemma": "coalesce", "pos": "verb", "senses": [{"id": "w.coalesce.1", "ja": "一体化する"}], "forms": ["coalesces", "coalesced", "coalescing"], "decks": {"ai": 659}, "ref_ja": "(…と)合体する《+『with』+『名』》;合体して(…に)なる《+『into』+『名』》"}
+{"id": "w.synonymy", "lemma": "synonymy", "pos": "noun", "senses": [{"id": "w.synonymy.1", "ja": "同義性"}], "forms": ["synonymies"], "decks": {"ai": 660}, "ref_ja": "〈U〉同義[性] / 〈U〉同義語(類語)研究 / 〈C〉同義語集,類語表 / 〈U〉(強調のため)同意語を重ねて用いること"}
+{"id": "w.traverse", "lemma": "traverse", "pos": "verb", "senses": [{"id": "w.traverse.1", "ja": "構造を順に走査する"}], "forms": ["traverses", "traversed", "traversing"], "decks": {"ai": 661}, "ref_ja": "…を『横切る』,横断する,渡る,越える / …をあちこち動く,行ったり来たりする / あちこち動く;(山などを)ジグザグに登る / 横切る,旋回する / 横切ること,横断 / トラバース(登山での斜面横断) / 横木,横ばり / ざんごう内での方向転換"}
+{"id": "w.subordinate", "lemma": "subordinate", "pos": "adj", "senses": [{"id": "w.subordinate.1", "ja": "従属的な"}], "decks": {"ai": 662}, "ref_ja": "(…より)『下位の』,下級の《+to+名》 / 『従属的な』,捕助的な / 従属する人(物);部下,属官 / (…より)…を下位におく,(…に)…を従属させる《+名+to+名》"}
+{"id": "w.compositionality", "lemma": "compositionality", "pos": "noun", "senses": [{"id": "w.compositionality.1", "ja": "合成性，構成性"}], "forms": ["compositionalities"], "decks": {"ai": 663}}
+{"id": "w.collate", "lemma": "collate", "pos": "verb", "senses": [{"id": "w.collate.1", "ja": "照合し集約する"}], "forms": ["collates", "collated", "collating"], "decks": {"ai": 664}, "ref_ja": "〈テキスト・記事など〉を(…と)照合する突き合わせる《+『名』+『with』+『名』》 / (製本・データ処理で)…を正しい順にそろえる(配列する)"}
+{"id": "w.equitable", "lemma": "equitable", "pos": "adj", "senses": [{"id": "w.equitable.1", "ja": "公正な"}], "decks": {"ai": 665}, "ref_ja": "公平な,公正な,正当な(just)"}
+{"id": "w.transliteration", "lemma": "transliteration", "pos": "noun", "senses": [{"id": "w.transliteration.1", "ja": "翻字"}], "forms": ["transliterations"], "decks": {"ai": 666}, "ref_ja": "字訳,音訳"}
+{"id": "w.memoize", "lemma": "memoize", "pos": "verb", "senses": [{"id": "w.memoize.1", "ja": "結果を保存し再利用する"}], "forms": ["memoizes", "memoized", "memoizing"], "decks": {"ai": 667}}
+{"id": "w.modulate", "lemma": "modulate", "pos": "verb", "senses": [{"id": "w.modulate.1", "ja": "調節する"}], "forms": ["modulates", "modulated", "modulating"], "decks": {"ai": 668}, "ref_ja": "…を調節する,調整する / 〈声など〉の調子(強さ,速さ)を変える / 〈ラジオなど〉の周波数を変える / 〈楽曲が〉(ある調子から他の調子へ)転調する《+『from』+『名』+『to』+『名』》"}
+{"id": "w.abstention", "lemma": "abstention", "pos": "noun", "senses": [{"id": "w.abstention.1", "ja": "予測の棄権"}], "forms": ["abstentions"], "decks": {"ai": 669}, "ref_ja": "(…を)節制すること,控えること《+『from』+『名』(do『ing』)》 / (投票の)棄権"}
+{"id": "w.multiplex", "lemma": "multiplex", "pos": "verb", "senses": [{"id": "w.multiplex.1", "ja": "信号を多重化する"}], "forms": ["multiplexes", "multiplexed", "multiplexing"], "decks": {"ai": 670}, "ref_ja": "=multiple / (同一回路で)多重通信の / …を多重通信する"}
+{"id": "w.idiosyncratic", "lemma": "idiosyncratic", "pos": "adj", "senses": [{"id": "w.idiosyncratic.1", "ja": "その対象に特有の"}], "decks": {"ai": 671}}
+{"id": "w.aperiodic", "lemma": "aperiodic", "pos": "adj", "senses": [{"id": "w.aperiodic.1", "ja": "非周期的な"}], "decks": {"ai": 672}}
+{"id": "w.ingress", "lemma": "ingress", "pos": "noun", "senses": [{"id": "w.ingress.1", "ja": "流入トラフィック"}], "decks": {"ai": 673}, "ref_ja": "〈U〉入ること,入場;入場の権利 / 〈C〉入り口"}
+{"id": "w.contentious", "lemma": "contentious", "pos": "adj", "senses": [{"id": "w.contentious.1", "ja": "物議を醸すような"}], "decks": {"ai": 674}, "ref_ja": "(人が)争いを好む;議論好きの / (問題などが)論争の原因になる"}
+{"id": "w.egress", "lemma": "egress", "pos": "noun", "senses": [{"id": "w.egress.1", "ja": "流出トラフィック"}], "decks": {"ai": 675}, "ref_ja": "〈U〉《文》(…から)外へ出ること;外へ出る権利《+『from』+『名』》 / 〈C〉《文》(…からの)出口《+『from』+『名』》"}
+{"id": "w.categorically", "lemma": "categorically", "pos": "adv", "senses": [{"id": "w.categorically.1", "ja": "断固として"}], "decks": {"ai": 676}}
+{"id": "w.myopic", "lemma": "myopic", "pos": "adj", "senses": [{"id": "w.myopic.1", "ja": "近視眼的な"}], "decks": {"ai": 677}, "ref_ja": "近視眼の"}
+{"id": "w.hypervisor", "lemma": "hypervisor", "pos": "noun", "senses": [{"id": "w.hypervisor.1", "ja": "仮想マシン管理基盤"}], "forms": ["hypervisors"], "decks": {"ai": 678}}
+{"id": "w.judiciously", "lemma": "judiciously", "pos": "adv", "senses": [{"id": "w.judiciously.1", "ja": "慎重に判断して"}], "decks": {"ai": 679}}
+{"id": "w.reachability", "lemma": "reachability", "pos": "noun", "senses": [{"id": "w.reachability.1", "ja": "到達可能性"}], "forms": ["reachabilities"], "decks": {"ai": 680}}
+{"id": "w.hibernate", "lemma": "hibernate", "pos": "verb", "senses": [{"id": "w.hibernate.1", "ja": "状態を保存し休止する"}], "forms": ["hibernates", "hibernated", "hibernating"], "decks": {"ai": 681}, "ref_ja": "〈動物が〉冬眠する,冬ごもりする"}
+{"id": "w.preempt", "lemma": "preempt", "pos": "verb", "senses": [{"id": "w.preempt.1", "ja": "割り込んで中断する"}], "forms": ["preempts", "preempted", "preempting"], "decks": {"ai": 682}, "ref_ja": "《米》〈公共地など〉に先買権を得るために住みつく / …を他の人たちより早く手に入れる / (ラジオ・テレビで)〈通常番組〉の代わりに放送される"}
+{"id": "w.recast", "lemma": "recast", "pos": "verb", "senses": [{"id": "w.recast.1", "ja": "再構成する"}], "forms": ["recasts", "recasting"], "decks": {"ai": 683}, "ref_ja": "…を鋳造し直す / …を作り直す / …を配役を変える"}
+{"id": "w.controllability", "lemma": "controllability", "pos": "noun", "senses": [{"id": "w.controllability.1", "ja": "可制御性"}], "forms": ["controllabilities"], "decks": {"ai": 684}}
+{"id": "w.spawn", "lemma": "spawn", "pos": "verb", "senses": [{"id": "w.spawn.1", "ja": "子プロセスを生成する"}], "forms": ["spawns", "spawned", "spawning"], "decks": {"ai": 685}, "ref_ja": "(魚・カエルなどの)卵 / 〈卵・子〉を産む / 〈物事〉を生み出す,引き起こす;…を大量に生じる / 産卵する"}
+{"id": "w.nomenclature", "lemma": "nomenclature", "pos": "noun", "senses": [{"id": "w.nomenclature.1", "ja": "命名法"}], "forms": ["nomenclatures"], "decks": {"ai": 686}, "ref_ja": "(各分野で用いる)専門用語法 / (体系に基づく)科学的命名法"}
+{"id": "w.ergodic", "lemma": "ergodic", "pos": "adj", "senses": [{"id": "w.ergodic.1", "ja": "遍歴的な"}], "decks": {"ai": 687}}
+{"id": "w.simplex", "lemma": "simplex", "pos": "noun", "senses": [{"id": "w.simplex.1", "ja": "単体"}], "forms": ["simplices"], "decks": {"ai": 688}}
+{"id": "w.cascade", "lemma": "cascade", "pos": "verb", "senses": [{"id": "w.cascade.1", "ja": "連鎖的に波及する"}], "forms": ["cascades", "cascaded", "cascading"], "decks": {"ai": 689}, "ref_ja": "(いく筋にもなって落ちる)小滝,(庭園などの)人工滝 / 滝状になった物 / 小滝となって(小滝のように)落ちる"}
+{"id": "w.engender", "lemma": "engender", "pos": "verb", "senses": [{"id": "w.engender.1", "ja": "事態を招来する"}], "forms": ["engenders", "engendered", "engendering"], "decks": {"ai": 690}, "ref_ja": "〈ある感情・状態など〉を生じさせる,引き起こす"}
+{"id": "w.adjoint", "lemma": "adjoint", "pos": "noun", "senses": [{"id": "w.adjoint.1", "ja": "随伴作用素"}], "forms": ["adjoints"], "decks": {"ai": 691}}
+{"id": "w.semaphore", "lemma": "semaphore", "pos": "noun", "senses": [{"id": "w.semaphore.1", "ja": "並行処理の同期機構"}], "forms": ["semaphores"], "decks": {"ai": 692}, "ref_ja": "〈C〉(鉄道などの)[腕木]信号機 / 〈U〉手旗信号 / (信号機・手旗などで)…に信号を送る,合図する / (信号機・手旗などで)信号を送る,合図する"}
+{"id": "w.eschew", "lemma": "eschew", "pos": "verb", "senses": [{"id": "w.eschew.1", "ja": "意図的に回避する"}], "forms": ["eschews", "eschewed", "eschewing"], "decks": {"ai": 693}, "ref_ja": "〈ある行為・悪癖・食物など〉を避ける,控える,慎む"}
+{"id": "w.bijective", "lemma": "bijective", "pos": "adj", "senses": [{"id": "w.bijective.1", "ja": "全単射の"}], "decks": {"ai": 694}}
+{"id": "w.starvation", "lemma": "starvation", "pos": "noun", "senses": [{"id": "w.starvation.1", "ja": "資源取得の無期限待ち"}], "decks": {"ai": 695}, "ref_ja": "餓死;飢餓,窮乏"}
+{"id": "w.confer", "lemma": "confer", "pos": "verb", "senses": [{"id": "w.confer.1", "ja": "付与する"}], "forms": ["confers", "confered", "confering"], "decks": {"ai": 696}, "ref_ja": "(同僚・弁護士などと…について)『相談する』,協議する《+『with』+『名』+『on』(『about, over』)+『名』(do『ing』)》 / (…に)〈爵位・勲章・恩恵など〉を与える,授ける《+『名』+『on』(『upon』)+『名』》 / 《廃》比較する(《略》『cf.』)"}
+{"id": "w.injective", "lemma": "injective", "pos": "adj", "senses": [{"id": "w.injective.1", "ja": "単射の"}], "decks": {"ai": 697}}
+{"id": "w.alias", "lemma": "alias", "pos": "noun", "senses": [{"id": "w.alias.1", "ja": "別名"}], "forms": ["aliases"], "decks": {"ai": 698}, "ref_ja": "別名では,偽名は / 別名,通称"}
+{"id": "w.moot", "lemma": "moot", "pos": "adj", "senses": [{"id": "w.moot.1", "ja": "実際には無意味な"}], "decks": {"ai": 699}, "ref_ja": "論争の種となる / 《受動態で》(討論のために)〈問題など〉を提起する"}
+{"id": "w.surjective", "lemma": "surjective", "pos": "adj", "senses": [{"id": "w.surjective.1", "ja": "全射の"}], "decks": {"ai": 700}}
+{"id": "w.macro", "lemma": "macro", "pos": "noun", "senses": [{"id": "w.macro.1", "ja": "定型の命令展開"}], "forms": ["macros"], "decks": {"ai": 701}}
+{"id": "w.onerous", "lemma": "onerous", "pos": "adj", "senses": [{"id": "w.onerous.1", "ja": "負担が多大な"}], "decks": {"ai": 702}, "ref_ja": "やっかいな"}
+{"id": "w.polyhedron", "lemma": "polyhedron", "pos": "noun", "senses": [{"id": "w.polyhedron.1", "ja": "多面体"}], "forms": ["polyhedra"], "decks": {"ai": 703}, "ref_ja": "多面体"}
+{"id": "w.operand", "lemma": "operand", "pos": "noun", "senses": [{"id": "w.operand.1", "ja": "演算の対象"}], "forms": ["operands"], "decks": {"ai": 704}}
+{"id": "w.decisively", "lemma": "decisively", "pos": "adv", "senses": [{"id": "w.decisively.1", "ja": "決定的に"}], "decks": {"ai": 705}}
+{"id": "w.infimum", "lemma": "infimum", "pos": "noun", "senses": [{"id": "w.infimum.1", "ja": "最大下界"}], "forms": ["infima"], "decks": {"ai": 706}}
+{"id": "w.contiguous", "lemma": "contiguous", "pos": "adj", "senses": [{"id": "w.contiguous.1", "ja": "連続配置の"}], "decks": {"ai": 707}, "ref_ja": "接触している,隣接する;(…と)隣接している《+『to』(『with』)+『名』》 / (時間的に)前後している"}
+{"id": "w.apportion", "lemma": "apportion", "pos": "verb", "senses": [{"id": "w.apportion.1", "ja": "配分する"}], "forms": ["apportions", "apportioned", "apportioning"], "decks": {"ai": 708}, "ref_ja": "…を割り当てる,配分する"}
+{"id": "w.supremum", "lemma": "supremum", "pos": "noun", "senses": [{"id": "w.supremum.1", "ja": "最小上界"}], "forms": ["suprema"], "decks": {"ai": 709}}
+{"id": "w.commutative", "lemma": "commutative", "pos": "adj", "senses": [{"id": "w.commutative.1", "ja": "可換な"}], "decks": {"ai": 710}, "ref_ja": "(数式で,数が)置換できる"}
+{"id": "w.triangulate", "lemma": "triangulate", "pos": "verb", "senses": [{"id": "w.triangulate.1", "ja": "複数手法で検証する"}], "forms": ["triangulates", "triangulated", "triangulating"], "decks": {"ai": 711}, "ref_ja": "…を三角形に分ける / …の三角測量をする"}
+{"id": "w.hydrate", "lemma": "hydrate", "pos": "verb", "senses": [{"id": "w.hydrate.1", "ja": "データで状態を復元する"}], "forms": ["hydrates", "hydrated", "hydrating"], "decks": {"ai": 712}, "ref_ja": "含水化合物,水化物 / 〈化合物〉を水和させて水化物を作る"}
+{"id": "w.explicate", "lemma": "explicate", "pos": "verb", "senses": [{"id": "w.explicate.1", "ja": "詳しく解説する"}], "forms": ["explicates", "explicated", "explicating"], "decks": {"ai": 713}, "ref_ja": "〈特に文学作品〉を詳細に説明する"}
+{"id": "w.planar", "lemma": "planar", "pos": "adj", "senses": [{"id": "w.planar.1", "ja": "平面の"}], "decks": {"ai": 714}, "ref_ja": "(機何学で)平面の,平面上の"}
+{"id": "w.escrow", "lemma": "escrow", "pos": "noun", "senses": [{"id": "w.escrow.1", "ja": "第三者への預託"}], "decks": {"ai": 715}, "ref_ja": "条件付発効証書(不動産譲渡人などが第三者の手に預けておき,一定の条件成就とともに有効となる署名捺印(なついん)証書・契約書など)"}
+{"id": "w.extraneous", "lemma": "extraneous", "pos": "adj", "senses": [{"id": "w.extraneous.1", "ja": "無関係な"}], "decks": {"ai": 716}, "ref_ja": "外部からの,外来の;固有でない,異質の / 主題とほとんど(全く)関係のない,適切でない"}
+{"id": "w.enclave", "lemma": "enclave", "pos": "noun", "senses": [{"id": "w.enclave.1", "ja": "隔離された実行領域"}], "forms": ["enclaves"], "decks": {"ai": 717}, "ref_ja": "飛び領土,飛び地(ある国の領土・種族・文化に囲まれた他の国の領土・種族・文化)"}
+{"id": "w.tangential", "lemma": "tangential", "pos": "adj", "senses": [{"id": "w.tangential.1", "ja": "関連が希薄な"}], "decks": {"ai": 718}, "ref_ja": "=tangent / それた,相違した"}
+{"id": "w.linkage", "lemma": "linkage", "pos": "noun", "senses": [{"id": "w.linkage.1", "ja": "群間距離の定義"}], "forms": ["linkages"], "decks": {"ai": 719}, "ref_ja": "〈C〉鎖の輪 / 〈U〉連結(結合)の状態(仕方)"}
+{"id": "w.fuzz", "lemma": "fuzz", "pos": "verb", "senses": [{"id": "w.fuzz.1", "ja": "異常入力で検査する"}], "forms": ["fuzzes", "fuzzed", "fuzzing"], "decks": {"ai": 720}, "ref_ja": "《話》ふわふわした物,綿ぼこり,綿毛 / 《時にa ~》《話》うぶ毛 / 《米俗》交番,警察"}
+{"id": "w.vindicate", "lemma": "vindicate", "pos": "verb", "senses": [{"id": "w.vindicate.1", "ja": "正しさを立証する"}], "forms": ["vindicates", "vindicated", "vindicating"], "decks": {"ai": 721}, "ref_ja": "〈人〉のけん疑を晴らす,〈非難〉を晴らす / 〈権利・主張など〉を擁護する,守る / …を立証する,の正しいことを立証する"}
+{"id": "w.exponentiate", "lemma": "exponentiate", "pos": "verb", "senses": [{"id": "w.exponentiate.1", "ja": "指数関数を適用する"}], "forms": ["exponentiates", "exponentiated", "exponentiating"], "decks": {"ai": 722}}
+{"id": "w.pseudonymize", "lemma": "pseudonymize", "pos": "verb", "senses": [{"id": "w.pseudonymize.1", "ja": "識別情報を仮名化する"}], "forms": ["pseudonymizes", "pseudonymized", "pseudonymizing"], "decks": {"ai": 723}}
+{"id": "w.elusive", "lemma": "elusive", "pos": "adj", "senses": [{"id": "w.elusive.1", "ja": "特定が困難な"}], "decks": {"ai": 724}, "ref_ja": "(うまく)逃げる,捕まえにくい / 理解しにくい,説明しにくい"}
+{"id": "w.surprisal", "lemma": "surprisal", "pos": "noun", "senses": [{"id": "w.surprisal.1", "ja": "自己情報量"}], "forms": ["surprisals"], "decks": {"ai": 725}}
+{"id": "w.disambiguate", "lemma": "disambiguate", "pos": "verb", "senses": [{"id": "w.disambiguate.1", "ja": "曖昧さを解消する"}], "forms": ["disambiguates", "disambiguated", "disambiguating"], "decks": {"ai": 726}}
+{"id": "w.chronologically", "lemma": "chronologically", "pos": "adv", "senses": [{"id": "w.chronologically.1", "ja": "時系列順に"}], "decks": {"ai": 727}}
+{"id": "w.collocation", "lemma": "collocation", "pos": "noun", "senses": [{"id": "w.collocation.1", "ja": "連語"}], "forms": ["collocations"], "decks": {"ai": 728}, "ref_ja": "〈C〉〈U〉配置,配列 / 〈U〉語の配置,連語法;〈C〉連語(ある語の他の語との結びつき方)"}
+{"id": "w.transcode", "lemma": "transcode", "pos": "verb", "senses": [{"id": "w.transcode.1", "ja": "符号化方式を変換する"}], "forms": ["transcodes", "transcoded", "transcoding"], "decks": {"ai": 729}}
+{"id": "w.discrepant", "lemma": "discrepant", "pos": "adj", "senses": [{"id": "w.discrepant.1", "ja": "食い違いのある"}], "decks": {"ai": 730}}
+{"id": "w.grapheme", "lemma": "grapheme", "pos": "noun", "senses": [{"id": "w.grapheme.1", "ja": "書記素"}], "forms": ["graphemes"], "decks": {"ai": 731}}
+{"id": "w.reentrant", "lemma": "reentrant", "pos": "adj", "senses": [{"id": "w.reentrant.1", "ja": "再入可能な"}], "decks": {"ai": 732}}
+{"id": "w.recapitulate", "lemma": "recapitulate", "pos": "verb", "senses": [{"id": "w.recapitulate.1", "ja": "要点を再提示する"}], "forms": ["recapitulates", "recapitulated", "recapitulating"], "decks": {"ai": 733}, "ref_ja": "…の要点を繰り返す,を要約する(summarize)"}
+{"id": "w.hyponym", "lemma": "hyponym", "pos": "noun", "senses": [{"id": "w.hyponym.1", "ja": "下位語"}], "forms": ["hyponyms"], "decks": {"ai": 734}}
+{"id": "w.nudge", "lemma": "nudge", "pos": "verb", "senses": [{"id": "w.nudge.1", "ja": "軽く催促する"}], "forms": ["nudges", "nudged", "nudging"], "decks": {"ai": 735}, "ref_ja": "(注意などを引くために,特にひじで)…を軽くつつく / (特にひじで)軽くつつく / (特にひじで)軽くつつくこと"}
+{"id": "w.fortuitous", "lemma": "fortuitous", "pos": "adj", "senses": [{"id": "w.fortuitous.1", "ja": "偶然の"}], "decks": {"ai": 736}, "ref_ja": "偶然の"}
+{"id": "w.contractive", "lemma": "contractive", "pos": "adj", "senses": [{"id": "w.contractive.1", "ja": "縮小写像の"}], "decks": {"ai": 737}}
+{"id": "w.rubric", "lemma": "rubric", "pos": "noun", "senses": [{"id": "w.rubric.1", "ja": "評価基準表"}], "forms": ["rubrics"], "decks": {"ai": 738}, "ref_ja": "(赤刷りまたは特別な字体の)見出し,章題 / (祈祷(きとう)書の中の)礼拝規程(式法) / (一般に)規程"}
+{"id": "w.tenet", "lemma": "tenet", "pos": "noun", "senses": [{"id": "w.tenet.1", "ja": "基本原則"}], "forms": ["tenets"], "decks": {"ai": 739}, "ref_ja": "(個人や団体の)教義,主義,信条"}
+{"id": "w.satisfiability", "lemma": "satisfiability", "pos": "noun", "senses": [{"id": "w.satisfiability.1", "ja": "充足可能性"}], "forms": ["satisfiabilities"], "decks": {"ai": 740}}
+{"id": "w.veto", "lemma": "veto", "pos": "verb", "senses": [{"id": "w.veto.1", "ja": "拒否権を行使する"}], "forms": ["vetoes", "vetoed", "vetoing"], "decks": {"ai": 741}, "ref_ja": "〈U〉拒否権;拒否権の行使 / (またveto message)〈U〉拒否通告状,拒否教書 / 〈C〉(一般に)(…の)拒否《+on+名》 / (拒否権を行使して)〈議案など〉を拒否する / (一般に)…を拒否する,禁止する"}
+{"id": "w.dampen", "lemma": "dampen", "pos": "verb", "senses": [{"id": "w.dampen.1", "ja": "抑制する"}], "forms": ["dampens", "dampened", "dampening"], "decks": {"ai": 742}, "ref_ja": "=damp"}
+{"id": "w.multiplicity", "lemma": "multiplicity", "pos": "noun", "senses": [{"id": "w.multiplicity.1", "ja": "重複度"}], "forms": ["multiplicities"], "decks": {"ai": 743}, "ref_ja": "多数であること;多様性;《時にa ~》多数,多様(の…)《+『of』+『名』》"}
+{"id": "w.jeopardize", "lemma": "jeopardize", "pos": "verb", "senses": [{"id": "w.jeopardize.1", "ja": "成功を危うくする"}], "forms": ["jeopardizes", "jeopardized", "jeopardizing"], "decks": {"ai": 744}, "ref_ja": "〈人・人の生命など〉を危険にさらす"}
+{"id": "w.evoke", "lemma": "evoke", "pos": "verb", "senses": [{"id": "w.evoke.1", "ja": "反応を喚起する"}], "forms": ["evokes", "evoked", "evoking"], "decks": {"ai": 745}, "ref_ja": "(…から)〈霊魂など〉を呼び出す《+『名』+『from』+『名』》 / 〈記憶・感情など〉を呼び起こす"}
+{"id": "w.discontinuity", "lemma": "discontinuity", "pos": "noun", "senses": [{"id": "w.discontinuity.1", "ja": "不連続性"}], "forms": ["discontinuities"], "decks": {"ai": 746}, "ref_ja": "〈U〉連続していないこと;中断 / 〈C〉途切れ,切れ目"}
+{"id": "w.arbitrate", "lemma": "arbitrate", "pos": "verb", "senses": [{"id": "w.arbitrate.1", "ja": "紛争を仲裁する"}], "forms": ["arbitrates", "arbitrated", "arbitrating"], "decks": {"ai": 747}, "ref_ja": "(…間で)…を仲裁する(settle)《+『名』+『between』+『名』》 / 〈紛争当事者双方が〉〈紛争など〉を仲裁にまかせる / (…間を)仲裁者として裁定する《+『between』+『名』》 / 紛争を仲裁に付す"}
+{"id": "w.amend", "lemma": "amend", "pos": "verb", "senses": [{"id": "w.amend.1", "ja": "修正する"}], "forms": ["amends", "amended", "amending"], "decks": {"ai": 748}, "ref_ja": "…を『改める』,改良する / (正式に)〈議案など〉を修正する,改正する / 品行を改める,行いを良くする"}
+{"id": "w.dithering", "lemma": "dithering", "pos": "noun", "senses": [{"id": "w.dithering.1", "ja": "階調の擬似表現"}], "forms": ["ditherings"], "decks": {"ai": 749}}
+{"id": "w.pioneer", "lemma": "pioneer", "pos": "verb", "senses": [{"id": "w.pioneer.1", "ja": "先駆的に開拓する"}], "forms": ["pioneers", "pioneered", "pioneering"], "decks": {"ai": 750}, "ref_ja": "(未開地の)『開拓者』 / (研究・事業などの)『先駆者』,開拓者《+『in』(『of』)+『名』》 / (先発して本隊のために道路や橋を作る)工兵 / 先駆動物(植物)(動・植物のなかった地域に最初に入り定着した動・植物) / 〈土地など〉を開拓する,開拓して定住する / 〈研究・事業など〉を開拓する,創始する / (新しい土地の)開拓者となる《+『in』+『名』》 / (…において)先駆者とな"}
+{"id": "w.parsimony", "lemma": "parsimony", "pos": "noun", "senses": [{"id": "w.parsimony.1", "ja": "簡潔性"}], "forms": ["parsimonies"], "decks": {"ai": 751}, "ref_ja": "《文》吝嗇(りんしょく),しみったれ,極端な倹約"}
+{"id": "w.bloat", "lemma": "bloat", "pos": "noun", "senses": [{"id": "w.bloat.1", "ja": "不必要な肥大化"}], "decks": {"ai": 752}, "ref_ja": "…をふくれ上がらせる / ふくれ上がる"}
+{"id": "w.devoid", "lemma": "devoid", "pos": "adj", "senses": [{"id": "w.devoid.1", "ja": "～が皆無の"}], "decks": {"ai": 753}, "ref_ja": "(…が)ない,欠けた《+『of』+『名』》"}
+{"id": "w.martingale", "lemma": "martingale", "pos": "noun", "senses": [{"id": "w.martingale.1", "ja": "条件付期待値保存過程"}], "forms": ["martingales"], "decks": {"ai": 754}, "ref_ja": "むながい(馬の頭を安定する馬具)・(船)第2斜檣(しゃしょう)を固定する支索"}
+{"id": "w.precondition", "lemma": "precondition", "pos": "noun", "senses": [{"id": "w.precondition.1", "ja": "処理の事前条件"}], "forms": ["preconditions"], "decks": {"ai": 755}, "ref_ja": "必要条件 / …をあらかじめ整える"}
+{"id": "w.erratum", "lemma": "erratum", "pos": "noun", "senses": [{"id": "w.erratum.1", "ja": "訂正記事"}], "forms": ["errata"], "decks": {"ai": 756}, "ref_ja": "誤字,誤記,誤植"}
+{"id": "w.codomain", "lemma": "codomain", "pos": "noun", "senses": [{"id": "w.codomain.1", "ja": "終域"}], "forms": ["codomains"], "decks": {"ai": 757}}
+{"id": "w.embargo", "lemma": "embargo", "pos": "noun", "senses": [{"id": "w.embargo.1", "ja": "公開の一時禁止"}], "forms": ["embargos"], "decks": {"ai": 758}, "ref_ja": "(政府による)船の出(入)港禁止 / 通商禁止 / 〈船〉の出(入)港を禁止する / 〈商品〉の輸出入を禁止する / 〈船舶・貨物〉を徴用する"}
+{"id": "w.congruence", "lemma": "congruence", "pos": "noun", "senses": [{"id": "w.congruence.1", "ja": "適合，一致"}], "forms": ["congruences"], "decks": {"ai": 759}, "ref_ja": "一致,適合,調和 / (数学で,図形などの)合同"}
+{"id": "w.geodesic", "lemma": "geodesic", "pos": "noun", "senses": [{"id": "w.geodesic.1", "ja": "測地線"}], "forms": ["geodesics"], "decks": {"ai": 760}, "ref_ja": "測地線 / 測地線の"}

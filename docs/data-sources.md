@@ -44,10 +44,13 @@
 |---|---|---|---|
 | **TSL 1.2**（TOEIC Service List） | 1,250 語。TOEIC 対策教材 150 万語のコーパスから作成。NGSL と合わせると最近の TOEIC の 98.5% をカバー。CSV / TXT / XLSX（易しい英語の定義つき） | CC BY-SA 4.0 | TOEIC 頻出語のメインの語彙リスト |
 | **NGSL** | 2,809 語の基礎語 | CC BY-SA 4.0 | TSL の前提になる基礎語彙 |
+| **NAWL 1.2**（New Academic Word List） | 963 語の学術語。学術コーパス 2,880 万語から作成。英語の定義・日本語訳つき | CC BY-SA 4.0 | 論文を読む人向けの語彙（デッキ `nawl`） |
 | **EJDict-hand** | 英和辞書。TXT / SQLite。2025 年に LLM による大規模な校正済み | CC0（パブリックドメイン） | 日本語訳の付与、誤答選択肢の類義語チェック |
 | 自作・サブエージェント生成の問題 | 例文、Part 5 問題 | 自分で決められる | 問題バンク本体 |
 
-> TSL・NGSL は ShareAlike（継承）なので、これらを加工した `content/lexicon/` を配布する場合は CC BY-SA 4.0 になる。出典は `content/lexicon/LICENSE.md` に明記した。
+> 自作の語リスト `content/lexicon/sources/ai.tsv`（AI 研究・ソフトウェア開発の語。TSL・NGSL・NAWL に無い語）はこのリポジトリで作ったもの。
+
+> TSL・NGSL・NAWL は ShareAlike（継承）なので、これらを加工した `content/lexicon/` を配布する場合は CC BY-SA 4.0 になる。出典は `content/lexicon/LICENSE.md` に明記した。
 
 ## 4. 無料で解ける公式・準公式の問題（リンクで参照、コピーはしない）
 
@@ -70,6 +73,7 @@ LLM 生成問題の難易度が本番に合っているかを確かめる基準�
 - abceed：https://apps.apple.com/jp/app/id1060016132
 - Brainscape（非公式）：https://api.brainscape.com/packs/toeic-test-1576017
 - TSL：https://www.newgeneralservicelist.com/toeic-service-list
+- NAWL：https://www.newgeneralservicelist.com/new-academic-word-list
 - EJDict：https://github.com/kujirahand/EJDict
 - py-fsrs：https://open-spaced-repetition.github.io/py-fsrs/fsrs.html
 - 文化庁「侵害コンテンツのダウンロード違法化」：https://www.bunka.go.jp/seisaku/chosakuken/hokaisei/92735201.html

@@ -1,0 +1,766 @@
+# AI 研究の論文・ソフトウェア開発でよく使う語（TSL・NGSL・NAWL に無いもの）。行の順が出題順。
+# 列（タブ区切り）: 見出し語 / 品詞 / 意味（短く。選択肢に出る）/ 活用形（空なら規則変化、- なら無し）
+# 変更したら `uv run toeic import-open-data` で content/lexicon/ai.jsonl を作り直す。TSL などにある語は自動で除かれる。
+lemma	pos	ja	forms
+robust	adj	頑健な，堅牢な
+outperform	verb	（性能で）勝る，上回る
+benchmark	noun	評価基準，ベンチマーク
+baseline	noun	比較の基準，ベースライン
+state-of-the-art	adj	最先端の	-
+trade-off	noun	兼ね合い，トレードオフ
+leverage	verb	活用する，てこ入れする
+mitigate	verb	緩和する，軽減する
+notably	adv	特に，顕著に
+feasible	adj	実現可能な
+heuristic	noun	経験的な手法，発見法
+scalable	adj	規模を拡大できる
+negligible	adj	ごくわずかな，無視できる
+latency	noun	遅延（時間）
+throughput	noun	処理量，スループット
+bottleneck	noun	ボトルネック，障害
+pipeline	noun	処理の流れ，パイプライン
+workflow	noun	作業の流れ
+metric	noun	指標，評価尺度
+deploy	verb	配備する，導入する
+implementation	noun	実装，実施
+infrastructure	noun	基盤，インフラ
+dependency	noun	依存（関係）
+compatibility	noun	互換性，相性
+consistency	noun	一貫性，整合性
+optimize	verb	最適化する
+fine-tune	verb	微調整する
+rigorous	adj	厳密な，厳格な
+inherent	adj	本来備わっている，固有の
+intrinsic	adj	本質的な，内在的な
+stochastic	adj	確率的な
+deterministic	adj	決定論的な
+latent	adj	潜在的な
+sparse	adj	まばらな，疎な
+salient	adj	顕著な，目立った
+ubiquitous	adj	至る所にある
+prevalent	adj	広く行き渡った
+albeit	conj	～ではあるが	-
+conversely	adv	逆に，反対に
+aforementioned	adj	前述の	-
+preceding	adj	前の，先行する	-
+concise	adj	簡潔な
+ambiguous	adj	曖昧な
+arbitrarily	adv	任意に，恣意的に
+intractable	adj	扱いにくい，計算困難な
+nontrivial	adj	自明でない，重要な
+counterintuitive	adj	直観に反する
+surpass	verb	しのぐ，超える
+hypothesize	verb	仮説を立てる
+posit	verb	措定する，仮定する
+corroborate	verb	裏付ける
+substantiate	verb	立証する
+refute	verb	反証する，論破する
+alleviate	verb	和らげる
+exacerbate	verb	悪化させる
+circumvent	verb	回避する，迂回する
+harness	verb	利用する，活用する
+augment	verb	増強する，拡張する
+entail	verb	伴う，必然的に含む
+necessitate	verb	必要とする
+preclude	verb	排除する，不可能にする
+impede	verb	（進行を）遅らせる，妨げる
+hinder	verb	邪魔する，妨げる
+hamper	verb	阻害する，制約する
+incremental	adj	漸進的な，増分の
+iterative	adj	反復的な
+iteration	noun	反復，繰り返し
+exploratory	adj	探索的な
+exhaustive	adj	網羅的な，徹底的な
+holistic	adj	全体的な，包括的な
+heterogeneous	adj	異種の，不均一な
+homogeneous	adj	同種の，均質な
+canonical	adj	標準的な，正準の
+analogous	adj	類似した
+akin	adj	（～に）似た，同種の	-
+orthogonal	adj	直交する，無関係な
+complementary	adj	相補的な，補完し合う
+commensurate	adj	釣り合った，相応の
+prohibitive	adj	（費用が）法外な
+pervasive	adj	広く浸透した
+remarkably	adv	驚くほど，際立って
+henceforth	adv	今後は，以下では
+wherein	adv	その中で，そこにおいて
+notwithstanding	prep	～にもかかわらず	-
+a priori	adv	先験的に，事前に	-
+de facto	adj	事実上の	-
+ad hoc	adj	その場限りの，特別の	-
+per se	adv	それ自体（は）	-
+vice versa	adv	逆もまた同様	-
+caveat	noun	注意事項，但し書き
+shortcoming	noun	欠点，不備
+pitfall	noun	落とし穴
+dichotomy	noun	二分法，二項対立
+criterion	noun	基準，尺度	criteria
+desideratum	noun	望ましい要件	desiderata
+granularity	noun	粒度，細かさ
+fidelity	noun	忠実度，忠誠
+precision	noun	精度，正確さ
+calibration	noun	較正，調整
+ablation	noun	除去実験，切除
+ground truth	phrase	正解（データ），真値	-
+upper bound	phrase	上界，上限	upper bounds
+lower bound	phrase	下界，下限	lower bounds
+sanity check	phrase	簡易確認	sanity checks
+rule of thumb	phrase	経験則	rules of thumb
+proof of concept	phrase	概念実証	proofs of concept
+end-to-end	adj	最初から最後まで一貫した	-
+off-the-shelf	adj	既製の，市販の	-
+estimator	noun	推定量，推定器
+deduce	verb	推論する，演繹する
+derivation	noun	導出，由来
+formulate	verb	定式化する，策定する
+quantify	verb	定量化する
+elucidate	verb	解明する
+delineate	verb	輪郭を描く，明示する
+scrutinize	verb	精査する
+discern	verb	見分ける，識別する
+ascertain	verb	確かめる
+exemplify	verb	例示する
+juxtapose	verb	並べて比較する
+showcase	verb	披露する，示す
+underscore	verb	強調する
+uncover	verb	明らかにする，暴く
+disentangle	verb	解きほぐす，分離する
+decompose	verb	分解する
+consolidate	verb	統合する，強化する
+instantiate	verb	具体化する，インスタンス化する
+parameterize	verb	媒介変数で表す
+interpolate	verb	補間する
+extrapolate	verb	外挿する，推し量る
+marginalize	verb	周辺化する，軽視する
+saturate	verb	飽和させる
+culminate	verb	最高潮に達する，結実する
+curate	verb	選び抜いて整理する
+explode	verb	爆発する，急増する
+modality	noun	様式，モダリティ
+multimodal	adj	多様式の，マルチモーダルの	-
+modular	adj	モジュール式の	-
+backbone	noun	背骨，基幹
+embedding	noun	埋め込み（表現）
+annotation	noun	注釈，ラベル付け
+supervised	adj	教師ありの，監督された	-
+reinforcement	noun	強化，補強
+exploration	noun	探索，探検
+descent	noun	降下，下降
+diverge	verb	分岐する，発散する
+suboptimal	adj	最適ではない	-
+regularization	noun	正則化
+overfit	verb	過学習する，過剰適合する	overfits overfitted overfitting
+covariance	noun	共分散
+posterior	adj	事後の，後部の	-
+probabilistic	adj	確率論的な	-
+sampling	noun	標本抽出，サンプリング
+entropy	noun	エントロピー，乱雑さ
+perplexity	noun	困惑，パープレキシティ
+activation	noun	活性化，起動
+convolution	noun	畳み込み
+recurrent	adj	繰り返し起こる，再帰的な	-
+recursive	adj	再帰的な	-
+normalization	noun	正規化，標準化
+epoch	noun	時代，エポック
+initialize	verb	初期化する
+checkpoint	noun	検問所，チェックポイント
+downstream	adj	下流の，後段の	-
+upstream	adj	上流の，前段の	-
+distillation	noun	蒸留，抽出
+prune	verb	刈り込む，枝刈りする
+quantization	noun	量子化
+compression	noun	圧縮
+dimensionality	noun	次元数
+manifold	noun	多様体
+subspace	noun	部分空間
+eigenvalue	noun	固有値
+invariant	adj	不変の	-
+equivariant	adj	同変の	-
+symmetric	adj	対称的な	-
+monotonic	adj	単調な	-
+asymptotic	adj	漸近的な	-
+bounded	adj	有界の，限られた	-
+differentiable	adj	微分可能な	-
+infinitesimal	adj	微小な，無限小の	-
+proportional	adj	比例した	-
+inversely	adv	逆比例して，逆に	-
+stationary	adj	静止した，定常的な	-
+vanishing	adj	消えゆく，消失する	-
+plateau	noun	停滞期，高原
+imbalance	noun	不均衡
+skewed	adj	偏った，ゆがんだ	-
+specificity	noun	特異性，具体性
+scaling	noun	規模の拡大，スケーリング
+lemma	noun	補題，見出し語
+corollary	noun	系，当然の結果
+supplementary	adj	補足の，追加の	-
+citation	noun	引用（文献）
+rebuttal	noun	反論，反駁
+proceedings	noun	議事録，論文集	-
+novelty	noun	新規性，目新しさ
+intuition	noun	直観
+inductive	adj	帰納的な	-
+deductive	adj	演繹的な	-
+fallacy	noun	誤った考え，誤謬
+exemplar	noun	模範，典型例
+prototypical	adj	典型的な	-
+taxonomy	noun	分類体系，分類学
+ontology	noun	存在論，オントロジー
+anecdotal	adj	逸話的な，裏付けのない	-
+overarching	adj	包括的な，全体を貫く	-
+nuanced	adj	微妙な差異のある	-
+succinct	adj	手短な，簡明な
+tentative	adj	ためらいがちな，仮の	-
+provisional	adj	暫定的な，一時的な	-
+versatile	adj	用途の広い，多才な	-
+seamless	adj	継ぎ目のない，円滑な	-
+bespoke	adj	特注の，個別対応の	-
+granular	adj	粒状の，きめ細かい	-
+disparity	noun	格差，不均衡
+extrinsic	adj	外在的な	-
+interpretability	noun	解釈可能性
+fairness	noun	公平性
+alignment	noun	整合，アラインメント
+hallucination	noun	幻覚，（AI の）作り話
+emergent	adj	創発的な，新たに現れる	-
+footprint	noun	足跡，占有量
+parallelism	noun	並列性，類似
+distributed	adj	分散した，分布した	-
+accelerator	noun	加速装置，アクセラレータ
+kernel	noun	核，カーネル
+reproducibility	noun	再現性
+randomness	noun	無作為性，ランダム性
+outlier	noun	外れ値
+anomaly	noun	異常，変則
+adversarial	adj	敵対的な	-
+perturbation	noun	摂動，動揺
+spurious	adj	見せかけの，偽の	-
+causal	adj	因果の，原因となる	-
+counterfactual	adj	反事実的な	-
+proxy	noun	代理，代用
+surrogate	adj	代理の，代用の	-
+naive	adj	素朴な，単純な	-
+agnostic	adj	（～に）依存しない，不可知論の	-
+retrieval	noun	検索，取り出し
+classifier	noun	分類器
+segmentation	noun	分割，区分
+generative	adj	生成の，生成的な	-
+discriminative	adj	識別的な	-
+autoregressive	adj	自己回帰の	-
+denoise	verb	ノイズを除去する
+reconstruction	noun	再構成，再建
+augmentation	noun	拡張，増強
+oracle	noun	神託，オラクル
+contamination	noun	汚染，混入
+leakage	noun	漏れ，漏洩
+memorization	noun	暗記，記憶
+repository	noun	保管場所，リポジトリ
+refactor	verb	（コードを）整理し直す
+deprecate	verb	非推奨にする，軽視する
+legacy	noun	遺産，旧来のもの
+patch	noun	継ぎ当て，修正プログラム
+debug	verb	不具合を取り除く	debugs debugged debugging
+troubleshoot	verb	問題を突き止めて直す	troubleshoots troubleshot troubleshooting
+workaround	noun	回避策
+rollback	noun	巻き戻し，以前の状態に戻すこと
+edge case	phrase	例外的な事例	edge cases
+race condition	phrase	競合状態	race conditions
+rate limit	phrase	利用回数の上限	rate limits
+pull request	phrase	変更の取り込み依頼	pull requests
+assertion	noun	主張，断言
+compiler	noun	編集者，コンパイラ
+runtime	noun	実行時，実行環境
+invoke	verb	呼び出す，発動する
+asynchronous	adj	非同期の	-
+synchronous	adj	同期の	-
+concurrent	adj	同時に起こる，並行の	-
+deadlock	noun	行き詰まり，デッドロック
+idempotent	adj	冪等な	-
+cache	noun	隠し場所，キャッシュ
+invalidate	verb	無効にする
+persistence	noun	粘り強さ，永続性
+serialize	verb	連載する，直列化する
+parse	verb	構文解析する
+schema	noun	図式，スキーマ
+replica	noun	複製，レプリカ
+shard	noun	破片，断片
+redundant	adj	余分な，冗長な	-
+resilience	noun	回復力，復元力
+downtime	noun	停止時間，休止時間
+postmortem	noun	検死，事後検証
+telemetry	noun	遠隔測定
+buffer	noun	緩衝材，バッファ
+overflow	noun	あふれること，超過
+heap	noun	山積み，ヒープ
+orchestrate	verb	取りまとめる，編曲する
+credential	noun	資格，認証情報
+authentication	noun	認証
+encrypt	verb	暗号化する
+vulnerability	noun	脆弱性，弱さ
+sanitize	verb	消毒する，無害化する
+gateway	noun	玄関口，出入り口
+endpoint	noun	終点，接続先
+payload	noun	積載物，データ本体
+retry	verb	再試行する，やり直す
+throttle	verb	絞る，制限する
+quota	noun	割り当て，上限
+stakeholder	noun	利害関係者
+deliverable	noun	成果物
+milestone	noun	節目，重要な段階
+roadmap	noun	工程表，ロードマップ
+backlog	noun	未処理の仕事，残務
+prioritize	verb	優先順位をつける
+prototype	noun	試作品，原型
+usability	noun	使いやすさ
+accessibility	noun	利用しやすさ，アクセシビリティ
+localization	noun	現地化，位置特定
+contributor	noun	貢献者，寄稿者
+maintainer	noun	保守担当者，管理者
+readability	noun	読みやすさ
+boilerplate	noun	定型文，決まり文句
+abstraction	noun	抽象化，抽象概念
+encapsulation	noun	カプセル化，要約
+inheritance	noun	相続，継承
+polymorphism	noun	多形性，多態性
+immutable	adj	変更できない	-
+handler	noun	扱う人，処理する仕組み
+fallback	noun	代替手段，予備
+override	verb	覆す，優先する	overrides overrode overridden overriding
+wrapper	noun	包装，ラッパー
+executable	adj	実行可能な	-
+sandbox	noun	砂場，隔離された実行環境
+automation	noun	自動化
+verbose	adj	言葉数の多い，冗長な	-
+extensible	adj	拡張可能な	-
+portability	noun	持ち運びやすさ，移植性
+interoperability	noun	相互運用性
+compliant	adj	準拠した，従順な	-
+anonymize	verb	匿名化する
+triage	noun	優先順位付け，トリアージ
+bandwidth	noun	帯域幅，処理能力
+disclaimer	noun	免責事項
+# --- 追加分（論文の書き言葉・機械学習と数学・ソフトウェア開発を交互に）
+rationale	noun	判断の根拠
+hyperparameter	noun	超母数
+revert	verb	元の状態に復元する
+seminal	adj	先駆的な	-
+cross-validation	noun	交差検証
+rollout	noun	新機能の展開
+conflate	verb	混同する
+backpropagation	noun	誤差逆伝播
+timeout	noun	時間切れ
+warrant	verb	正当化する
+gradient descent	phrase	勾配降下法	-
+escalate	verb	上位担当者に連絡する
+counterexample	noun	反例
+cross-entropy	noun	交差エントロピー
+observability	noun	可観測性	-
+contingent	adj	条件次第の	-
+tensor	noun	多次元配列
+revoke	verb	権限を無効化する
+insofar as	phrase	～する限り	-
+tokenization	noun	字句分割
+codebase	noun	ソースコード全体
+underpin	verb	根拠を提供する
+maximum likelihood	phrase	最尤，最大尤度	-
+queue	noun	処理待ちの列
+in light of	phrase	～を踏まえて	-
+confidence interval	phrase	信頼区間	-
+ingest	verb	データを取り込み処理する
+refine	verb	精緻化する
+logit	noun	対数オッズ，未正規化値
+metadata	noun	データの付帯情報	-
+reconcile	verb	不整合を解消する
+convex	adj	凸な	-
+batch	noun	一括処理の単位
+covariate	noun	共変量
+distribution shift	phrase	分布のずれ	-
+redact	verb	機密部分を伏字にする
+by contrast	phrase	対照的に	-
+eigenvector	noun	固有ベクトル
+overwrite	verb	上書きする	overwrites overwrote overwritten overwriting
+disparate	adj	大きく異質な	-
+dropout	noun	ユニットの無作為無効化
+firewall	noun	通信を選別する防壁
+efficacy	noun	有効性
+beam search	phrase	幅制限付き探索	-
+malware	noun	悪意のあるソフト	-
+postulate	verb	仮定する
+scalar	noun	単一の数値
+cadence	noun	実施の周期
+encompass	verb	包含する
+value function	phrase	価値関数	-
+retrospective	noun	振り返り会
+putative	adj	推定上の	-
+optical flow	phrase	画像上の動き場	-
+runbook	noun	運用手順書
+on par with	phrase	～と同等の	-
+quantile	noun	分位点
+flaky	adj	結果が不安定な	-
+irrespective of	phrase	～にかかわらず	-
+factorization	noun	因子分解，因数分解
+token	noun	認証用の文字列
+ill-posed	adj	設定が不適切な	-
+affine	adj	線形変換と平行移動の	-
+canary	noun	先行展開の対象
+ascribe	verb	～に起因するとする
+transpose	verb	転置する
+backfill	verb	過去データを補完する
+stipulate	verb	条件を明示する
+sigmoid	noun	Ｓ字形関数
+quarantine	verb	隔離する
+elicit	verb	反応を誘発する
+at odds with	phrase	～と矛盾して	-
+occlusion	noun	遮蔽
+ephemeral	adj	短命な	-
+enumerate	verb	列挙する
+multivariate	adj	多変量の	-
+stale	adj	古い状態の	-
+normative	adj	規範的な	-
+permutation	noun	順列，置換
+contention	noun	資源の取り合い
+substantive	adj	実質的な	-
+diagonal	adj	対角の	-
+governance	noun	組織の統治	-
+exogenous	adj	外生的な	-
+determinant	noun	行列式
+prerequisite	noun	前提条件
+cosine	noun	余弦
+sprint	noun	短期の開発サイクル
+falsifiable	adj	反証可能な	-
+binomial	adj	二項の	-
+technical debt	phrase	技術的負債	-
+markedly	adv	顕著に	-
+quadratic	adj	二次の	-
+dataset	noun	データ集合
+disproportionately	adv	不釣り合いに	-
+nonparametric	adj	非母数の	-
+on-call	adj	緊急対応当番の	-
+in line with	phrase	～と一致して	-
+centroid	noun	重心
+jitter	noun	遅延のばらつき	-
+by virtue of	phrase	～によって	-
+histogram	noun	度数分布図
+evict	verb	キャッシュから除去する
+offset	verb	相殺する	offsets offset offsetting
+median	noun	中央値
+stub	noun	固定応答の仮実装
+pertinent	adj	関連性のある	-
+mock	noun	呼び出し検証用の代役
+indicative	adj	示唆的な	-
+confounder	noun	交絡因子
+lint	verb	コードを静的に検査する
+conjecture	noun	推測
+bandit	noun	バンディット問題
+purge	verb	不要データを一括削除する
+ostensibly	adv	表向きは	-
+greedy	adj	貪欲な	-
+provenance	noun	データの出所	-
+purportedly	adv	伝えられるところでは	-
+truncation	noun	切り詰め，切断
+lineage	noun	データの処理履歴
+presuppose	verb	前提とする
+concatenate	verb	連結する
+checksum	noun	整合性検査値
+verbatim	adv	一語一句そのまま	-
+decode	verb	復号する
+phishing	noun	偽装による情報詐取	-
+in the absence of	phrase	～がない場合に	-
+imputation	noun	欠損値補完
+spoof	verb	送信元を偽装する
+disambiguation	noun	曖昧性解消
+tamper	verb	不正に改変する
+meta-analysis	noun	複数研究の統計的統合	meta-analyses
+lemmatization	noun	辞書形への変換
+obfuscate	verb	難読化する
+preprint	noun	刊行前の公開原稿
+coreference	noun	共参照
+perimeter	noun	防御範囲の境界
+revisit	verb	再検討する
+keypoint	noun	画像の特徴点
+socket	noun	通信の接続口
+coincide	verb	一致する
+stride	noun	窓の移動間隔
+daemon	noun	常駐プロセス
+stratify	verb	層別化する
+replay	noun	経験の再利用
+namespace	noun	名前空間
+supersede	verb	従来のものを置換する
+episodic	adj	試行単位の	-
+callback	noun	後で呼ぶ関数
+stringent	adj	厳格な	-
+tabular	adj	表形式の	-
+cursor	noun	取得位置の目印
+pivotal	adj	極めて重要な	-
+exploitation	noun	推定上最良の行動選択
+definitive	adj	決定的な	-
+curvature	noun	曲率
+quorum	noun	合意に必要な最小数
+suppress	verb	抑制する
+concave	adj	凹な	-
+propagate	verb	変更を伝播する
+attenuate	verb	弱化する
+saddle	noun	鞍点
+abort	verb	処理を中止する
+precedent	noun	先例
+proximal	adj	近接の	-
+defer	verb	処理を延期する
+tenable	adj	擁護可能な	-
+annealing	noun	焼きなまし
+flush	verb	バッファを強制出力する
+tractable	adj	処理が容易な	-
+pseudorandom	adj	擬似乱数の	-
+toggle	verb	状態を反転する
+irreducible	adj	低減不能な，還元不能な	-
+additive	adj	加法的な	-
+subsume	verb	上位概念に包含する
+multiplicative	adj	乗法的な	-
+remediation	noun	不具合の是正
+parsimonious	adj	構成が簡潔な	-
+orthonormal	adj	正規直交の	-
+accountability	noun	説明責任	-
+contend	verb	主張する
+separable	adj	分離可能な	-
+charter	noun	目的や権限の規定書
+in turn	phrase	ひいては	-
+primal	adj	主問題の	-
+bisect	verb	二分探索で特定する
+endogenous	adj	内生的な	-
+dual	adj	双対の	-
+squash	verb	コミットを集約する
+disjoint	adj	互いに素な	-
+isotropic	adj	等方性の	-
+rebase	verb	変更の基点を移動する
+epistemic	adj	認識上の	-
+ordinal	adj	順序尺度の	-
+scaffold	verb	ひな型を生成する
+detrimental	adj	有害な	-
+autocorrelation	noun	自己相関
+coerce	verb	型を強制変換する
+disaggregate	verb	内訳に分解する
+dispersion	noun	散布度
+truncate	verb	指定長まで短縮する
+concomitant	adj	付随的な	-
+resampling	noun	再標本抽出
+equivocal	adj	曖昧な	-
+intercept	noun	切片
+append	verb	末尾に追加する
+spline	noun	区分多項式曲線
+prepend	verb	先頭に追加する
+emulate	verb	模倣する
+subgradient	noun	劣勾配
+transpile	verb	別言語のコードに変換する
+instrumental	adj	実現に重要な	-
+lexicon	noun	語彙目録
+inconclusive	adj	結論未確定の	-
+semidefinite	adj	半定値の	-
+mutable	adj	変更可能な	-
+interchangeable	adj	代替可能な	-
+vertex	noun	頂点	vertices
+volatile	adj	揮発性の	-
+parity	noun	同等性
+adjacency	noun	隣接関係
+brittle	adj	変更に脆弱な	-
+ancillary	adj	補助的な	-
+skewness	noun	歪度
+opaque	adj	内部が不透明な	-
+synonymous	adj	同義の	-
+kurtosis	noun	尖度
+vet	verb	妥当性を審査する
+typology	noun	類型論
+heteroscedastic	adj	不等分散の	-
+solicit	verb	意見を募集する
+propensity	noun	傾向
+stratification	noun	層別化
+indeterminate	adj	不確定な	-
+liaison	noun	連絡担当者
+tacit	adj	暗黙の	-
+identifiability	noun	識別可能性
+mandate	noun	正式な任務
+amplify	verb	増幅する
+whitening	noun	白色化
+remit	noun	担当範囲
+obviate	verb	不要とする
+shrinkage	noun	推定値の縮小
+stewardship	noun	データの管理責任	-
+ratify	verb	正式に承認する
+condense	verb	要約する
+endogeneity	noun	内生性
+convene	verb	会議を招集する
+impute	verb	欠測値を補完する
+lag	noun	時間差
+tweak	verb	小幅に調整する
+specious	adj	もっともらしいだけの	-
+minimax	noun	最大損失の最小化
+nit	noun	些細な指摘
+exposition	noun	詳しい説明
+combinatorial	adj	組合せの	-
+delimiter	noun	区切り文字
+rectify	verb	是正する
+bilinear	adj	双線形の	-
+manifest	noun	構成情報の一覧
+invariably	adv	例外なく	-
+sublinear	adj	劣線形の	-
+admissible	adj	許容可能な	-
+amortize	verb	計算費用を償却する
+percentile	noun	百分位数
+precursor	noun	先駆け
+luminance	noun	輝度
+cardinality	noun	集合の要素数
+debunk	verb	誤りを暴露する
+blur	noun	ぼけ
+tuple	noun	順序付きの組
+disprove	verb	反証する	disproves disproved disproven disproving
+warping	noun	座標の変形
+concede	verb	譲歩する
+inpainting	noun	画像の欠損補完
+disclosure	noun	脆弱性の公開
+endorse	verb	支持する
+monocular	adj	単眼の	-
+digest	noun	データの要約値
+proponent	noun	支持者
+reflectance	noun	反射率
+cipher	noun	暗号方式
+concur	verb	同意する
+hue	noun	色相
+cryptography	noun	暗号技術	-
+attest	verb	確かさを証明する
+homography	noun	平面間の射影変換
+allude	verb	間接的に言及する
+photometric	adj	測光の	-
+impersonate	verb	他者の名で操作する
+stark	adj	鮮明な	-
+parallax	noun	視差
+forensic	adj	証拠分析用の	-
+appreciably	adv	はっきり分かるほど	-
+dilate	verb	膨張処理する
+exfiltrate	verb	データを不正搬出する
+disregard	verb	無視する
+erosion	noun	収縮処理
+vault	noun	機密情報の保管庫
+indistinguishable	adj	識別不能な	-
+stereoscopic	adj	立体視の	-
+silo	noun	他と分断された組織
+pairwise	adj	対ごとの	-
+extractive	adj	抽出型の	-
+churn	noun	利用者の離脱	-
+antecedent	noun	先行要因
+abstractive	adj	生成型の	-
+monolithic	adj	一体型の	-
+reiterate	verb	繰り返し強調する
+anaphora	noun	照応
+transitive	adj	推移的な	-
+delimit	verb	範囲を限定する
+morpheme	noun	形態素
+topology	noun	接続の構成
+bibliography	noun	参考文献一覧
+phoneme	noun	音素
+cohesion	noun	機能の凝集度	-
+archetypal	adj	典型的な	-
+factuality	noun	事実性
+predicate	noun	真偽を返す条件式
+interplay	noun	相互作用
+polysemy	noun	多義性
+coalesce	verb	一体化する
+synonymy	noun	同義性
+traverse	verb	構造を順に走査する
+subordinate	adj	従属的な	-
+compositionality	noun	合成性，構成性
+collate	verb	照合し集約する
+equitable	adj	公正な	-
+transliteration	noun	翻字
+memoize	verb	結果を保存し再利用する
+modulate	verb	調節する
+abstention	noun	予測の棄権
+multiplex	verb	信号を多重化する
+idiosyncratic	adj	その対象に特有の	-
+aperiodic	adj	非周期的な	-
+ingress	noun	流入トラフィック	-
+contentious	adj	物議を醸すような	-
+egress	noun	流出トラフィック	-
+categorically	adv	断固として	-
+myopic	adj	近視眼的な	-
+hypervisor	noun	仮想マシン管理基盤
+judiciously	adv	慎重に判断して	-
+reachability	noun	到達可能性
+hibernate	verb	状態を保存し休止する
+preempt	verb	割り込んで中断する
+recast	verb	再構成する	recasts recast recasting
+controllability	noun	可制御性
+spawn	verb	子プロセスを生成する
+nomenclature	noun	命名法
+ergodic	adj	遍歴的な	-
+simplex	noun	単体	simplices
+cascade	verb	連鎖的に波及する
+engender	verb	事態を招来する
+adjoint	noun	随伴作用素
+semaphore	noun	並行処理の同期機構
+eschew	verb	意図的に回避する
+bijective	adj	全単射の	-
+starvation	noun	資源取得の無期限待ち	-
+confer	verb	付与する
+injective	adj	単射の	-
+alias	noun	別名
+moot	adj	実際には無意味な	-
+surjective	adj	全射の	-
+macro	noun	定型の命令展開
+onerous	adj	負担が多大な	-
+polyhedron	noun	多面体	polyhedra
+operand	noun	演算の対象
+decisively	adv	決定的に	-
+infimum	noun	最大下界	infima
+contiguous	adj	連続配置の	-
+apportion	verb	配分する
+supremum	noun	最小上界	suprema
+commutative	adj	可換な	-
+triangulate	verb	複数手法で検証する
+hydrate	verb	データで状態を復元する
+explicate	verb	詳しく解説する
+planar	adj	平面の	-
+escrow	noun	第三者への預託	-
+extraneous	adj	無関係な	-
+enclave	noun	隔離された実行領域
+tangential	adj	関連が希薄な	-
+linkage	noun	群間距離の定義
+fuzz	verb	異常入力で検査する
+vindicate	verb	正しさを立証する
+exponentiate	verb	指数関数を適用する
+pseudonymize	verb	識別情報を仮名化する
+elusive	adj	特定が困難な	-
+surprisal	noun	自己情報量
+disambiguate	verb	曖昧さを解消する
+chronologically	adv	時系列順に	-
+collocation	noun	連語
+transcode	verb	符号化方式を変換する
+discrepant	adj	食い違いのある	-
+grapheme	noun	書記素
+reentrant	adj	再入可能な	-
+recapitulate	verb	要点を再提示する
+hyponym	noun	下位語
+nudge	verb	軽く催促する
+fortuitous	adj	偶然の	-
+contractive	adj	縮小写像の	-
+rubric	noun	評価基準表
+tenet	noun	基本原則
+satisfiability	noun	充足可能性
+veto	verb	拒否権を行使する
+dampen	verb	抑制する
+multiplicity	noun	重複度
+jeopardize	verb	成功を危うくする
+evoke	verb	反応を喚起する
+discontinuity	noun	不連続性
+arbitrate	verb	紛争を仲裁する
+amend	verb	修正する
+dithering	noun	階調の擬似表現
+pioneer	verb	先駆的に開拓する
+parsimony	noun	簡潔性
+bloat	noun	不必要な肥大化	-
+devoid	adj	～が皆無の	-
+martingale	noun	条件付期待値保存過程
+precondition	noun	処理の事前条件
+erratum	noun	訂正記事	errata
+codomain	noun	終域
+embargo	noun	公開の一時禁止
+congruence	noun	適合，一致
+geodesic	noun	測地線
