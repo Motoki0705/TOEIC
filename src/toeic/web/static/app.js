@@ -328,11 +328,15 @@ function initStudy(root) {
       h(
         "div",
         { class: "actions" },
-        h("button", { class: "btn primary", "data-act": "learn", onclick: () => submit({ known: false }) }, "覚える"),
-        h("button", { class: "btn", "data-act": "known", onclick: () => submit({ known: true }) }, "もう知っている"),
+        h("button", { class: "btn primary", "data-act": "learn", onclick: () => submit({ known: false }) }, "覚える", hotkey("Space")),
+        h("button", { class: "btn", "data-act": "known", onclick: () => submit({ known: true }) }, "もう知っている", hotkey("Enter")),
       ),
     );
-    qEl.querySelector("[data-act=learn]").focus();
+  }
+
+  // キーボードでの答え方をボタンに添える（タッチ操作の端末では CSS で隠す）
+  function hotkey(name) {
+    return h("kbd", { class: "hotkey", "aria-hidden": "true" }, name);
   }
 
   function renderMcq(q) {
@@ -355,7 +359,7 @@ function initStudy(root) {
     const choices = h("div", { class: "choices judge", role: "group", "aria-label": "合っているか" });
     q.choices.forEach((c, i) => {
       const label = c.replace(/^[○×]\s*/, "");
-      choices.append(h("button", { class: "choice", "data-i": i, onclick: () => submit({ choice: i }) }, h("span", { class: "key" }, i === 0 ? "○" : "×"), h("span", {}, label)));
+      choices.append(h("button", { class: "choice", "data-i": i, onclick: () => submit({ choice: i }) }, h("span", { class: "key" }, i === 0 ? "○" : "×"), h("span", {}, label), hotkey(i === 0 ? "Enter" : "Space")));
     });
     setChildren(qEl,
       tag(q),
@@ -571,6 +575,16 @@ function initStudy(root) {
       if (e.key === "Backspace") { e.preventDefault(); st.scramble.back(); }
       else if (e.key === "Enter") { e.preventDefault(); st.scramble.send(); }
       else if (e.key.length === 1 && /\S/.test(e.key)) { e.preventDefault(); st.scramble.key(e.key); }
+      return;
+    }
+    // 新しい単語: Enter = もう知っている、Space = 知らない（覚える）。○×: Enter = ○、Space = ×
+    if ((st.q.type === "intro" || st.q.type === "judge") && (e.key === "Enter" || e.key === " ")) {
+      // Tab キーで選んだボタンの上では、そのボタンを押す（ブラウザの標準の動き）
+      if (e.target instanceof HTMLButtonElement && e.target.matches(":focus-visible")) return;
+      e.preventDefault();
+      if (e.repeat) return; // 押しっぱなしで次の問題まで答えない
+      const yes = e.key === "Enter";
+      submit(st.q.type === "intro" ? { known: yes } : { choice: yes ? 0 : 1 });
       return;
     }
     if (st.q.type === "mcq" || st.q.type === "judge") {

@@ -263,6 +263,9 @@ pre { background: var(--surface-2); padding: 8px 12px; border-radius: 6px; overf
   background: var(--surface-1); color: var(--text-primary); font: inherit; cursor: pointer;
 }
 .choice:hover:not(:disabled) { background: var(--surface-2); }
+kbd.hotkey { margin-left: 4px; font-size: 0.72rem; font-weight: 500; color: var(--text-secondary); }
+.choice kbd.hotkey { margin-left: auto; }
+@media (hover: none) { kbd.hotkey { display: none; } }
 .choice .key { flex: none; width: 1.8em; height: 1.8em; display: grid; place-items: center; border-radius: 50%; background: var(--surface-2); font-size: 0.82rem; font-weight: 700; }
 .choice.en { font-family: var(--font-en); font-size: 1.05rem; }
 .choice.correct { border-color: var(--good); background: var(--good-bg); }
