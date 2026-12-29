@@ -191,6 +191,7 @@ def _lexeme_info(content: Content, sense_id: str) -> dict[str, Any]:
         "collocations": lx.collocations,
         "ref_ja": None if lx.enriched else lx.ref_ja,
         "decks": list(lx.decks),
+        "level": lx.level,
     }
 
 

@@ -87,7 +87,8 @@ def test_enrich_check_and_apply(tmp_path, content_dir, content):
     ])
     report = pipeline.check_enrich(content, path)
     assert report["ok"], report
-    dest = pipeline.apply_enrich(path, "e1", content_dir=content_dir)
+    dest = content_dir / "lexicon" / "enrich" / "e1.jsonl"
+    assert pipeline.apply_enrich(path, "e1", content, content_dir=content_dir) == {dest: 1}
     assert dest.exists()
     c2 = load_content(content_dir)
     lx = c2.lexemes["w.invoice"]
@@ -101,6 +102,33 @@ def test_enrich_check_and_apply(tmp_path, content_dir, content):
     bad = tmp_path / "bad.jsonl"
     write_jsonl(bad, [{"id": "w.invoice", "senses": [{"id": "w.invoice.2", "ja": "x"}]}, {"id": "w.nonexistent", "pos": "noun"}])
     assert {e["line"] for e in pipeline.check_enrich(content, bad)["errors"]} == {1, 2}
+
+
+def test_enrich_of_words_only_in_my_book_stays_out_of_git(tmp_path, content_dir):
+    """自分の本にしかない語の補強は var/enrich/ に置き、content/（公開）には書かない。"""
+    user = tmp_path / "user"
+    book = user / "books" / "mybook"
+    book.mkdir(parents=True)
+    (book / "book.yaml").write_text("id: mybook\ntitle: 私の本\nlevels: [600点, 730点]\n", encoding="utf-8")
+    (book / "words.tsv").write_text(
+        "no\tlemma\tja\tlevel\n1\tinvoice\t\t600点\n2\tpacking slip\t荷物の紙\t730点\n", encoding="utf-8"
+    )
+    path = tmp_path / "enrich.jsonl"
+    write_jsonl(path, [
+        {"id": "w.invoice", "pos": "noun", "senses": [{"ja": "請求書"}]},
+        {"id": "w.packing_slip", "pos": "noun", "senses": [{"ja": "納品書"}], "collocations": ["enclose a packing slip"]},
+    ])
+    before = load_content(content_dir, user)
+    assert pipeline.check_enrich(before, path)["ok"]
+    public, private = content_dir / "lexicon" / "enrich" / "b1.jsonl", user / "enrich" / "b1.jsonl"
+    assert pipeline.apply_enrich(path, "b1", before, content_dir=content_dir, user_dir=user) == {public: 1, private: 1}
+    assert "packing" not in public.read_text(encoding="utf-8")
+    c = load_content(content_dir, user)
+    assert not c.errors, c.errors
+    slip = c.lexemes["w.packing_slip"]
+    assert slip.enriched and slip.senses[0].ja == "納品書" and slip.level == "730点"
+    # 本の語リストを消しても、公開の教材は単独で読める
+    assert not load_content(content_dir, tmp_path / "nobody").errors
 
 
 def test_set_status_retires_item(conn, content_dir, content):

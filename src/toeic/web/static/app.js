@@ -189,6 +189,7 @@ function lexemeDetails(info) {
   if (info.other_senses && info.other_senses.length) add("他の意味", info.other_senses.join(" / "));
   if (info.en) add("英英", h("span", { class: "en" }, info.en));
   if (info.ref_ja) add("辞書", h("span", { class: "muted" }, info.ref_ja));
+  if (info.level) add("レベル", info.level);
   return dl;
 }
 

@@ -25,7 +25,7 @@ from toeic.content.loader import Content
 from toeic.engine import mastery
 from toeic.engine.grammar import grammar_target
 from toeic.engine.vocab import sense_queue
-from toeic.models import BLANK, Item, LexemeOverlay, Provenance, normalize_stem
+from toeic.models import BLANK, Item, Lexeme, LexemeOverlay, Provenance, normalize_stem
 
 POOL_TARGET = 12  # 各 KC で「まだ解いていない問題」をこの数だけ保つ
 NEAR_TARGET = 6  # そのうち、今の実力に合う難しさ（目安 ±NEAR_BAND）の問題をこの数だけ保つ
@@ -361,16 +361,27 @@ def check_enrich(content: Content, path: Path) -> dict[str, Any]:
     return {"ok": not errors, "count": n, "errors": errors}
 
 
-def apply_enrich(path: Path, batch: str, content_dir: Path | None = None) -> Path:
-    content_dir = content_dir or config.CONTENT_DIR
-    dest = content_dir / "lexicon" / "enrich" / f"{batch}.jsonl"
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    with dest.open("w", encoding="utf-8") as f:
-        for _, row, _err in _draft_rows(path):
-            if row is not None:
-                ov = LexemeOverlay.model_validate(_prepare_overlay(row))
-                f.write(json.dumps(ov.model_dump(exclude_none=True), ensure_ascii=False) + "\n")
-    return dest
+def is_private(lx: Lexeme) -> bool:
+    """自分の本・自分で足した語にしかない語か（補強も git 管理外に置く）。"""
+    return bool(lx.decks) and all(d == "custom" or d.startswith("book:") for d in lx.decks)
+
+
+def apply_enrich(
+    path: Path, batch: str, content: Content, content_dir: Path | None = None, user_dir: Path | None = None
+) -> dict[Path, int]:
+    """補強を保存する。公開の語彙は content/lexicon/enrich/、自分の本にしかない語は var/enrich/（git 管理外）。"""
+    public = (content_dir or config.CONTENT_DIR) / "lexicon" / "enrich" / f"{batch}.jsonl"
+    private = (user_dir or config.VAR_DIR) / "enrich" / f"{batch}.jsonl"
+    out: dict[Path, list[str]] = {}
+    for _, row, _err in _draft_rows(path):
+        if row is not None:
+            ov = LexemeOverlay.model_validate(_prepare_overlay(row))
+            dest = private if is_private(content.lexemes[ov.id]) else public
+            out.setdefault(dest, []).append(json.dumps(ov.model_dump(exclude_none=True), ensure_ascii=False) + "\n")
+    for dest, lines in out.items():
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text("".join(lines), encoding="utf-8")
+    return {dest: len(lines) for dest, lines in out.items()}
 
 
 def new_batch_id(slug: str) -> str:

@@ -5,6 +5,7 @@
   2. content/lexicon/enrich/*.jsonl … サブエージェントによる補強（品詞・TOEIC での意味・派生語）
   3. var/custom.yaml                … 自分で追加した語（git 管理外）
   4. var/books/<id>/words.tsv       … 自分の本の語リスト（git 管理外）
+  5. var/enrich/*.jsonl             … 3・4 にしかない語の補強（git 管理外）
 
 リスニング（content/listening/）: skills.yaml（技能の KC）、sets/*.jsonl（音声の台本と設問）、
 voices.yaml（声の設定）、audio.jsonl と packs.json（音声ファイルの一覧と音声パック）。
@@ -111,6 +112,27 @@ def _fmt_validation(path: Path, line: int | str, e: ValidationError) -> str:
     return f"{path}:{line}: {msgs}"
 
 
+def _apply_overlays(enrich_dir: Path, content: Content) -> None:
+    """補強（*.jsonl）を語彙に重ねる。後のファイルほど優先。"""
+    errors = content.errors
+    for path in sorted(enrich_dir.glob("*.jsonl")):
+        for line, row in _read_jsonl(path, errors):
+            try:
+                ov = LexemeOverlay.model_validate(row)
+            except ValidationError as e:
+                errors.append(_fmt_validation(path, line, e))
+                continue
+            lx = content.lexemes.get(ov.id)
+            if lx is None:
+                errors.append(f"{path}:{line}: 補強対象の語 {ov.id} が見つかりません")
+                continue
+            # model_copy は検証しないので、Pydantic のオブジェクトのまま渡す
+            update = {
+                k: getattr(ov, k) for k in ("pos", "senses", "family", "collocations") if getattr(ov, k) is not None
+            }
+            content.lexemes[ov.id] = lx.model_copy(update={**update, "enriched": True})
+
+
 def _load_lexicon(root: Path, user_dir: Path, content: Content) -> None:
     lex_dir = root / "lexicon"
     errors = content.errors
@@ -131,22 +153,7 @@ def _load_lexicon(root: Path, user_dir: Path, content: Content) -> None:
                 lx.decks = {**existing.decks, **lx.decks}
             content.lexemes[lx.id] = lx
 
-    for path in sorted((lex_dir / "enrich").glob("*.jsonl")):
-        for line, row in _read_jsonl(path, errors):
-            try:
-                ov = LexemeOverlay.model_validate(row)
-            except ValidationError as e:
-                errors.append(_fmt_validation(path, line, e))
-                continue
-            lx = content.lexemes.get(ov.id)
-            if lx is None:
-                errors.append(f"{path}:{line}: 補強対象の語 {ov.id} が見つかりません")
-                continue
-            # model_copy は検証しないので、Pydantic のオブジェクトのまま渡す
-            update = {
-                k: getattr(ov, k) for k in ("pos", "senses", "family", "collocations") if getattr(ov, k) is not None
-            }
-            content.lexemes[ov.id] = lx.model_copy(update={**update, "enriched": True})
+    _apply_overlays(lex_dir / "enrich", content)
 
     custom = user_dir / "custom.yaml"
     if custom.exists():
@@ -379,6 +386,7 @@ def load_content(root: Path | None = None, user_dir: Path | None = None) -> Cont
     _check_legacy_user_files(root, content)
     _load_lexicon(root, user_dir, content)
     _load_books(user_dir / "books", content)
+    _apply_overlays(user_dir / "enrich", content)  # 本・自分で足した語だけの補強（git 管理外）
     _load_kcs(root, content)
     _load_items(root, content)
     _load_listening(root, content)
@@ -390,7 +398,7 @@ def load_content(root: Path | None = None, user_dir: Path | None = None) -> Cont
 
 
 def _signature(root: Path, user_dir: Path) -> tuple:
-    files = [*root.rglob("*"), *(user_dir / "books").rglob("*"), user_dir / "custom.yaml"]
+    files = [*root.rglob("*"), *(user_dir / "books").rglob("*"), *(user_dir / "enrich").glob("*"), user_dir / "custom.yaml"]
     sig = []
     for p in sorted(files):
         if p.is_file() and p.suffix in {".jsonl", ".yaml", ".yml", ".tsv", ".json"}:

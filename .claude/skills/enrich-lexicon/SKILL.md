@@ -31,7 +31,7 @@ uv run toeic validate
 
 エラーがあれば該当行を直す（既存の語義 id を消していないか、`.1` から連番かを確認）。
 
-保存先は `content/lexicon/enrich/$B.jsonl`。後のファイルほど優先されるので、同じ語を再補強した場合は新しいバッチが勝つ。
+保存先は `content/lexicon/enrich/$B.jsonl`。自分の本（`book:*`）や自分で足した語にしかない語は `var/enrich/$B.jsonl`（git 管理外）に自動で分かれる。後のファイルほど優先されるので、同じ語を再補強した場合は新しいバッチが勝つ。
 
 ## 4. 確認と報告
 

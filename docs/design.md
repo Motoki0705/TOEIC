@@ -89,6 +89,7 @@ TOEIC/
 │   ├── toeic.db                  # 解答ログ・学習状態・設定・報告した問題
 │   ├── books/<id>/{book.yaml,words.tsv}  # 自分の本の語リスト
 │   ├── custom.yaml               # 自分で足す語（任意）
+│   ├── enrich/*.jsonl            # 自分の本・自分で足した語だけの補強
 │   ├── audio/<key>.mp3           # リスニングの音声（音声パックからダウンロード、または toeic listening audio で作る）
 │   └── gen/<batch>/              # 生成の作業ディレクトリ（下書き・検証結果・不合格）
 ├── src/toeic/
@@ -112,7 +113,7 @@ TOEIC/
  "collocations": ["issue an invoice"], "decks": {"tsl": 412, "ngsl": 2650}, "ref_ja": "（EJDict の原文）"}
 ```
 
-- 読み込み順: `ngsl` → `tsl`（同じ語はデッキ情報を統合）→ `enrich/*.jsonl`（補強で上書き、`enriched: true`）→ `var/custom.yaml` → `var/books/*/words.tsv`。
+- 読み込み順: `ngsl` → `tsl`（同じ語はデッキ情報を統合）→ `enrich/*.jsonl`（補強で上書き、`enriched: true`）→ `var/custom.yaml` → `var/books/*/words.tsv` → `var/enrich/*.jsonl`（自分の本にしかない語の補強）。
 - 語義 id（`w.invoice.1`）は学習カードの id になるので、**一度付けたら変えない**。補強でも既存の id は残す（`toeic lexicon check` が確認する）。
 - 自動生成の意味（EJDict から抽出）は誤訳や TOEIC で使わない意味を含む。学習中の語から順にサブエージェントで補強する。
 

@@ -273,13 +273,14 @@ def lexicon_check(path: Path) -> None:
 
 @lexicon_app.command("apply")
 def lexicon_apply(path: Path, batch: str) -> None:
-    """チェック済みの補強を content/lexicon/enrich/<batch>.jsonl に保存する。"""
-    report = pipeline.check_enrich(load_content(), path)
+    """チェック済みの補強を content/lexicon/enrich/<batch>.jsonl に保存する（自分の本にしかない語は var/enrich/ へ）。"""
+    content = load_content()
+    report = pipeline.check_enrich(content, path)
     if not report["ok"]:
         _print_json(report)
         raise typer.Exit(1)
-    dest = pipeline.apply_enrich(path, batch)
-    typer.echo(f"{report['count']} 語を {dest} に保存しました")
+    for dest, n in pipeline.apply_enrich(path, batch, content).items():
+        typer.echo(f"{n} 語を {dest} に保存しました")
 
 
 # --------------------------------------------------------------------------- listening

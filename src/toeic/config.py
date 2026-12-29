@@ -15,6 +15,7 @@ RAW_DIR = DATA_DIR / "raw"
 #   var/toeic.db      … 解答ログ・学習状態・設定・報告した問題
 #   var/books/<id>/   … 自分の本の語リスト
 #   var/custom.yaml   … 自分で足す語
+#   var/enrich/       … 自分の本・自分で足した語だけの補強
 #   var/gen/          … 教材の生成中の作業ファイル（消してよい）
 VAR_DIR = Path(os.environ.get("TOEIC_VAR", ROOT / "var"))
 GEN_DIR = VAR_DIR / "gen"

@@ -17,6 +17,7 @@
     {% if i.other_senses %}<dt>他の意味</dt><dd>{{ i.other_senses | join(' / ') }}</dd>{% endif %}
     {% if i.en %}<dt>英英</dt><dd class="en">{{ i.en }}</dd>{% endif %}
     {% if i.ref_ja %}<dt>辞書</dt><dd class="muted">{{ i.ref_ja }}</dd>{% endif %}
+    {% if i.level %}<dt>レベル</dt><dd>{{ i.level }}</dd>{% endif %}
   </dl>
 </section>
 

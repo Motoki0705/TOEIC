@@ -374,6 +374,29 @@ def _streak(conn: sqlite3.Connection, now: datetime) -> int:
     return n
 
 
+def book_levels(conn: sqlite3.Connection, content: Content) -> list[dict[str, Any]]:
+    """本ごと・レベルごとの、学習した語と定着した語の数（各語の第 1 語義で数える）。"""
+    cards = {r["ref"]: r for r in conn.execute("SELECT ref, state, stability FROM cards WHERE kind='vocab' AND facet='recognize'")}
+    out = []
+    for book in content.books.values():
+        deck = f"book:{book.id}"
+        rows: dict[str, dict[str, Any]] = {lv: {"level": lv, "total": 0, "introduced": 0, "mature": 0} for lv in book.levels}
+        for lx in content.lexemes.values():
+            if deck not in lx.decks:
+                continue
+            lv = lx.level or "—"
+            row = rows.setdefault(lv, {"level": lv, "total": 0, "introduced": 0, "mature": 0})
+            row["total"] += 1
+            card = cards.get(lx.senses[0].id)
+            if card is not None:
+                row["introduced"] += 1
+                row["mature"] += int(srs.stage_of(card["state"], card["stability"]) == "mature")
+        levels = [r for r in rows.values() if r["total"]]
+        if levels:
+            out.append({"title": book.title, "levels": levels})
+    return out
+
+
 def word_rows(
     conn: sqlite3.Connection,
     content: Content,
@@ -532,6 +555,7 @@ def progress_data(
         "activity_top": act_top,
         "activity_ticks": ticks(act_top, 2),
         "formats": _format_stats(conn, ds[0].isoformat()),
+        "books": book_levels(conn, content),
         "words": words,
         "words_total": words_total,
         "show_all": show_all,

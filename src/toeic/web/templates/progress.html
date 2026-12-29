@@ -214,6 +214,19 @@
     <input type="search" name="q" value="{{ p.q }}" placeholder="英語または日本語で検索（未学習の語も探せます）" aria-label="単語を検索">
     <button class="btn">検索</button>
   </form>
+  {% if not p.q and p.books %}
+  <div class="table-scroll">
+  <table class="words">
+    <thead><tr><th>自分の本</th><th>レベル</th><th class="r">学習した語</th><th class="r">うち定着</th></tr></thead>
+    <tbody>
+    {% for b in p.books %}{% for lv in b.levels %}
+    <tr><td>{{ b.title if loop.first else '' }}</td><td>{{ lv.level }}</td>
+      <td class="r nowrap">{{ lv.introduced }} / {{ lv.total }}（{{ (100 * lv.introduced / lv.total) | round | int }}%）</td><td class="r">{{ lv.mature }}</td></tr>
+    {% endfor %}{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
   {% if not p.q %}
   <ul class="chips" aria-label="段階で絞り込む">
     {% for key, name in [('all', 'すべて'), ('learning', '学習中'), ('short', '短期'), ('mid', '中期'), ('mature', '定着'), ('weak', '苦手')] %}
