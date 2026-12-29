@@ -136,6 +136,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "listening_speed": 1.0,  # 再生の速さ
     "listening_replay": "free",  # free: 何度でも聞き直せる / once: 本番と同じ 1 回だけ
     "listening_accents": ["us", "uk", "ca", "au"],  # 出題する話し手の訛り
+    "listening_types": ["lc_short", "lc_dictation", "part2", "part3", "part4"],  # 出題する種類
 }
 
 

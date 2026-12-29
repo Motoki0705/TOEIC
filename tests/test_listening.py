@@ -156,6 +156,20 @@ def test_accent_setting_filters_sets(conn, content):
     )
 
 
+def test_type_setting_removes_dictation(conn, content):
+    """書き取りを外すと、出題にも、書き取りでしか問わない技能の習熟にも出ない。"""
+    _make_audio(content)
+    settings = store.get_settings(conn)
+    by_type = {r.set.type: r.set for r in content.lsets.values()}
+    skill = by_type["lc_dictation"].questions[0].skill
+    names = lambda s: {k["id"] for c in listening.summary(conn, content, s)["categories"] for k in c["skills"]}  # noqa: E731
+    assert by_type["lc_dictation"].id in listening.playable_sets(conn, content, settings) and skill in names(settings)
+    off = {**settings, "listening_types": [t for t in settings["listening_types"] if t != "lc_dictation"]}
+    assert by_type["lc_dictation"].id not in listening.playable_sets(conn, content, off)
+    assert names(off) == names(settings) - {skill}
+    assert listening.summary(conn, content, off)["sets_total"] == listening.summary(conn, content, settings)["sets_total"] - 1
+
+
 def test_judge_typed():
     assert listening.judge_typed("8.45", "8:45", []) == (True, False)
     assert listening.judge_typed("Eight forty five", "8:45", ["eight forty-five"]) == (True, False)

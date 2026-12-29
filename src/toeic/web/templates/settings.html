@@ -34,6 +34,12 @@
 
   <h2 id="listening">リスニング</h2>
   <label>1 セッションの問題数（音声の数） <input type="number" name="listening_session_size" min="3" max="50" value="{{ s.listening_session_size }}"></label>
+  <fieldset class="checks">
+    <legend>出題する種類</legend>
+    {% for t, label in listening_types.items() %}
+    <label class="toggle"><input type="checkbox" name="listening_types" value="{{ t }}" {% if t in s.listening_types %}checked{% endif %}> {{ label }}</label>
+    {% endfor %}
+  </fieldset>
   <label>リスニングの難しさ
     <select name="listening_target">
       {% for v, label in [(0.82, '易しめ（8 割ほど正解できる問題）'), (0.72, 'ふつう（7 割ほど正解できる問題）'), (0.62, '難しめ（6 割ほど正解できる問題）')] %}

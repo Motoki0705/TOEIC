@@ -22,6 +22,7 @@ from toeic import audio, autostart, config, store
 from toeic.content.loader import Content, ContentCache
 from toeic.engine import formats, grammar, listening, mastery, srs, vocab
 from toeic.engine.apply import ensure_current
+from toeic.models import LISTENING_TYPE_JA
 from toeic.pipeline import generation_plan
 from toeic.web import views
 from toeic.web.views import STATUS_JA, dashboard_data
@@ -52,6 +53,14 @@ app.state.serve = {"host": "127.0.0.1", "port": 8000}
 app.state.shutdown = None
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 templates = Jinja2Templates(directory=HERE / "templates")
+
+
+def _static(name: str) -> str:
+    """画面用のファイルの URL。更新時刻を付けて、更新後にブラウザが古い版を使い続けないようにする。"""
+    return f"/static/{name}?v={(HERE / 'static' / name).stat().st_mtime_ns:x}"
+
+
+templates.env.globals["static"] = _static
 templates.env.filters["md"] = lambda s: markdown.markdown(s or "")
 templates.env.filters["local"] = views.local_time
 
@@ -195,7 +204,7 @@ def settings_page(
     s = store.get_settings(conn)
     return _render(
         request, "settings.html", s=s, decks=content.decks(), books=content.books, saved=saved,
-        vocab_formats=_format_choices(s), auto=auto, auto_result=autostart_result, port=srv["port"], can_stop=request.app.state.shutdown is not None,
+        vocab_formats=_format_choices(s), listening_types=LISTENING_TYPE_JA, auto=auto, auto_result=autostart_result, port=srv["port"], can_stop=request.app.state.shutdown is not None,
     )
 
 
@@ -222,6 +231,7 @@ def settings_post(
     listening_speed: float = Form(1.0),
     listening_replay: str = Form("free"),
     listening_accents: list[str] = Form(["us", "uk", "ca", "au"]),
+    listening_types: list[str] = Form(list(LISTENING_TYPE_JA)),
     conn=Depends(get_conn),
 ):
     decks = [d.strip() for d in vocab_decks.replace("\n", ",").split(",") if d.strip()]
@@ -240,6 +250,7 @@ def settings_post(
             "listening_speed": min(listening.SPEEDS, key=lambda v: abs(v - listening_speed)),
             "listening_replay": "once" if listening_replay == "once" else "free",
             "listening_accents": accents or ["us", "uk", "ca", "au"],
+            "listening_types": [t for t in LISTENING_TYPE_JA if t in listening_types] or list(LISTENING_TYPE_JA),
         },
     )
     return RedirectResponse("/settings?saved=1", status_code=303)

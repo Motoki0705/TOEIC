@@ -64,19 +64,25 @@ def available_keys() -> set[str]:
     return {p.name.removesuffix(audio.AUDIO_EXT) for p in d.iterdir() if p.name.endswith(audio.AUDIO_EXT)}
 
 
+def enabled_types(settings: dict[str, Any]) -> set[str]:
+    """設定で選んだ種類（短い文・書き取り・Part 2〜4）。"""
+    return set(settings.get("listening_types") or LISTENING_TYPE_JA) & set(LISTENING_TYPE_JA) or set(LISTENING_TYPE_JA)
+
+
 def flagged_sets(conn: sqlite3.Connection) -> set[str]:
     return {r[0] for r in conn.execute("SELECT DISTINCT item_id FROM item_flags WHERE resolved=0 AND item_id LIKE 'l-%'")}
 
 
 def playable_sets(conn: sqlite3.Connection, content: Content, settings: dict[str, Any], have: set[str] | None = None) -> set[str]:
-    """音声がそろっていて、設定の訛りに合い、報告されていない（出題できる）問題。"""
+    """音声がそろっていて、設定の種類・訛りに合い、報告されていない（出題できる）問題。"""
     have = available_keys() if have is None else have
     accents = set(settings.get("listening_accents") or ACCENT_JA)
+    types = enabled_types(settings)
     flagged = flagged_sets(conn)
     out = set()
     for sid, rec in content.lsets.items():
         ls = rec.set
-        if ls.status != "approved" or sid in flagged:
+        if ls.status != "approved" or ls.type not in types or sid in flagged:
             continue
         if any(sp.accent not in accents for sp in ls.speakers.values()):
             continue
@@ -426,21 +432,26 @@ def summary(conn: sqlite3.Connection, content: Content, settings: dict[str, Any]
     by_skill = questions_by_skill(content, sets)
     states = mastery.load_kc_states(conn)
     views = mastery.kc_views(content, states, content.lkcs, by_skill)
-    approved = [sid for sid, r in content.lsets.items() if r.set.status == "approved"]
+    types = enabled_types(settings)
+    approved = [sid for sid, r in content.lsets.items() if r.set.status == "approved" and r.set.type in types]
+    # 設定で外した種類でしか問わない技能（書き取りを外したときの「語句を書き取る」など）は、習熟の一覧と平均に入れない
+    used = {q.skill for sid in approved for q in content.lsets[sid].set.questions}
+    off = {q.skill for r in content.lsets.values() for q in r.set.questions} - used
+    lkcs = {k: kc for k, kc in content.lkcs.items() if k not in off}
     needed = {c.key for sid in approved for c in content.lclips.get(sid, [])}
     missing = needed - have
     packs = audio.missing_packs(needed, content.audio_manifest)
     cats = []
     for cat in content.lcategories:
         skills = []
-        for kc_id, kc in content.lkcs.items():
+        for kc_id, kc in lkcs.items():
             if kc.category != cat.id:
                 continue
             v = views[kc_id]
             skills.append({"id": kc_id, "name": kc.name, "p": v.p, "n": v.n, "status": v.status, "items": v.items_total})
         cats.append({"id": cat.id, "name": cat.name, "skills": skills})
-    total_w = sum(kc.weight for kc in content.lkcs.values()) or 1.0
-    overall = sum(kc.weight * views[k].p for k, kc in content.lkcs.items()) / total_w if content.lkcs else 0.0
+    total_w = sum(kc.weight for kc in lkcs.values()) or 1.0
+    overall = sum(kc.weight * views[k].p for k, kc in lkcs.items()) / total_w if lkcs else 0.0
     answered = conn.execute("SELECT COUNT(*) FROM attempts WHERE kind='listening'").fetchone()[0]
     return {
         "categories": cats,

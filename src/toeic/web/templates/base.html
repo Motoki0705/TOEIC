@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#191919" media="(prefers-color-scheme: dark)">
 <title>{% block title %}TOEIC Trainer{% endblock %}</title>
-<link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+<link rel="stylesheet" href="{{ static('style.css') }}">
 </head>
 <body class="page-{{ nav }}">
 <header class="topbar">
@@ -34,7 +34,7 @@
   </div>
 </dialog>
 <div class="tooltip" role="tooltip" hidden></div>
-<script src="{{ url_for('static', path='app.js') }}" defer></script>
+<script src="{{ static('app.js') }}" defer></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>
