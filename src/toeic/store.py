@@ -120,6 +120,8 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "desired_retention": 0.9,
     # 新出語を出すデッキ（優先順）。book:* は書籍すべて。
     "vocab_decks": ["book:*", "custom", "tsl"],
+    # 単語の出題形式。all: すべて / choice: 選択式だけ（入力・並べ替えを出さない）
+    "vocab_formats": "all",
     "session_size": 20,
     "grammar_session_size": 10,
     # 文法の問題を選ぶときに狙う正答率（高いほど易しい問題を出す）

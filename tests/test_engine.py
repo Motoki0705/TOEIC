@@ -134,6 +134,29 @@ def test_format_material(content):
     assert span.surface == "attend" and span.before == "All staff are required to "
 
 
+def test_choice_only_never_asks_to_type(conn, content):
+    """選択式だけの設定では、どの段階でも入力・並べ替えの形式を出さない。"""
+    settings = store.get_settings(conn)
+    typed = {"scramble", "spell", "dictation", "cloze_type"}
+    assert {f.id for f in formats.FORMATS.values() if not f.choice} == typed
+    rng = random.Random(0)
+    everything = {"example", "family", "items", "audio"}
+    for facet in srs.FACETS:
+        for available in (set(), everything):
+            for settled in (False, True):
+                order = formats.choose_formats(facet, available, settled, rng, choice_only=True)
+                assert order and not typed & set(order), (facet, order)
+
+    # 設定が次の 1 問の選び方に効く（英語の段階は、既定では入力の形式も出る）
+    srs.create_card(conn, srs.vocab_card_id("w.invoice.1", "recall"), "vocab", "w.invoice.1", "recall", NOW)
+    for value, types in (("choice", {"mcq"}), ("all", {"mcq", "typing", "scramble"})):
+        got = {
+            vocab.next_question(conn, content, {**settings, "vocab_formats": value}, NOW, random.Random(seed), audio=True)["type"]
+            for seed in range(60)
+        }
+        assert got == types, (value, got)
+
+
 def test_choose_formats_respects_material(content):
     rng = random.Random(0)
     for settled in (False, True):

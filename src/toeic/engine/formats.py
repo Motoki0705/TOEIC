@@ -36,6 +36,7 @@ class Format:
     # 入力する形式: BASE_LETTERS を超える 1 文字ごとに、速い・遅いの基準を延ばす（ミリ秒）
     fast_per_letter: int = 0
     slow_per_letter: int = 0
+    choice: bool = True  # 選択肢から選ぶ形式（False は文字を入力・並べ替える形式）
 
     def thresholds(self, letters: int | None = None) -> tuple[int, int]:
         """(これより速い正解は Easy, これより遅い正解は Hard) のミリ秒。letters は答えの文字数。"""
@@ -60,11 +61,11 @@ FORMATS: dict[str, Format] = {
         Format("listen", "recognize", "聞いて意味を選ぶ", 3500, 10000, ("audio",), weight_new=1, weight_old=2),
         Format("context", "recognize", "例文の中の意味", 5000, 15000, ("example",), weight_new=1, weight_old=2),
         Format("pick_en", "recall", "英語を選ぶ", 3000, 9000, max_rating=Rating.Good, weight_new=3, weight_old=0.5),
-        Format("scramble", "recall", "文字の並べ替え", 6000, 20000, weight_new=2, weight_old=1, fast_per_letter=600, slow_per_letter=2000),
-        Format("spell", "recall", "スペルを書く", 4000, 15000, weight_new=1, weight_old=3, fast_per_letter=400, slow_per_letter=1500),
-        Format("dictation", "recall", "聞いて書く", 6000, 20000, ("audio",), weight_new=0.5, weight_old=2, fast_per_letter=600, slow_per_letter=2000),
+        Format("scramble", "recall", "文字の並べ替え", 6000, 20000, weight_new=2, weight_old=1, fast_per_letter=600, slow_per_letter=2000, choice=False),
+        Format("spell", "recall", "スペルを書く", 4000, 15000, weight_new=1, weight_old=3, fast_per_letter=400, slow_per_letter=1500, choice=False),
+        Format("dictation", "recall", "聞いて書く", 6000, 20000, ("audio",), weight_new=0.5, weight_old=2, fast_per_letter=600, slow_per_letter=2000, choice=False),
         Format("cloze", "use", "例文の穴埋め（選択）", 6000, 20000, ("example",), weight_new=3, weight_old=1),
-        Format("cloze_type", "use", "例文の穴埋め（入力）", 8000, 25000, ("example",), weight_new=1, weight_old=2.5, fast_per_letter=600, slow_per_letter=2000),
+        Format("cloze_type", "use", "例文の穴埋め（入力）", 8000, 25000, ("example",), weight_new=1, weight_old=2.5, fast_per_letter=600, slow_per_letter=2000, choice=False),
         Format("family", "use", "派生語を選ぶ", 6000, 20000, ("family",), weight_new=1.5, weight_old=1.5),
         Format("item", "use", "例文問題", 6000, 25000, ("items",), weight_new=2, weight_old=2),
     ]
@@ -74,6 +75,8 @@ FORMATS: dict[str, Format] = {
 DEFAULT_FORMAT = {"recognize": "meaning", "recall": "spell", "use": "item"}
 # どの形式も作れなかったときの最後の手段（教材がなくても必ず作れる）
 FALLBACK = {"recognize": "meaning", "recall": "spell", "use": "spell"}
+# 選択式だけにする設定（vocab_formats = "choice"）のとき
+FALLBACK_CHOICE = {"recognize": "meaning", "recall": "pick_en", "use": "pick_en"}
 
 FACET_FORMATS: dict[str, list[str]] = {}
 for _f in FORMATS.values():
@@ -170,12 +173,16 @@ def choose_formats(
     settled: bool,
     rng: random.Random,
     avoid: tuple[str | None, ...] = (),
+    choice_only: bool = False,
 ) -> list[str]:
-    """出す形式の候補を、重み付きでランダムな順に並べて返す（先頭から作れたものを使う）。"""
+    """出す形式の候補を、重み付きでランダムな順に並べて返す（先頭から作れたものを使う）。
+
+    choice_only=True は選択式だけ（1 問を短い時間で答えて、数をこなしたいとき）。
+    """
     cands = []
     for fid in FACET_FORMATS[facet]:
         f = FORMATS[fid]
-        if not set(f.needs) <= available:
+        if not set(f.needs) <= available or (choice_only and not f.choice):
             continue
         w = f.weight_old if settled else f.weight_new
         if avoid and fid == avoid[0]:
@@ -193,7 +200,7 @@ def choose_formats(
                 order.append(fid)
                 cands.pop(i)
                 break
-    fb = FALLBACK[facet]
+    fb = (FALLBACK_CHOICE if choice_only else FALLBACK)[facet]
     if fb not in order:
         order.append(fb)
     return order

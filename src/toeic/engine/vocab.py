@@ -236,6 +236,7 @@ def next_question(
 ) -> dict[str, Any] | None:
     """次の 1 問。audio=True はブラウザが英語を読み上げられるとき（聞き取りの形式を使う）。"""
     rng = rng or random.Random()
+    choice_only = settings["vocab_formats"] == "choice"
     rows = _today_rows(conn, study_day(now))
     facets_today: dict[str, set[str]] = {}
     for r in rows:
@@ -265,7 +266,7 @@ def next_question(
     if new_sense and (not due or since_new >= NEW_EVERY):
         return _build_intro(conn, content, new_sense, now)
     if due:
-        return _build_review(conn, content, due[0], now, rng, audio)
+        return _build_review(conn, content, due[0], now, rng, audio, choice_only)
     ahead = [
         r
         for r in conn.execute(
@@ -274,7 +275,7 @@ def next_question(
         if eligible(r)
     ]
     if ahead:
-        return _build_review(conn, content, ahead[0], now, rng, audio)
+        return _build_review(conn, content, ahead[0], now, rng, audio, choice_only)
     return None
 
 
@@ -580,7 +581,13 @@ def _last_format(conn: sqlite3.Connection, where: str, args: tuple) -> str | Non
 
 
 def _build_review(
-    conn: sqlite3.Connection, content: Content, card: sqlite3.Row, now: datetime, rng: random.Random, audio: bool = False
+    conn: sqlite3.Connection,
+    content: Content,
+    card: sqlite3.Row,
+    now: datetime,
+    rng: random.Random,
+    audio: bool = False,
+    choice_only: bool = False,
 ) -> dict[str, Any]:
     sense_id, facet = card["ref"], card["facet"]
     lx, sense = content.senses[sense_id]
@@ -593,7 +600,7 @@ def _build_review(
     )
     ctx = Ctx(conn, content, card, lx, sense, sense_id, rng)
     built, fmt = None, "spell"
-    for fmt in [*formats.choose_formats(facet, available, settled, rng, avoid), "spell"]:
+    for fmt in [*formats.choose_formats(facet, available, settled, rng, avoid, choice_only=choice_only), "spell"]:
         built = BUILDERS[fmt](ctx)
         if built:
             break

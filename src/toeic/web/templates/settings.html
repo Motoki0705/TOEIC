@@ -18,6 +18,12 @@
       {% endfor %}
     </select>
     <small class="muted">解いた結果から推定した実力に合わせて、この正答率になりそうな問題を選びます</small></label>
+  <label>単語の出題形式
+    <select name="vocab_formats">
+      <option value="all" {% if s.vocab_formats == 'all' %}selected{% endif %}>すべて（選択・入力・並べ替え）</option>
+      <option value="choice" {% if s.vocab_formats == 'choice' %}selected{% endif %}>選択式だけ（短い時間で数をこなす）</option>
+    </select>
+    <small class="muted">選択式だけにすると、スペルを書く・聞いて書く・文字の並べ替え・例文の穴埋め（入力）は出ません</small></label>
   <label>単語の出題順（デッキをカンマ区切りで、先頭から順に出題）
     <input name="vocab_decks" value="{{ s.vocab_decks | join(', ') }}">
     <small class="muted"><code>tsl+ai</code> のように <code>+</code> でつなぐと、同じ順位で交互に出題します。使えるデッキ: {% for dk, n in decks.items() %}<code>{{ dk }}</code>（{{ n }} 語）{{ '、' if not loop.last }}{% endfor %}</small></label>
