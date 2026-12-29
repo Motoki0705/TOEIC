@@ -197,6 +197,8 @@ function pct(p) {
   return Math.round(p * 100);
 }
 
+const AUTO_NEXT_MS = 450;
+
 function initStudy(root) {
   const kind = root.dataset.kind;
   const mode = root.dataset.mode;
@@ -206,7 +208,7 @@ function initStudy(root) {
   const countEl = document.getElementById("count");
   const fill = document.getElementById("progress-fill");
 
-  const st = { count: 0, correct: 0, graded: 0, q: null, shownAt: 0, busy: false, phase: "idle", hinted: false, last: null };
+  const st = { count: 0, correct: 0, graded: 0, q: null, shownAt: 0, busy: false, phase: "idle", hinted: false, last: null, timer: 0 };
 
   const setProgress = () => {
     countEl.textContent = st.count;
@@ -225,6 +227,7 @@ function initStudy(root) {
   }
 
   async function next() {
+    clearTimeout(st.timer);
     if (st.busy) return;
     fbEl.hidden = true;
     setChildren(fbEl);
@@ -279,7 +282,6 @@ function initStudy(root) {
   // ---------------------------------------------------------------- 描画
   function render(q) {
     st.scramble = null;
-    if (q.type === "intro") return renderIntro(q);
     if (q.type === "typing") return renderTyping(q);
     if (q.type === "scramble") return renderScramble(q);
     if (q.type === "judge") return renderJudge(q);
@@ -288,7 +290,7 @@ function initStudy(root) {
 
   function tag(q) {
     if (q.kind === "grammar") return h("span", { class: "tag" }, q.mode === "kc_review" ? "確認問題" : q.mode === "diagnostic" ? "診断" : "Part 5");
-    return h("span", { class: "tag" }, `${q.mode === "learn" ? "学習中" : "復習"}・${q.facet_ja}・${q.format_name}`);
+    return h("span", { class: "tag" }, `${{ new: "新しい単語", learn: "学習中" }[q.mode] || "復習"}・${q.format_name}`);
   }
 
   function speakBtn(text) {
@@ -318,21 +320,6 @@ function initStudy(root) {
 
   function idkButton(label = "わからない") {
     return h("button", { class: "btn small ghost idk", onclick: () => submit({ choice: null }) }, label);
-  }
-
-  function renderIntro(q) {
-    setChildren(qEl,
-      h("span", { class: "tag" }, "新しい単語"),
-      h("p", { class: "lemma" }, q.lemma, " ", h("span", { class: "pos" }, q.pos_ja), " ", speakBtn(q.speak)),
-      h("p", { class: "gloss" }, q.ja),
-      h("div", { class: "details" }, lexemeDetails(q)),
-      h(
-        "div",
-        { class: "actions" },
-        h("button", { class: "btn primary", "data-act": "learn", onclick: () => submit({ known: false }) }, "覚える", hotkey("Space")),
-        h("button", { class: "btn", "data-act": "known", onclick: () => submit({ known: true }) }, "もう知っている", hotkey("Enter")),
-      ),
-    );
   }
 
   // キーボードでの答え方をボタンに添える（タッチ操作の端末では CSS で隠す）
@@ -447,34 +434,33 @@ function initStudy(root) {
     st.phase = "grading";
     const q = st.q;
     const ms = Math.round(performance.now() - st.shownAt);
-    // 新しい単語（覚える / もう知っている）は答え合わせを出さず、すぐ次の問題へ
-    const intro = q.type === "intro";
-    if (intro) qEl.querySelectorAll(".actions button").forEach((b) => (b.disabled = true));
-    let advance = false;
     try {
       const body = { token: q.token, ms, ...ans };
       if (q.kind === "vocab") body.hinted = st.hinted;
       const fb = await api(`/api/${q.kind}/answer`, body);
       st.count += 1;
-      if (!intro) {
-        st.graded += 1;
-        if (fb.correct) st.correct += 1;
-      }
+      st.graded += 1;
+      if (fb.correct) st.correct += 1;
       st.last = q.item_id || null;
       setProgress();
-      if (intro) {
-        advance = true;
-      } else {
-        showFeedback(q, fb);
-        st.phase = "feedback";
-      }
+      if (fb.auto_next) flashCorrect(fb);
+      else showFeedback(q, fb);
+      st.phase = "feedback";
     } catch (e) {
       st.phase = "asking";
       showError(e.message);
     } finally {
       st.busy = false;
     }
-    if (advance) await next();
+  }
+
+  // 正解したら、正解の選択肢を一瞬見せてから次へ進む（Enter ですぐ進める）
+  function flashCorrect(fb) {
+    if (st.q.type === "mcq" || st.q.type === "judge") markChoices(fb);
+    else qEl.querySelectorAll("input, button").forEach((el) => (el.disabled = true));
+    setChildren(fbEl, h("p", { class: "verdict ok", role: "status" }, "✓ 正解"));
+    fbEl.hidden = false;
+    st.timer = setTimeout(next, AUTO_NEXT_MS);
   }
 
   function markChoices(fb) {
@@ -531,7 +517,6 @@ function initStudy(root) {
       parts.push(box);
     }
     if (fb.mastered && fb.mastered.length) parts.push(h("p", { class: "row" }, h("span", { class: "badge" }, "習熟"), " ", fb.mastered.join("、")));
-    if (fb.unlocked) parts.push(h("p", { class: "row" }, h("span", { class: "badge" }, "解放"), ` 「${fb.unlocked}」カードが明日から出題されます`));
 
     const actions = h("div", { class: "actions" });
     const nextBtn = h("button", { class: "btn primary", onclick: next }, st.count >= size ? "結果を見る" : "次へ");
@@ -578,14 +563,14 @@ function initStudy(root) {
       else if (e.key.length === 1 && /\S/.test(e.key)) { e.preventDefault(); st.scramble.key(e.key); }
       return;
     }
-    // 新しい単語: Enter = もう知っている、Space = 知らない（覚える）。○×: Enter = ○、Space = ×
-    if ((st.q.type === "intro" || st.q.type === "judge") && (e.key === "Enter" || e.key === " ")) {
+    // ○×: Enter = ○、Space = ×
+    if (st.q.type === "judge" && (e.key === "Enter" || e.key === " ")) {
       // Tab キーで選んだボタンの上では、そのボタンを押す（ブラウザの標準の動き）
       if (e.target instanceof HTMLButtonElement && e.target.matches(":focus-visible")) return;
       e.preventDefault();
       if (e.repeat) return; // 押しっぱなしで次の問題まで答えない
       const yes = e.key === "Enter";
-      submit(st.q.type === "intro" ? { known: yes } : { choice: yes ? 0 : 1 });
+      submit({ choice: yes ? 0 : 1 });
       return;
     }
     if (st.q.type === "mcq" || st.q.type === "judge") {

@@ -77,13 +77,13 @@ def generation_plan(conn: sqlite3.Connection, content: Content, settings: dict[s
         )
     grammar.sort(key=lambda g: -g["priority"])
 
-    # 用法（例文の穴埋め）カードを解放できる語：想起カードがあり、例文問題がまだ無い
+    # 例文の穴埋めを作る語：学習中で、例文問題がまだ無い（記憶の持ちが長く、先に出せるようになる順）
     cloze = []
     for r in conn.execute(
-        "SELECT ref, stability FROM cards WHERE kind='vocab' AND facet IN ('recall','recognize') ORDER BY stability DESC"
+        "SELECT ref FROM cards WHERE kind='vocab' ORDER BY stability DESC"
     ):
         sid = r["ref"]
-        if sid in content.items_by_sense or sid not in content.senses or any(c["sense"] == sid for c in cloze):
+        if sid in content.items_by_sense or sid not in content.senses:
             continue
         lx, sense = content.senses[sid]
         cloze.append({"sense": sid, "lemma": lx.lemma, "pos": lx.pos, "ja": sense.ja})

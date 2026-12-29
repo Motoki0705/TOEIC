@@ -225,6 +225,8 @@ def settings_post(
     grammar_session_size: int = Form(...),
     vocab_decks: str = Form(...),
     vocab_formats: list[str] = Form(list(formats.FORMATS)),
+    vocab_new_every: int = Form(2),
+    vocab_auto_next: bool = Form(False),
     grammar_target: float = Form(0.72),
     listening_session_size: int = Form(10),
     listening_target: float = Form(0.72),
@@ -244,6 +246,8 @@ def settings_post(
             "grammar_session_size": max(5, min(grammar_session_size, 100)),
             "vocab_decks": decks or ["tsl"],
             "vocab_formats": [f for f in formats.FORMATS if f in vocab_formats] or ["meaning"],
+            "vocab_new_every": max(1, min(vocab_new_every, 10)),
+            "vocab_auto_next": vocab_auto_next,
             "grammar_target": max(0.5, min(grammar_target, 0.9)),
             "listening_session_size": max(3, min(listening_session_size, 50)),
             "listening_target": max(0.5, min(listening_target, 0.9)),
@@ -311,7 +315,6 @@ class VocabAnswer(BaseModel):
     text: str | None = None
     ms: int | None = None
     hinted: bool = False
-    known: bool = False
 
 
 class GrammarAnswer(BaseModel):
@@ -342,7 +345,7 @@ def api_vocab_next(audio: bool = False, conn=Depends(get_conn), content: Content
     now = config.utcnow()
     q = vocab.next_question(conn, content, settings, now, audio=audio)
     if q is None:
-        nxt = conn.execute(f"SELECT MIN(due) FROM cards WHERE {vocab.active_cards(settings)}").fetchone()[0]
+        nxt = conn.execute("SELECT MIN(due) FROM cards WHERE kind='vocab'").fetchone()[0]
         return {"done": True, "summary": vocab.day_summary(conn, content, settings, now), "next_due": nxt}
     return q
 
@@ -352,7 +355,7 @@ def api_vocab_answer(body: VocabAnswer, conn=Depends(get_conn), content: Content
     try:
         return vocab.answer(
             conn, content, store.get_settings(conn), body.token, config.utcnow(),
-            choice=body.choice, text=body.text, response_ms=body.ms, hinted=body.hinted, known=body.known,
+            choice=body.choice, text=body.text, response_ms=body.ms, hinted=body.hinted,
         )
     except LookupError as e:
         return JSONResponse({"error": str(e)}, status_code=409)

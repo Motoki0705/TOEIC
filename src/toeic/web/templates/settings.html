@@ -5,7 +5,7 @@
 <h1>設定</h1>
 {% if saved %}<div class="notice ok" role="status">保存しました</div>{% endif %}
 <form method="post" action="/settings" class="card form">
-  <p class="muted">単語は 1 日の上限なしで出題します。期限が来た復習を先に出し、復習 4 問ごとに新しい語を 1 つ混ぜます（復習が無いときは新しい語を続けて出します）。</p>
+  <p class="muted">単語は 1 日の上限なしで出題します。期限が来た復習を先に出し、新しい語を混ぜます（復習が無いときは新しい語を続けて出します）。</p>
   <label>目標の記憶率 <input type="number" name="desired_retention" min="0.75" max="0.97" step="0.01" value="{{ s.desired_retention }}">
     <small class="muted">高くするほど復習回数が増えます（推奨 0.90）</small></label>
   <label>単語の 1 セッションの問題数 <input type="number" name="session_size" min="5" max="200" value="{{ s.session_size }}">
@@ -18,6 +18,12 @@
       {% endfor %}
     </select>
     <small class="muted">解いた結果から推定した実力に合わせて、この正答率になりそうな問題を選びます</small></label>
+  <label>新しい語の割合（復習がたまっているとき）
+    <select name="vocab_new_every">
+      {% for v in [1, 2, 3, 4, 6, 10] %}<option value="{{ v }}" {% if s.vocab_new_every == v %}selected{% endif %}>復習 {{ v }} 問ごとに 1 語</option>{% endfor %}
+    </select>
+    <small class="muted">小さくすると新しい語が速く進み、大きくすると復習が先に片付きます</small></label>
+  <label class="toggle"><input type="checkbox" name="vocab_auto_next" value="1" {% if s.vocab_auto_next %}checked{% endif %}> 単語は、正解したら自動で次の問題へ進む</label>
   <fieldset class="checks">
     <legend>単語の出題形式</legend>
     {% for g in vocab_formats %}
@@ -26,7 +32,7 @@
     <label class="toggle"><input type="checkbox" name="vocab_formats" value="{{ f.id }}" {% if f.on %}checked{% endif %}> {{ f.name }}</label>
     {% endfor %}
     {% endfor %}
-    <small class="muted">形式を 1 つも選んでいない段階は出題しません（学習の記録は残り、選び直すと続きから出ます）</small>
+    <small class="muted">形式を 1 つも選んでいない段階は出題しません（覚えた記録は語ごとに 1 つなので、いつ変えてもかまいません）</small>
   </fieldset>
   <label>単語の出題順（デッキをカンマ区切りで、先頭から順に出題）
     <input name="vocab_decks" value="{{ s.vocab_decks | join(', ') }}">

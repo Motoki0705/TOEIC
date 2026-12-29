@@ -23,7 +23,8 @@ STATUS_JA = {
 }
 STATUS_MARK = {"mastered": "✓", "learning": "●", "ready": "○", "locked": "◌", "no_items": "—"}
 STAGE_MARK = {"learning": "◔", "short": "◑", "mid": "◕", "mature": "●"}
-INTRO_MODES = ("intro", "intro_known")
+# 新しい語の最初の 1 回（vocab.NEW_MODES）。覚える前の解答なので、正答率などの集計に入れない
+NEW_MODES_SQL = "({})".format(", ".join(f"'{m}'" for m in vocab.NEW_MODES))
 
 
 def _days(now: datetime, n: int) -> list[date]:
@@ -113,14 +114,14 @@ def x_labels(days: list[date], every: int = 7) -> list[dict[str, Any]]:
 # --------------------------------------------------------------------------- 共通の集計
 
 
-def _forecast(conn: sqlite3.Connection, settings: dict[str, Any], now: datetime, days: int = 7) -> list[dict[str, Any]]:
+def _forecast(conn: sqlite3.Connection, now: datetime, days: int = 7) -> list[dict[str, Any]]:
     start = study_day_start(now)
     out = []
     for i in range(days):
         end = start + timedelta(days=i + 1)
         lo = iso(start + timedelta(days=i)) if i > 0 else "0000"
         n = conn.execute(
-            f"SELECT COUNT(*) FROM cards WHERE {vocab.active_cards(settings)} AND due>=? AND due<?", (lo, iso(end))
+            "SELECT COUNT(*) FROM cards WHERE kind='vocab' AND due>=? AND due<?", (lo, iso(end))
         ).fetchone()[0]
         d = date.fromisoformat(study_day(start + timedelta(days=i, hours=1)))
         out.append({"label": "今日" if i == 0 else _label(d), "value": n})
@@ -132,13 +133,13 @@ def _activity(conn: sqlite3.Connection, now: datetime, days: int = 30) -> list[d
     rows = {
         r["study_day"]: r
         for r in conn.execute(
-            """SELECT study_day,
-                      SUM(CASE WHEN kind='vocab' AND mode NOT IN ('intro','intro_known') THEN 1 ELSE 0 END) AS v,
-                      SUM(CASE WHEN kind='vocab' AND mode IN ('intro','intro_known') THEN 1 ELSE 0 END) AS new,
+            f"""SELECT study_day,
+                      SUM(CASE WHEN kind='vocab' AND mode NOT IN {NEW_MODES_SQL} THEN 1 ELSE 0 END) AS v,
+                      SUM(CASE WHEN kind='vocab' AND mode IN {NEW_MODES_SQL} THEN 1 ELSE 0 END) AS new,
                       SUM(CASE WHEN kind='grammar' THEN 1 ELSE 0 END) AS g,
                       SUM(CASE WHEN kind='listening' THEN 1 ELSE 0 END) AS l,
-                      SUM(CASE WHEN mode NOT IN ('intro','intro_known') THEN correct ELSE 0 END) AS c,
-                      SUM(CASE WHEN mode NOT IN ('intro','intro_known') THEN 1 ELSE 0 END) AS n,
+                      SUM(CASE WHEN mode NOT IN {NEW_MODES_SQL} THEN correct ELSE 0 END) AS c,
+                      SUM(CASE WHEN mode NOT IN {NEW_MODES_SQL} THEN 1 ELSE 0 END) AS n,
                       SUM(COALESCE(response_ms, 0)) AS ms
                FROM attempts WHERE study_day>=? GROUP BY study_day""",
             (ds[0].isoformat(),),
@@ -213,15 +214,15 @@ def kc_rows(content: Content, states: dict[str, mastery.KCState]) -> list[dict[s
 def dashboard_data(conn: sqlite3.Connection, content: Content, settings: dict[str, Any], now: datetime) -> dict[str, Any]:
     summary = vocab.day_summary(conn, content, settings, now)
     queue = vocab.sense_queue(content, settings)
-    introduced = conn.execute("SELECT COUNT(*) FROM cards WHERE kind='vocab' AND facet='recognize'").fetchone()[0]
+    introduced = conn.execute("SELECT COUNT(*) FROM cards WHERE kind='vocab'").fetchone()[0]
     mature = conn.execute(
-        "SELECT COUNT(*) FROM cards WHERE kind='vocab' AND facet='recognize' AND state=2 AND stability>=?",
+        "SELECT COUNT(*) FROM cards WHERE kind='vocab' AND state=2 AND stability>=?",
         (srs.MATURE_DAYS,),
     ).fetchone()[0]
     week_ago = (date.fromisoformat(study_day(now)) - timedelta(days=6)).isoformat()
     acc = conn.execute(
-        """SELECT kind, SUM(correct) AS c, COUNT(*) AS n FROM attempts
-           WHERE study_day>=? AND mode NOT IN ('intro','intro_known') GROUP BY kind""",
+        f"""SELECT kind, SUM(correct) AS c, COUNT(*) AS n FROM attempts
+           WHERE study_day>=? AND mode NOT IN {NEW_MODES_SQL} GROUP BY kind""",
         (week_ago,),
     ).fetchall()
     accuracy = {r["kind"]: round(100 * r["c"] / r["n"]) for r in acc if r["n"]}
@@ -230,9 +231,9 @@ def dashboard_data(conn: sqlite3.Connection, content: Content, settings: dict[st
     views = mastery.kc_views(content, states)
     frontier = sorted((v for v in views.values() if v.priority > 0), key=lambda v: -v.priority)[:5]
     kc_due = conn.execute("SELECT COUNT(*) FROM cards WHERE kind='kc' AND ref LIKE 'g.%' AND due<=?", (iso(now),)).fetchone()[0]
-    forecast = _forecast(conn, settings, now)
+    forecast = _forecast(conn, now)
     stage_counts = dict.fromkeys(srs.STAGE_JA, 0)
-    for r in conn.execute("SELECT state, stability FROM cards WHERE kind='vocab' AND facet='recognize'"):
+    for r in conn.execute("SELECT state, stability FROM cards WHERE kind='vocab'"):
         stage_counts[srs.stage_of(r["state"], r["stability"])] += 1
     activity = _activity(conn, now, 14)
     act_top = nice_top(max([a["value"] for a in activity] + [1]))
@@ -280,12 +281,14 @@ def dashboard_data(conn: sqlite3.Connection, content: Content, settings: dict[st
 
 
 def _stage_history(conn: sqlite3.Connection, days: list[date]) -> list[dict[str, int]]:
-    """各日の終わりの時点で、学習した語（意味のカード）が各段階に何語あったか。"""
-    intro_day: dict[str, str] = {}
-    for r in conn.execute(
-        "SELECT card_id, MIN(study_day) AS d FROM attempts WHERE kind='vocab' AND facet='recognize' GROUP BY card_id"
-    ):
-        intro_day[r["card_id"]] = r["d"]
+    """各日の終わりの時点で、学習した語が各段階に何語あったか。"""
+    intro_day = {
+        srs.vocab_card_id(r["sense"]): r["d"]
+        for r in conn.execute(
+            """SELECT substr(card_id, 1, instr(card_id, '|') - 1) AS sense, MIN(study_day) AS d
+               FROM attempts WHERE kind='vocab' GROUP BY sense"""
+        )
+    }
     logs = conn.execute(
         "SELECT card_id, study_day, state, stability FROM card_log WHERE card_id LIKE '%|recognize' ORDER BY id"
     ).fetchall()
@@ -336,8 +339,8 @@ def _grammar_history(conn: sqlite3.Connection, content: Content, days: list[date
 def _format_stats(conn: sqlite3.Connection, since: str) -> list[dict[str, Any]]:
     stats: dict[str, list[int]] = {}
     for r in conn.execute(
-        """SELECT facet, payload, correct, response_ms FROM attempts
-           WHERE kind='vocab' AND mode NOT IN ('intro','intro_known') AND study_day>=?""",
+        f"""SELECT facet, payload, correct, response_ms FROM attempts
+           WHERE kind='vocab' AND mode NOT IN {NEW_MODES_SQL} AND study_day>=?""",
         (since,),
     ):
         fmt = formats.format_of(json.loads(r["payload"]), r["facet"])
@@ -376,7 +379,7 @@ def _streak(conn: sqlite3.Connection, now: datetime) -> int:
 
 def book_levels(conn: sqlite3.Connection, content: Content) -> list[dict[str, Any]]:
     """本ごと・レベルごとの、学習した語と定着した語の数（各語の第 1 語義で数える）。"""
-    cards = {r["ref"]: r for r in conn.execute("SELECT ref, state, stability FROM cards WHERE kind='vocab' AND facet='recognize'")}
+    cards = {r["ref"]: r for r in conn.execute("SELECT ref, state, stability FROM cards WHERE kind='vocab'")}
     out = []
     for book in content.books.values():
         deck = f"book:{book.id}"
@@ -408,14 +411,12 @@ def word_rows(
 ) -> tuple[list[dict[str, Any]], dict[str, int]]:
     """単語一覧。返り値は (行, 段階ごとの語数)。"""
     sched = srs.make_scheduler(settings["desired_retention"])
-    by_sense: dict[str, dict[str, sqlite3.Row]] = {}
-    for r in conn.execute(f"SELECT * FROM cards WHERE {vocab.active_cards(settings)}"):
-        by_sense.setdefault(r["ref"], {})[r["facet"]] = r
+    by_sense = {r["ref"]: r for r in conn.execute("SELECT * FROM cards WHERE kind='vocab'")}
     acc = {
         r["sense"]: (r["n"], r["c"])
         for r in conn.execute(
-            """SELECT substr(card_id, 1, instr(card_id, '|') - 1) AS sense, COUNT(*) AS n, SUM(correct) AS c
-               FROM attempts WHERE kind='vocab' AND mode NOT IN ('intro','intro_known') GROUP BY sense"""
+            f"""SELECT substr(card_id, 1, instr(card_id, '|') - 1) AS sense, COUNT(*) AS n, SUM(correct) AS c
+               FROM attempts WHERE kind='vocab' AND mode NOT IN {NEW_MODES_SQL} GROUP BY sense"""
         )
     }
     ql = q.strip().lower()
@@ -431,14 +432,12 @@ def word_rows(
     rows, counts = [], {"all": 0, **dict.fromkeys(srs.STAGE_JA, 0), "weak": 0}
     for sid in sids:
         lx, s = content.senses[sid]
-        facets = by_sense.get(sid, {})
-        rec = facets.get("recognize")
+        rec = by_sense.get(sid)
         n, c = acc.get(sid, (0, 0))
         if rec is not None:
             r = srs.retrievability(sched, rec["fsrs"], now)
             stage = srs.stage_of(rec["state"], rec["stability"])
-            lapses = sum(f["lapses"] for f in facets.values())
-            due = min(f["due"] for f in facets.values())
+            lapses, due = rec["lapses"], rec["due"]
             weak = lapses >= 2 or (r is not None and r < 0.75) or (n >= 3 and c / n < 0.6)
         else:
             r, stage, lapses, due, weak = None, None, 0, None, False
@@ -456,7 +455,6 @@ def word_rows(
             "lapses": lapses,
             "n": n,
             "acc": round(100 * c / n) if n else None,
-            "facets": [srs.FACET_JA[f] for f in srs.FACETS if f in facets],
             "weak": weak,
             "enriched": lx.enriched,
         }
@@ -494,10 +492,10 @@ def progress_data(
 
     # ---- 概要
     queue = vocab.sense_queue(content, settings)
-    rec_cards = conn.execute("SELECT fsrs, state, stability FROM cards WHERE kind='vocab' AND facet='recognize'").fetchall()
+    rec_cards = conn.execute("SELECT fsrs, state, stability FROM cards WHERE kind='vocab'").fetchall()
     rs = [r for r in (srs.retrievability(sched, c["fsrs"], now) for c in rec_cards) if r is not None]
     totals = conn.execute(
-        "SELECT COUNT(*) AS n, SUM(COALESCE(response_ms, 0)) AS ms FROM attempts WHERE mode NOT IN ('intro','intro_known')"
+        f"SELECT COUNT(*) AS n, SUM(COALESCE(response_ms, 0)) AS ms FROM attempts WHERE mode NOT IN {NEW_MODES_SQL}"
     ).fetchone()
     states = mastery.load_kc_states(conn)
     views = mastery.kc_views(content, states)
@@ -571,31 +569,22 @@ def word_detail(
 ) -> dict[str, Any]:
     sched = srs.make_scheduler(settings["desired_retention"])
     lx, sense = content.senses[sense_id]
-    cards = {r["facet"]: r for r in conn.execute("SELECT * FROM cards WHERE kind='vocab' AND ref=?", (sense_id,))}
-    facets = []
-    for f in srs.FACETS:
-        r = cards.get(f)
-        rv = srs.retrievability(sched, r["fsrs"], now) if r is not None else None
-        facets.append(
-            {
-                "id": f,
-                "name": srs.FACET_JA[f],
-                "desc": srs.FACET_DESC[f],
-                "open": r is not None,
-                "stage_ja": srs.STAGE_JA[srs.stage_of(r["state"], r["stability"])] if r is not None else "未解放",
-                "recall_pct": round(100 * rv) if rv is not None else None,
-                "stability": round(r["stability"], 1) if r is not None and r["stability"] else None,
-                "due": until(r["due"], now) if r is not None else "—",
-                "reps": r["reps"] if r is not None else 0,
-                "lapses": r["lapses"] if r is not None else 0,
-            }
-        )
+    r = conn.execute("SELECT * FROM cards WHERE kind='vocab' AND ref=?", (sense_id,)).fetchone()
+    rv = srs.retrievability(sched, r["fsrs"], now) if r is not None else None
+    memory = {
+        "stage_ja": srs.STAGE_JA[srs.stage_of(r["state"], r["stability"])] if r is not None else "未学習",
+        "recall_pct": round(100 * rv) if rv is not None else None,
+        "stability": round(r["stability"], 1) if r is not None and r["stability"] else None,
+        "due": until(r["due"], now) if r is not None else "—",
+        "reps": r["reps"] if r is not None else 0,
+        "lapses": r["lapses"] if r is not None else 0,
+    }
     history = []
     for r in conn.execute(
         "SELECT * FROM attempts WHERE kind='vocab' AND card_id LIKE ? ORDER BY id DESC LIMIT 60", (sense_id + "|%",)
     ):
         payload = json.loads(r["payload"])
-        if r["mode"] in INTRO_MODES:
+        if r["mode"] in ("intro", "intro_known"):  # 以前の「覚えますか」の画面
             fmt_name, result = "新出", "既知" if r["mode"] == "intro_known" else "覚える"
         else:
             fmt_name = formats.format_name(formats.format_of(payload, r["facet"]))
@@ -617,12 +606,13 @@ def word_detail(
         "sense_id": sense_id,
         "info": vocab._lexeme_info(content, sense_id),
         "enriched": lx.enriched,
-        "facets": facets,
+        "memory": memory,
         "history": history,
         "material": mat,
         "formats": [
             {"name": f.name, "facet_ja": srs.FACET_JA[f.facet], "ok": set(f.needs) - {"audio"} <= mat}
             for f in formats.FORMATS.values()
+            if f.id in formats.enabled_formats(settings)
         ],
     }
 
@@ -680,7 +670,7 @@ def generation_status(conn: sqlite3.Connection, content: Content, settings: dict
             )
 
     # 単語
-    introduced = [r[0] for r in conn.execute("SELECT DISTINCT ref FROM cards WHERE kind='vocab' AND facet='recognize'")]
+    introduced = [r[0] for r in conn.execute("SELECT DISTINCT ref FROM cards WHERE kind='vocab'")]
     introduced = [s for s in introduced if s in content.senses]
     intro_lex = {content.senses[s][0].id for s in introduced}
     mats = {s: formats.material(content, s) for s in introduced}

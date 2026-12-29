@@ -22,26 +22,24 @@
 </section>
 
 <section class="card">
-  <h2>段階ごとの記憶</h2>
+  <h2>記憶の状態</h2>
+  {% set m = w.memory %}
   <div class="table-scroll">
   <table>
-    <thead><tr><th>段階</th><th>状態</th><th class="r">記憶率</th><th class="r">記憶の持ち</th><th>次の復習</th><th class="r">復習</th><th class="r">忘れた</th></tr></thead>
+    <thead><tr><th>状態</th><th class="r">記憶率</th><th class="r">記憶の持ち</th><th>次の復習</th><th class="r">復習</th><th class="r">忘れた</th></tr></thead>
     <tbody>
-    {% for f in w.facets %}
-    <tr{% if not f.open %} class="muted"{% endif %}>
-      <td><strong>{{ f.name }}</strong><br><span class="small muted">{{ f.desc }}</span></td>
-      <td>{{ f.stage_ja }}</td>
-      <td class="r">{{ (f.recall_pct ~ '%') if f.recall_pct is not none else '—' }}</td>
-      <td class="r">{{ (f.stability ~ ' 日') if f.stability is not none else '—' }}</td>
-      <td>{{ f.due }}</td>
-      <td class="r">{{ f.reps }}</td>
-      <td class="r">{{ f.lapses }}</td>
+    <tr>
+      <td><strong>{{ m.stage_ja }}</strong></td>
+      <td class="r">{{ (m.recall_pct ~ '%') if m.recall_pct is not none else '—' }}</td>
+      <td class="r">{{ (m.stability ~ ' 日') if m.stability is not none else '—' }}</td>
+      <td>{{ m.due }}</td>
+      <td class="r">{{ m.reps }}</td>
+      <td class="r">{{ m.lapses }}</td>
     </tr>
-    {% endfor %}
     </tbody>
   </table>
   </div>
-  <p class="muted small">「英語」は意味のカードの記憶の持ちが 4 日、「用法」は英語のカードが 10 日を超えると解放されます。</p>
+  <p class="muted small">記憶の持ちが 4 日を超えると「英語」の形式、10 日を超えると「用法」の形式も混ぜて出します（設定で選んだ形式だけ）。</p>
 </section>
 
 <section class="card">

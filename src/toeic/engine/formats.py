@@ -1,13 +1,13 @@
 """単語の出題形式。
 
-学習の単位（FSRS のカード）は「語義 × 段階」で、段階は 3 つ:
+形式は 3 つの段階に分かれる:
 
 - recognize（意味がわかる）: 意味を選ぶ / ○× / 聞いて意味を選ぶ / 例文の中の意味
 - recall（英語が出てくる）: 英語を選ぶ / 文字の並べ替え / スペルを書く / 聞いて書く
 - use（文の中で使える）: 例文の穴埋め（選択・入力）/ 派生語を選ぶ / 作成済みの例文問題
 
-同じカードでも毎回ちがう形式で出す。覚えたて（安定度が低い）のうちは易しい形式、
-定着してきたら手がかりの少ない形式を多めにする。採点の時間の基準は形式ごとに持つ。
+学習の単位（FSRS のカード）は語義に 1 枚。同じカードを毎回ちがう形式で出し、記憶の持ちが延びたら上の段階の
+形式も混ぜる。使う形式は設定で選べる。採点の時間の基準は形式ごとに持つ。
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ class Format:
     fast_ms: int  # これより速い正解は Easy
     slow_ms: int  # これより遅い正解は Hard
     needs: tuple[str, ...] = ()  # example | family | items | audio
-    max_rating: Rating = Rating.Easy  # 勘で当たりやすい形式は Good まで
+    max_rating: Rating = Rating.Good  # 選ぶ形式は勘でも当たるので、速くても Good まで（入力する形式は Easy まで）
     weight_new: float = 1.0  # 覚えたて（学習中・安定度 7 日未満）での出やすさ
     weight_old: float = 1.0  # 定着してきてからの出やすさ
     # 入力する形式: BASE_LETTERS を超える 1 文字ごとに、速い・遅いの基準を延ばす（ミリ秒）
@@ -57,15 +57,15 @@ FORMATS: dict[str, Format] = {
     f.id: f
     for f in [
         Format("meaning", "recognize", "意味を選ぶ", 2500, 8000, weight_new=3, weight_old=1),
-        Format("judge", "recognize", "○×で答える", 1500, 5000, max_rating=Rating.Good, weight_new=1.5, weight_old=0.5),
+        Format("judge", "recognize", "○×で答える", 1500, 5000, weight_new=1.5, weight_old=0.5),
         Format("listen", "recognize", "聞いて意味を選ぶ", 3500, 10000, ("audio",), weight_new=1, weight_old=2),
         Format("context", "recognize", "例文の中の意味", 5000, 15000, ("example",), weight_new=1, weight_old=2),
-        Format("pick_en", "recall", "英語を選ぶ", 3000, 9000, max_rating=Rating.Good, weight_new=3, weight_old=0.5),
-        Format("scramble", "recall", "文字の並べ替え", 6000, 20000, weight_new=2, weight_old=1, fast_per_letter=600, slow_per_letter=2000, choice=False),
-        Format("spell", "recall", "スペルを書く", 4000, 15000, weight_new=1, weight_old=3, fast_per_letter=400, slow_per_letter=1500, choice=False),
-        Format("dictation", "recall", "聞いて書く", 6000, 20000, ("audio",), weight_new=0.5, weight_old=2, fast_per_letter=600, slow_per_letter=2000, choice=False),
+        Format("pick_en", "recall", "英語を選ぶ", 3000, 9000, weight_new=3, weight_old=0.5),
+        Format("scramble", "recall", "文字の並べ替え", 6000, 20000, weight_new=2, weight_old=1, fast_per_letter=600, slow_per_letter=2000, choice=False, max_rating=Rating.Easy),
+        Format("spell", "recall", "スペルを書く", 4000, 15000, weight_new=1, weight_old=3, fast_per_letter=400, slow_per_letter=1500, choice=False, max_rating=Rating.Easy),
+        Format("dictation", "recall", "聞いて書く", 6000, 20000, ("audio",), weight_new=0.5, weight_old=2, fast_per_letter=600, slow_per_letter=2000, choice=False, max_rating=Rating.Easy),
         Format("cloze", "use", "例文の穴埋め（選択）", 6000, 20000, ("example",), weight_new=3, weight_old=1),
-        Format("cloze_type", "use", "例文の穴埋め（入力）", 8000, 25000, ("example",), weight_new=1, weight_old=2.5, fast_per_letter=600, slow_per_letter=2000, choice=False),
+        Format("cloze_type", "use", "例文の穴埋め（入力）", 8000, 25000, ("example",), weight_new=1, weight_old=2.5, fast_per_letter=600, slow_per_letter=2000, choice=False, max_rating=Rating.Easy),
         Format("family", "use", "派生語を選ぶ", 6000, 20000, ("family",), weight_new=1.5, weight_old=1.5),
         Format("item", "use", "例文問題", 6000, 25000, ("items",), weight_new=2, weight_old=2),
     ]
@@ -77,6 +77,9 @@ DEFAULT_FORMAT = {"recognize": "meaning", "recall": "spell", "use": "item"}
 FALLBACK = {"recognize": "meaning", "recall": "spell", "use": "spell"}
 # 設定で「スペルを書く」を外しているとき
 FALLBACK_NO_SPELL = {"recognize": "meaning", "recall": "pick_en", "use": "pick_en"}
+
+# 上の段階の形式も出せるようになった語で、どの段階から出すかの重み
+FACET_WEIGHT = {"recognize": 2.0, "recall": 1.0, "use": 1.0}
 
 FACET_FORMATS: dict[str, list[str]] = {}
 for _f in FORMATS.values():
@@ -180,6 +183,11 @@ def use_available(content: Content, sense_id: str, enabled: set[str]) -> bool:
         return False
     have = material(content, sense_id)
     return any(set(FORMATS[f].needs) <= have for f in FACET_FORMATS["use"] if f in enabled)
+
+
+def choose_facets(facets: list[str], rng: random.Random) -> list[str]:
+    """出す段階の候補を、重み付きでランダムな順に並べて返す。"""
+    return sorted(facets, key=lambda f: rng.random() ** (1 / FACET_WEIGHT[f]), reverse=True)
 
 
 def choose_formats(

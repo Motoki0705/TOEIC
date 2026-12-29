@@ -10,7 +10,7 @@ from fsrs import Rating
 from toeic import store
 from toeic.engine import formats, grammar, mastery, srs, vocab
 from toeic.engine.apply import rebuild
-from toeic.engine.common import put_pending
+from toeic.engine.common import iso, put_pending
 
 
 def snapshot(conn):
@@ -65,11 +65,13 @@ def test_grammar_target_prefers_easier_items(conn, content):
 
 def test_rating_thresholds():
     assert srs.rating_for("recognize", False, 1000, False) == Rating.Again
-    assert srs.rating_for("recognize", True, 1000, False) == Rating.Easy
+    assert srs.rating_for("recognize", True, 1000, False) == Rating.Easy  # 形式の記録がない古い解答
+    # 選ぶ形式は勘でも当たるので、速くても Good まで。入力する形式は Easy まで
+    assert srs.rating_for("meaning", True, 1000, False) == Rating.Good
+    assert srs.rating_for("spell", True, 1000, False) == Rating.Easy
     assert srs.rating_for("recognize", True, 4000, False) == Rating.Good
     assert srs.rating_for("recognize", True, 9000, False) == Rating.Hard
     assert srs.rating_for("recall", True, 1000, True) == Rating.Hard
-    # 勘で当たりやすい形式（○×・英語を選ぶ）は速くても Good まで
     assert srs.rating_for("judge", True, 500, False) == Rating.Good
     assert srs.rating_for("pick_en", True, 500, False) == Rating.Good
     # 形式ごとに時間の基準がちがう（入力する形式は遅めでも Good）
@@ -103,9 +105,8 @@ def run_vocab_session(conn, content, settings, n=30, start=NOW):
         if "format" in q:
             seen_types.add("fmt:" + q["format"])
         now += timedelta(seconds=5)
-        if q["type"] == "intro":
-            vocab.answer(conn, content, settings, q["token"], now, known=False, response_ms=3000)
-        elif q["type"] in ("mcq", "judge"):
+        seen_types.add("mode:" + q["mode"])
+        if q["type"] in ("mcq", "judge"):
             vocab.answer(conn, content, settings, q["token"], now, choice=0, response_ms=3000)
         else:
             vocab.answer(conn, content, settings, q["token"], now, text="x", response_ms=3000)
@@ -116,12 +117,12 @@ def run_vocab_session(conn, content, settings, n=30, start=NOW):
 def test_vocab_has_no_daily_limit(conn, content):
     settings = store.get_settings(conn)
     _, types = run_vocab_session(conn, content, settings, n=80)
-    assert "intro" in types
+    assert "mode:new" in types and "intro" not in types  # 「覚えますか」の確認は無く、いきなり出題する
     s = vocab.day_summary(conn, content, settings, NOW)
     assert "new_limit" not in s
     assert s["new_today"] > 10  # 1 日の上限（以前は 20 語など）で止まらない
-    # 復習は形式を変えながら出る
-    assert len({t for t in types if t.startswith("fmt:")}) >= 3
+    # 覚えたての語も形式を変えながら出る（読み上げ・例文が無ければ「意味を選ぶ」と ○×）
+    assert {"fmt:meaning", "fmt:judge"} <= types
 
 
 def test_format_material(content):
@@ -154,30 +155,27 @@ def test_only_enabled_formats_are_asked(conn, content):
     assert formats.enabled_formats({"vocab_formats": "choice"}) == {f.id for f in formats.FORMATS.values() if f.choice}
     assert formats.enabled_formats({"vocab_formats": ["pick_en"]}) == {"meaning", "pick_en"}
 
-    srs.create_card(conn, srs.vocab_card_id("w.invoice.1", "recall"), "vocab", "w.invoice.1", "recall", NOW)
-    for value, want in ((sorted(QUICK), {"pick_en"}), (settings["vocab_formats"], {"pick_en", "scramble", "spell", "dictation"})):
-        got = {
-            vocab.next_question(conn, content, {**settings, "vocab_formats": value}, NOW, random.Random(seed), audio=True)["format"]
-            for seed in range(80)
-        }
-        assert got == want
+    for value in (sorted(QUICK), settings["vocab_formats"]):
+        got = {_ask(conn, content, "w.attend.1", stability=30, seed=i, enabled=set(value))["format"] for i in range(200)}
+        assert got == set(value) - {"item"}  # attend には作成済みの例文問題がない
 
 
-def test_stage_without_formats_is_hidden_and_not_unlocked(conn, content):
-    """形式を 1 つも選んでいない段階は、出題・復習待ちの数・解放の対象にしない。"""
-    settings = {**store.get_settings(conn), "vocab_formats": sorted(QUICK)}
-    srs.create_card(conn, srs.vocab_card_id("w.invoice.1", "use"), "vocab", "w.invoice.1", "use", NOW)
-    assert vocab.day_summary(conn, content, settings, NOW)["due_now"] == 0
-    assert vocab.day_summary(conn, content, store.get_settings(conn), NOW)["due_now"] == 1
-    assert vocab.next_question(conn, content, settings, NOW, random.Random(0))["type"] == "intro"
+def _ask(conn, content, sense, stability, state=2, seed=0, now=NOW, enabled=None):
+    card = {"card_id": srs.vocab_card_id(sense), "ref": sense, "state": state, "stability": stability}
+    return vocab._build_review(conn, content, card, now, random.Random(seed), audio=True, enabled=enabled)
 
-    known = {"kind": "vocab", "facet": "recognize", "mode": "intro_known", "correct": 1, "response_ms": 1000, "hinted": 0,
-             "item_id": None, "chosen": None, "payload": {}, "at": NOW.isoformat(), "card_id": "w.attend.1|recognize"}
-    from toeic.engine.apply import apply_attempt
 
-    assert "unlocked" not in apply_attempt(conn, content, {**settings, "vocab_formats": ["meaning"]}, known)
-    known["card_id"] = "w.submit.1|recognize"
-    assert apply_attempt(conn, content, settings, known).get("unlocked") == "recall"
+def test_stages_open_as_memory_lasts_longer(conn, content):
+    """カードは 1 語義に 1 枚。記憶の持ちが延びるほど、上の段階の形式も混ざる。"""
+    def facets(stability, state=2):
+        return {_ask(conn, content, "w.attend.1", stability, state, seed=i)["facet"] for i in range(60)}
+
+    assert facets(2) == {"recognize"}
+    assert facets(5) == {"recognize", "recall"}
+    assert facets(30) == {"recognize", "recall", "use"}
+    assert facets(30, state=1) == {"recognize"}
+    # 例文が無い語は「用法」を出さない
+    assert {_ask(conn, content, "w.invoice.1", 30, seed=i)["facet"] for i in range(60)} == {"recognize", "recall"}
 
 
 def test_choose_formats_respects_material(content):
@@ -204,16 +202,28 @@ def _correct_answer(q: dict) -> dict:
     return {"choice": q["choices"].index(target)}
 
 
+def _new_word(conn, content, settings, now=NOW, choice=None, ms=4000):
+    """attend を新しい語として出題して答える（既定は「わからない」）。"""
+    q = vocab._build_new(conn, content, "w.attend.1", now, random.Random(0))
+    assert q["mode"] == "new" and q["format"] == "meaning"
+    ans = _correct_answer(q) if choice == "correct" else {"choice": choice}
+    return vocab.answer(conn, content, settings, q["token"], now, response_ms=ms, **ans)
+
+
+def _card(conn, sense="w.attend.1"):
+    return conn.execute("SELECT * FROM cards WHERE kind='vocab' AND ref=?", (sense,)).fetchone()
+
+
 def test_every_format_builds_and_grades(conn, content, monkeypatch):
     settings = store.get_settings(conn)
-    intro = vocab._build_intro(conn, content, "w.attend.1", NOW)
-    vocab.answer(conn, content, settings, intro["token"], NOW, known=False)
-    card = conn.execute("SELECT * FROM cards WHERE card_id=?", (srs.vocab_card_id("w.attend.1", "recognize"),)).fetchone()
+    _new_word(conn, content, settings)
+    card = _card(conn)
     now = NOW
     for fmt, f in formats.FORMATS.items():
         if fmt == "item":
             continue  # attend には作成済みの例文問題がない
         monkeypatch.setattr(formats, "choose_formats", lambda *a, fmt=fmt, **k: [fmt])
+        monkeypatch.setattr(vocab, "_last_answer", lambda *a: (None, True))
         q = vocab._build_review(conn, content, card, now, random.Random(0), audio=True)
         assert q["format"] == fmt and q["format_name"] == f.name
         assert not {"answer", "accept", "answer_text", "choice_senses"} & set(q)
@@ -237,9 +247,8 @@ def test_every_format_builds_and_grades(conn, content, monkeypatch):
 
 def test_judge_wrong_sense_is_remembered_as_confuser(conn, content, monkeypatch):
     settings = store.get_settings(conn)
-    intro = vocab._build_intro(conn, content, "w.attend.1", NOW)
-    vocab.answer(conn, content, settings, intro["token"], NOW, known=False)
-    card = conn.execute("SELECT * FROM cards WHERE card_id=?", (srs.vocab_card_id("w.attend.1", "recognize"),)).fetchone()
+    _new_word(conn, content, settings, choice="correct")
+    card = _card(conn)
     monkeypatch.setattr(formats, "choose_formats", lambda *a, **k: ["judge"])
     for seed in range(20):
         q = vocab._build_review(conn, content, card, NOW, random.Random(seed))
@@ -253,22 +262,13 @@ def test_judge_wrong_sense_is_remembered_as_confuser(conn, content, monkeypatch)
 
 def test_vocab_mcq_has_distinct_choices_and_hidden_answer(conn, content):
     settings = store.get_settings(conn)
-    rng = random.Random(1)
-    q = vocab.next_question(conn, content, settings, NOW, rng)
-    assert q["type"] == "intro"
-    vocab.answer(conn, content, settings, q["token"], NOW, known=False)
-    later = NOW + timedelta(minutes=5)
-    q = vocab.next_question(conn, content, settings, later, rng)
-    # 学習中の 1 枚目は時間がたてば出題される（もしくは次の新出語）
-    while q and q["type"] == "intro":
-        vocab.answer(conn, content, settings, q["token"], later, known=False)
-        later += timedelta(minutes=5)
-        q = vocab.next_question(conn, content, settings, later, rng)
-    assert q["type"] == "mcq"
+    q = vocab.next_question(conn, content, settings, NOW, random.Random(1))
+    assert q["type"] == "mcq" and q["mode"] == "new"
     assert len(set(q["choices"])) == 4
-    assert "answer" not in q
-    fb = vocab.answer(conn, content, settings, q["token"], later, choice=0, response_ms=2000)
+    assert not {"answer", "ja", "example", "info"} & set(q)  # 意味は答えるまで送らない
+    fb = vocab.answer(conn, content, settings, q["token"], NOW, choice=0, response_ms=2000)
     assert set(fb) >= {"correct", "answer", "info"}
+    later = NOW
     # 同じトークンは 2 回使えない
     import pytest
 
@@ -276,59 +276,95 @@ def test_vocab_mcq_has_distinct_choices_and_hidden_answer(conn, content):
         vocab.answer(conn, content, settings, q["token"], later, choice=0)
 
 
-def _due(conn, card_id):
-    return conn.execute("SELECT due FROM cards WHERE card_id=?", (card_id,)).fetchone()[0]
-
-
-def test_known_word_recall_needs_one_correct_answer(conn, content, monkeypatch):
-    """「もう知っている」語の英語の段階は、1 回正解すれば日単位の間隔に移る（1 分後・10 分後に続けて出さない）。"""
+def test_new_word_known_is_checked_once_the_next_day(conn, content):
+    """最初の 1 問に正解した語は、翌学習日に 1 回だけ確かめ、正解なら 1 週間以上あける。"""
     settings = store.get_settings(conn)
-    intro = vocab._build_intro(conn, content, "w.attend.1", NOW)
-    vocab.answer(conn, content, settings, intro["token"], NOW, known=True)
-    cid = srs.vocab_card_id("w.attend.1", "recall")
-    card = conn.execute("SELECT * FROM cards WHERE card_id=?", (cid,)).fetchone()
-    assert card is not None  # 意味が長い間隔から始まるので、翌学習日から英語の段階
-    later = NOW + timedelta(days=1)
-    monkeypatch.setattr(formats, "choose_formats", lambda *a, **k: ["pick_en"])
-    q = vocab._build_review(conn, content, card, later, random.Random(0))
-    vocab.answer(conn, content, settings, q["token"], later, response_ms=2000, **_correct_answer(q))
-    assert _due(conn, cid) >= (later + timedelta(days=1)).isoformat()
-
-
-def test_upper_stage_wrong_answer_uses_short_steps(conn, content, monkeypatch):
-    """英語・用法の段階でも、不正解なら数分後にもう一度出し、次に正解したら日単位の間隔にする。"""
-    settings = store.get_settings(conn)
-    cid = srs.vocab_card_id("w.attend.1", "recall")
-    srs.create_card(conn, cid, "vocab", "w.attend.1", "recall", NOW)
-    monkeypatch.setattr(formats, "choose_formats", lambda *a, **k: ["spell"])
-    q = vocab._build_review(conn, content, conn.execute("SELECT * FROM cards WHERE card_id=?", (cid,)).fetchone(), NOW, random.Random(0))
-    vocab.answer(conn, content, settings, q["token"], NOW, text="atend", response_ms=3000)
-    assert _due(conn, cid) <= (NOW + timedelta(minutes=5)).isoformat()
-    later = NOW + timedelta(minutes=2)
-    q = vocab._build_review(conn, content, conn.execute("SELECT * FROM cards WHERE card_id=?", (cid,)).fetchone(), later, random.Random(0))
-    vocab.answer(conn, content, settings, q["token"], later, text="attend", response_ms=3000)
-    assert _due(conn, cid) >= (later + timedelta(days=1)).isoformat()
-
-
-def test_new_word_keeps_short_steps(conn, content, monkeypatch):
-    """「覚える」を押した語（意味の段階）は、これまでどおり短いステップで同じ日にもう一度出す。"""
-    settings = store.get_settings(conn)
-    intro = vocab._build_intro(conn, content, "w.attend.1", NOW)
-    vocab.answer(conn, content, settings, intro["token"], NOW, known=False)
-    cid = srs.vocab_card_id("w.attend.1", "recognize")
-    monkeypatch.setattr(formats, "choose_formats", lambda *a, **k: ["meaning"])
-    later = NOW + timedelta(minutes=1)
-    q = vocab._build_review(conn, content, conn.execute("SELECT * FROM cards WHERE card_id=?", (cid,)).fetchone(), later, random.Random(0))
+    fb = _new_word(conn, content, settings, choice="correct")
+    assert fb["correct"] and fb["auto_next"]
+    tomorrow = srs.study_day_start(NOW) + timedelta(days=1)
+    assert _card(conn)["due"] == iso(tomorrow)
+    later = tomorrow + timedelta(hours=5)
+    q = _ask(conn, content, "w.attend.1", _card(conn)["stability"], now=later, enabled=QUICK)
     vocab.answer(conn, content, settings, q["token"], later, response_ms=4000, **_correct_answer(q))
-    assert _due(conn, cid) <= (later + timedelta(minutes=15)).isoformat()
+    assert _card(conn)["due"] > iso(later + timedelta(days=7))
+
+    before = snapshot(conn)
+    rebuild(conn, content, settings)
+    assert snapshot(conn) == before
 
 
-def test_known_word_gets_long_interval(conn, content):
+def test_new_word_unknown_is_taught_then_asked_again_soon(conn, content):
+    """わからなかった語は、答え合わせで意味を見せ、1 分後にもう一度出す（忘れた回数には数えない）。"""
     settings = store.get_settings(conn)
-    q = vocab.next_question(conn, content, settings, NOW, random.Random(0))
-    vocab.answer(conn, content, settings, q["token"], NOW, known=True)
-    due = conn.execute("SELECT due FROM cards WHERE card_id=?", (srs.vocab_card_id(q["lemma"] and f"w.{q['lemma']}.1", "recognize"),)).fetchone()[0]
-    assert due > (NOW + timedelta(days=1)).isoformat()
+    fb = _new_word(conn, content, settings)
+    assert not fb["correct"] and not fb["auto_next"] and fb["info"]["ja"] == "出席する"
+    card = _card(conn)
+    assert card["due"] == iso(NOW + srs.INTRO_DELAY) and card["lapses"] == 0
+    later = NOW + timedelta(minutes=2)
+    q = _ask(conn, content, "w.attend.1", None, state=1, now=later)
+    vocab.answer(conn, content, settings, q["token"], later, response_ms=4000, **_correct_answer(q))
+    assert _card(conn)["due"] <= iso(later + timedelta(minutes=15))
+
+
+def test_missed_format_is_asked_again(conn, content):
+    """間違えた形式で、正解できるまで確かめる。"""
+    settings = {**store.get_settings(conn), "vocab_formats": sorted(QUICK)}
+    _new_word(conn, content, settings, choice="correct")
+    now = NOW + timedelta(days=1)
+    q = next(q for i in range(50) if (q := _ask(conn, content, "w.attend.1", 30, seed=i, now=now, enabled=QUICK))["format"] == "pick_en")
+    vocab.answer(conn, content, settings, q["token"], now, choice=None, response_ms=4000)
+    now += timedelta(minutes=11)
+    asked = {_ask(conn, content, "w.attend.1", 1, state=3, seed=i, now=now, enabled=QUICK)["format"] for i in range(20)}
+    assert asked == {"pick_en"}
+    # その形式を設定で外したら、残りの形式で出す
+    assert _ask(conn, content, "w.attend.1", 1, state=3, now=now, enabled={"meaning"})["format"] == "meaning"
+
+
+def test_half_learned_words_come_before_old_reviews(conn, content):
+    """復習がたまっていても、覚えかけの語の確認を後回しにしない。新しい語は設定の割合で混ぜる。"""
+    settings = store.get_settings(conn)
+    for sense, days in (("w.invoice.1", 30), ("w.submit.1", 20)):
+        srs.create_card(conn, srs.vocab_card_id(sense), "vocab", sense, "recognize", NOW - timedelta(days=days))
+        srs.review(conn, srs.make_scheduler(0.9, learning_steps=False), srs.vocab_card_id(sense), Rating.Good, NOW - timedelta(days=days))
+    _new_word(conn, content, settings)
+    now = NOW + timedelta(minutes=2)
+    modes = []
+    for i in range(6):
+        q = vocab.next_question(conn, content, settings, now, random.Random(i))
+        modes.append(q["mode"])
+        vocab.answer(conn, content, settings, q["token"], now, response_ms=3000, **({"choice": None} if q["type"] in ("mcq", "judge") else {"text": ""}))
+        now += timedelta(seconds=1)
+    assert modes[:4] == ["learn", "review", "review", "new"]
+
+
+def test_lookalikes_and_confusers_become_distractors(content_dir, conn):
+    from toeic.content.loader import load_content
+
+    words = [("adapt", "適応する"), ("adopt", "採用する"), ("adept", "熟達する"), ("purchase", "購入する"), ("observe", "守る"),
+             ("discuss", "話し合う"), ("inspect", "検査する")]
+    with (content_dir / "lexicon" / "ai.jsonl").open("w", encoding="utf-8") as f:
+        for i, (lemma, ja) in enumerate(words, start=1):
+            f.write(json.dumps({"id": f"w.{lemma}", "lemma": lemma, "pos": "verb",
+                                "senses": [{"id": f"w.{lemma}.1", "ja": ja}], "decks": {"ai": i}}, ensure_ascii=False) + "\n")
+    content = load_content(content_dir)
+    lx, sense = content.senses["w.adapt.1"]
+    for seed in range(10):
+        ds = vocab.pick_distractors(content, lx, sense, random.Random(seed), [], hard=2)
+        assert {"w.adopt.1", "w.adept.1"} <= set(ds) and len(ds) == 3
+        ds = vocab.pick_distractors(content, lx, sense, random.Random(seed), ["w.discuss.1", "w.inspect.1"])
+        assert ds[:2] == ["w.discuss.1", "w.inspect.1"]
+
+
+def test_old_logs_of_separate_cards_are_merged(conn, content):
+    """以前の、段階ごとのカードの解答も、同じ 1 枚のカードに反映する。"""
+    settings = store.get_settings(conn)
+    old = {"kind": "vocab", "response_ms": 4000, "hinted": 0, "correct": 1, "chosen": None, "item_id": None, "study_day": "2026-11-29"}
+    for days, facet, mode, fmt in ((0, "recognize", "intro_known", None), (1, "recall", "learn", "pick_en"), (9, "use", "review", "cloze")):
+        store.insert_attempt(conn, {**old, "at": iso(NOW + timedelta(days=days)), "card_id": f"w.attend.1|{facet}", "facet": facet,
+                                    "mode": mode, "payload": {"format": fmt} if fmt else {}})
+    rebuild(conn, content, settings)
+    cards = conn.execute("SELECT card_id, reps FROM cards WHERE kind='vocab'").fetchall()
+    assert [tuple(c) for c in cards] == [("w.attend.1|recognize", 3)]
 
 
 def test_grammar_flow_and_elo(conn, content):

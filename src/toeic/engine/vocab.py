@@ -1,7 +1,7 @@
 """語彙の出題：次のカードの選択、問題の組み立て（出題形式は formats.py）、採点。
 
-1 日の上限は設けない。期限が来た復習を優先し、復習 4 問ごとに新出語を 1 つ混ぜる。
-復習が無ければ新出語を続けて出す。
+1 日の上限は設けない。期限が来た復習を優先し、復習 vocab_new_every 問ごとに新しい語を 1 つ混ぜる。
+復習が無ければ新しい語を続けて出す。新しい語は、意味を見せる前にいきなり出題する（知っている語に時間を使わない）。
 """
 
 from __future__ import annotations
@@ -32,7 +32,9 @@ from toeic.engine.common import (
 from toeic.models import BLANK, POS_JA, Lexeme, Sense
 
 LEARN_AHEAD = timedelta(minutes=20)
-NEW_EVERY = 4  # 復習 4 問ごとに新出語を 1 つ混ぜる
+KANJI = re.compile(r"[一-龥]")
+LOOKALIKE_MIN = 0.35  # つづりが似ているとみなす、文字の並びの重なり（0〜1）
+NEW_MODES = ("new", "intro", "intro_known")  # 新しい語の最初の 1 回（intro・intro_known は以前の確認の画面）
 
 _cache: dict[tuple, Any] = {}
 
@@ -118,10 +120,47 @@ def _overlaps(a: str, b: str) -> bool:
     return any(x in y or y in x for x in ta for y in tb if min(len(x), len(y)) >= 2)
 
 
+def _similar(a: Lexeme, a_ja: str, b: Lexeme, b_ja: str) -> bool:
+    """意味が近く、並べると正解が 2 つに見えうる語か。
+
+    訳の重なりに加え、片方の訳がもう片方の英和辞書の原文に出てくるか（expense「経費」と expenditure「支出」など）を見る。
+    つづりの出だしが同じ語は語源も同じことが多いので、訳の漢字が 1 字でも重なれば近いとみなす。
+    """
+    if _overlaps(a_ja, b_ja):
+        return True
+    for ja, ref in ((a_ja, b.ref_ja), (b_ja, a.ref_ja)):
+        if ref and any(len(t) >= 2 and t in ref for t in (x.strip("〜~のにをする") for x in _terms(ja))):
+            return True
+    same_root = a.lemma[:4].lower() == b.lemma[:4].lower()
+    return same_root and bool(set(KANJI.findall(a_ja)) & set(KANJI.findall(b_ja)))
+
+
+def _grams(lemma: str) -> set[str]:
+    w = f"^{lemma.lower()}$"
+    return {w[i : i + n] for n in (2, 3) for i in range(len(w) - n + 1)}
+
+
+def _lookalikes(content: Content, lx: Lexeme, n: int = 6) -> list[str]:
+    """つづりの似た、同じ品詞の語の第 1 語義（似ている順）。adapt と adopt、personal と personnel など。"""
+    key = ("grams", id(content))
+    if key not in _cache:
+        index: dict[str, list[tuple[str, set[str]]]] = {}
+        for o in content.lexemes.values():
+            index.setdefault(o.pos, []).append((o.senses[0].id, _grams(o.lemma)))
+        _cache[key] = index
+    mine = _grams(lx.lemma)
+    scored = []
+    for sid, g in _cache[key].get(lx.pos, []):
+        score = 2 * len(mine & g) / (len(mine) + len(g))
+        if score >= LOOKALIKE_MIN and content.senses[sid][0].id != lx.id:
+            scored.append((-score, sid))
+    return [sid for _, sid in sorted(scored)[:n]]
+
+
 def pick_distractors(
-    content: Content, lx: Lexeme, sense: Sense, rng: random.Random, confusers: list[str], n: int = 3
+    content: Content, lx: Lexeme, sense: Sense, rng: random.Random, confusers: list[str], n: int = 3, hard: int = 0
 ) -> list[str]:
-    """同じ品詞・同じデッキの近い順位から、意味が重ならない語義を選ぶ。過去に混同した語を優先して混ぜる。"""
+    """意味が重ならない語義を選ぶ。以前に選んでしまった語（2 つまで）→ つづりの似た語（hard 個）→ 同じ品詞で順位の近い語。"""
     family = {f.lemma.lower() for f in lx.family} | {lx.lemma.lower()}
     chosen_lemmas: set[str] = set()
     chosen: list[str] = []
@@ -132,7 +171,7 @@ def pick_distractors(
         olx, osense = content.senses[sid]
         if olx.id == lx.id or olx.lemma.lower() in family or olx.lemma.lower() in chosen_lemmas:
             return False
-        if _overlaps(osense.ja, sense.ja):
+        if _similar(lx, sense.ja, olx, osense.ja):
             return False
         return not any(_overlaps(osense.ja, content.senses[c][1].ja) for c in chosen)
 
@@ -141,7 +180,15 @@ def pick_distractors(
         chosen_lemmas.add(content.senses[sid][0].lemma.lower())
 
     for c in confusers:
-        if len(chosen) >= 1:
+        if len(chosen) >= min(2, n):
+            break
+        if ok(c):
+            take(c)
+    alike = _lookalikes(content, lx) if hard else []
+    rng.shuffle(alike)
+    goal = min(n, max(len(chosen), hard))
+    for c in alike:
+        if len(chosen) >= goal:
             break
         if ok(c):
             take(c)
@@ -199,24 +246,14 @@ def _lexeme_info(content: Content, sense_id: str) -> dict[str, Any]:
 
 
 def _today_rows(conn: sqlite3.Connection, day: str) -> list[sqlite3.Row]:
-    return conn.execute(
-        "SELECT card_id, facet, mode FROM attempts WHERE kind='vocab' AND study_day=? ORDER BY id", (day,)
-    ).fetchall()
-
-
-def active_cards(settings: dict[str, Any]) -> str:
-    """出題する単語カードの SQL の条件（設定で外した段階のカードを、復習待ちの数に入れない）。"""
-    facets = formats.active_facets(formats.enabled_formats(settings))
-    return "kind='vocab' AND facet IN ({})".format(", ".join(f"'{f}'" for f in facets))
+    return conn.execute("SELECT mode FROM attempts WHERE kind='vocab' AND study_day=? ORDER BY id", (day,)).fetchall()
 
 
 def day_summary(conn: sqlite3.Connection, content: Content, settings: dict[str, Any], now: datetime) -> dict[str, Any]:
     day = study_day(now)
     rows = _today_rows(conn, day)
-    new_today = conn.execute(
-        "SELECT COUNT(*) FROM cards WHERE kind='vocab' AND facet='recognize' AND created_day=?", (day,)
-    ).fetchone()[0]
-    due_now = conn.execute(f"SELECT COUNT(*) FROM cards WHERE {active_cards(settings)} AND due<=?", (iso(now),)).fetchone()[0]
+    new_today = conn.execute("SELECT COUNT(*) FROM cards WHERE kind='vocab' AND created_day=?", (day,)).fetchone()[0]
+    due_now = conn.execute("SELECT COUNT(*) FROM cards WHERE kind='vocab' AND due<=?", (iso(now),)).fetchone()[0]
     return {
         "day": day,
         "reviews_today": sum(1 for r in rows if r["mode"] in ("review", "learn")),
@@ -226,7 +263,7 @@ def day_summary(conn: sqlite3.Connection, content: Content, settings: dict[str, 
 
 
 def _next_new_sense(conn: sqlite3.Connection, content: Content, settings: dict[str, Any]) -> str | None:
-    have = {r[0] for r in conn.execute("SELECT ref FROM cards WHERE kind='vocab' AND facet='recognize'")}
+    have = {r[0] for r in conn.execute("SELECT ref FROM cards WHERE kind='vocab'")}
     for sid in sense_queue(content, settings):
         if sid not in have:
             return sid
@@ -244,62 +281,37 @@ def next_question(
     """次の 1 問。audio=True はブラウザが英語を読み上げられるとき（聞き取りの形式を使う）。"""
     rng = rng or random.Random()
     enabled = formats.enabled_formats(settings)
-    facets = formats.active_facets(enabled)
     rows = _today_rows(conn, study_day(now))
-    facets_today: dict[str, set[str]] = {}
-    for r in rows:
-        facets_today.setdefault(r["card_id"].split("|")[0], set()).add(r["facet"])
-    since_new = len(rows)
-    for i, r in enumerate(reversed(rows)):
-        if r["mode"] in ("intro", "intro_known"):
-            since_new = i
-            break
+    # 前の新しい語のあとに解いた復習の数。覚えかけの確認は数えない（数えると、たまった復習が進まない）
+    last_new = max((i for i, r in enumerate(rows) if r["mode"] in NEW_MODES), default=-1)
+    since_new = sum(r["mode"] == "review" for r in rows[last_new + 1 :])
 
-    def eligible(r: sqlite3.Row) -> bool:
-        sense = r["ref"]
-        if sense not in content.senses:
-            return False
-        if facets_today.get(sense, set()) - {r["facet"]}:
-            return False  # 同じ語の別の段階は同じ日に出さない（答えを見たばかりになるので）
-        if r["facet"] not in facets:
-            return False  # 設定で形式をすべて外した段階
-        return not (r["facet"] == "use" and not formats.use_available(content, sense, enabled))
+    def first_card(until: datetime) -> sqlite3.Row | None:
+        # 覚えかけの語（1 分後・10 分後の確認）を先に。復習がたまっていても後回しにしない
+        cur = conn.execute("SELECT * FROM cards WHERE kind='vocab' AND due<=? ORDER BY state=2, due", (iso(until),))
+        return next((r for r in cur if r["ref"] in content.senses), None)
 
-    due = [
-        r
-        for r in conn.execute(
-            "SELECT * FROM cards WHERE kind='vocab' AND due<=? ORDER BY due LIMIT 400", (iso(now),)
-        ).fetchall()
-        if eligible(r)
-    ]
-    new_sense = _next_new_sense(conn, content, settings)
-    if new_sense and (not due or since_new >= NEW_EVERY):
-        return _build_intro(conn, content, new_sense, now)
-    if due:
-        return _build_review(conn, content, due[0], now, rng, audio, enabled)
-    ahead = [
-        r
-        for r in conn.execute(
-            "SELECT * FROM cards WHERE kind='vocab' AND due<=? ORDER BY due LIMIT 50", (iso(now + LEARN_AHEAD),)
-        ).fetchall()
-        if eligible(r)
-    ]
-    if ahead:
-        return _build_review(conn, content, ahead[0], now, rng, audio, enabled)
-    return None
+    due = first_card(now)
+    if due is None or since_new >= settings["vocab_new_every"]:
+        new_sense = _next_new_sense(conn, content, settings)
+        if new_sense:
+            return _build_new(conn, content, new_sense, now, rng, audio, enabled)
+    card = due or first_card(now + LEARN_AHEAD)
+    return _build_review(conn, content, card, now, rng, audio, enabled) if card is not None else None
 
 
-def _build_intro(conn: sqlite3.Connection, content: Content, sense_id: str, now: datetime) -> dict[str, Any]:
-    card_id = srs.vocab_card_id(sense_id, "recognize")
-    token = put_pending(conn, {"type": "intro", "card_id": card_id, "sense_id": sense_id}, now)
-    return {
-        "kind": "vocab",
-        "type": "intro",
-        "token": token,
-        "facet": "recognize",
-        "speak": content.senses[sense_id][0].lemma,
-        **_lexeme_info(content, sense_id),
-    }
+def _build_new(
+    conn: sqlite3.Connection,
+    content: Content,
+    sense_id: str,
+    now: datetime,
+    rng: random.Random,
+    audio: bool = False,
+    enabled: set[str] | None = None,
+) -> dict[str, Any]:
+    """新しい語の最初の 1 問。つづりを見て答える「意味を選ぶ」を優先する。"""
+    card = {"card_id": srs.vocab_card_id(sense_id), "ref": sense_id, "state": None, "stability": None}
+    return _build_review(conn, content, card, now, rng, audio, enabled)
 
 
 # --------------------------------------------------------------------------- 出題形式ごとの組み立て
@@ -309,17 +321,25 @@ def _build_intro(conn: sqlite3.Connection, content: Content, sense_id: str, now:
 class Ctx:
     conn: sqlite3.Connection
     content: Content
-    card: sqlite3.Row
+    card: Any  # cards の行（新しい語では、まだ行が無いので同じ項目の dict）
     lx: Lexeme
     sense: Sense
     sense_id: str
     rng: random.Random
 
+    def distractors(self, n: int = 3, hard: int | None = None) -> list[str]:
+        """誤答の語義。覚えたての語は見分けやすい語から、記憶の持ちが延びたらつづりの似た語を増やす。"""
+        if hard is None:
+            days = self.card["stability"] or 0
+            hard = 0 if days < srs.OPEN_RECALL_STABILITY else 1 if days < srs.MATURE_DAYS else 2
+        return pick_distractors(self.content, self.lx, self.sense, self.rng, self.confusers(), n, hard)
+
     def confusers(self) -> list[str]:
         """このカードで過去に選んでしまった誤答の語義（優先して選択肢に混ぜる）。"""
         out = []
         for r in self.conn.execute(
-            "SELECT payload FROM attempts WHERE card_id=? AND correct=0 ORDER BY id DESC LIMIT 5", (self.card["card_id"],)
+            "SELECT payload FROM attempts WHERE kind='vocab' AND card_id LIKE ? AND correct=0 ORDER BY id DESC LIMIT 5",
+            (self.sense_id + "|%",),
         ):
             cs = json.loads(r["payload"]).get("chosen_sense")
             if cs:
@@ -335,8 +355,7 @@ Built = tuple[dict[str, Any], dict[str, Any]]  # (ブラウザに送る問題, �
 
 
 def _meaning_choices(c: Ctx) -> tuple[list[str], list[str], int]:
-    ds = pick_distractors(c.content, c.lx, c.sense, c.rng, c.confusers())
-    senses = [c.sense_id, *ds]
+    senses = [c.sense_id, *c.distractors()]
     c.rng.shuffle(senses)
     return [c.content.senses[s][1].ja for s in senses], senses, senses.index(c.sense_id)
 
@@ -395,7 +414,7 @@ def b_judge(c: Ctx) -> Built | None:
     if show_true:
         shown, shown_sense = c.sense.ja, None
     else:
-        ds = pick_distractors(c.content, c.lx, c.sense, c.rng, c.confusers(), n=1)
+        ds = c.distractors(n=1)
         if not ds:
             return None
         shown_sense = ds[0]
@@ -412,7 +431,8 @@ def b_judge(c: Ctx) -> Built | None:
 
 
 def b_pick_en(c: Ctx) -> Built | None:
-    ds = pick_distractors(c.content, c.lx, c.sense, c.rng, c.confusers())
+    # 日本語から英語を選ぶのは易しいので、つづりの似た語を必ず混ぜる
+    ds = c.distractors(hard=2)
     if len(ds) < 3:
         return None
     senses = [c.sense_id, *ds]
@@ -492,7 +512,7 @@ def b_cloze(c: Ctx) -> Built | None:
         return None
     words: list[str] = []
     used: list[str] = []
-    for sid in pick_distractors(c.content, c.lx, c.sense, c.rng, c.confusers(), n=8):
+    for sid in c.distractors(n=8, hard=0):
         w = _like_form(c.content.senses[sid][0], ending)
         if w and w.lower() not in {x.lower() for x in words} and w.lower() != span.surface.lower():
             words.append(_match_case(w, span.surface))
@@ -582,41 +602,51 @@ BUILDERS: dict[str, Callable[[Ctx], Built | None]] = {
 }
 
 
-def _last_format(conn: sqlite3.Connection, where: str, args: tuple) -> str | None:
+def _last_answer(conn: sqlite3.Connection, where: str, args: tuple) -> tuple[str | None, bool]:
+    """直前の解答の (出題形式, 正解したか)。"""
     r = conn.execute(
-        f"SELECT payload, facet FROM attempts WHERE {where} AND mode NOT IN ('intro','intro_known') ORDER BY id DESC LIMIT 1",
+        f"SELECT payload, facet, correct FROM attempts WHERE {where} AND mode NOT IN ('intro','intro_known') ORDER BY id DESC LIMIT 1",
         args,
     ).fetchone()
-    return formats.format_of(json.loads(r["payload"]), r["facet"]) if r else None
+    return (formats.format_of(json.loads(r["payload"]), r["facet"]), bool(r["correct"])) if r else (None, True)
 
 
 def _build_review(
     conn: sqlite3.Connection,
     content: Content,
-    card: sqlite3.Row,
+    card: Any,
     now: datetime,
     rng: random.Random,
     audio: bool = False,
     enabled: set[str] | None = None,
 ) -> dict[str, Any]:
-    sense_id, facet = card["ref"], card["facet"]
-    lx, sense = content.senses[sense_id]
-    mode = "review" if card["state"] == 2 else "learn"
-    settled = card["state"] == 2 and (card["stability"] or 0) >= 7
-    available = formats.material(content, sense_id) | ({"audio"} if audio else set())
-    avoid = (
-        _last_format(conn, "card_id=?", (card["card_id"],)),
-        _last_format(conn, "kind='vocab'", ()),
-    )
-    ctx = Ctx(conn, content, card, lx, sense, sense_id, rng)
+    sense_id, state, stability = card["ref"], card["state"], card["stability"]
     enabled = set(formats.FORMATS) if enabled is None else enabled
+    lx, sense = content.senses[sense_id]
+    mode = "new" if state is None else "review" if state == 2 else "learn"
+    settled = state == 2 and (stability or 0) >= 7
+    available = formats.material(content, sense_id) | ({"audio"} if audio else set())
+    last, last_ok = _last_answer(conn, "kind='vocab' AND card_id LIKE ?", (sense_id + "|%",))
+    avoid = (last, _last_answer(conn, "kind='vocab'", ())[0])
+    order: list[str] = []
+    if mode == "new" and "meaning" in enabled:
+        order = ["meaning"]
+    elif not last_ok and last in enabled and set(formats.FORMATS[last].needs) <= available:
+        order = [last]  # 間違えた形式で、正解できるまで確かめる
+    facets = [f for f in srs.open_facets(state, stability) if f in formats.active_facets(enabled)]
+    if "use" in facets and not formats.use_available(content, sense_id, enabled):
+        facets.remove("use")
+    for facet in formats.choose_facets(facets, rng):
+        order += formats.choose_formats(facet, available, settled, rng, avoid, enabled=enabled)
+    ctx = Ctx(conn, content, card, lx, sense, sense_id, rng)
     built, fmt = None, "meaning"
-    for fmt in [*formats.choose_formats(facet, available, settled, rng, avoid, enabled=enabled), "meaning"]:
+    for fmt in [*order, "meaning"]:
         built = BUILDERS[fmt](ctx)
         if built:
             break
     assert built is not None  # 最後の「意味を選ぶ」は必ず作れる
     public, pending = built
+    facet = formats.FORMATS[fmt].facet
     pending.update(
         card_id=card["card_id"],
         facet=facet,
@@ -652,7 +682,6 @@ def answer(
     text: str | None = None,
     response_ms: Any = None,
     hinted: bool = False,
-    known: bool = False,
 ) -> dict[str, Any]:
     p = pop_pending(conn, token)
     if p is None:
@@ -673,9 +702,7 @@ def answer(
         "hinted": int(bool(hinted)),
     }
     fmt = p.get("format")
-    if p["type"] == "intro":
-        row.update(mode="intro_known" if known else "intro", item_id=None, chosen=None, correct=1, payload={})
-    elif p["type"] == "mcq":
+    if p["type"] == "mcq":
         valid = choice is not None and 0 <= int(choice) < len(p["choices"])
         idx = int(choice) if valid else None
         correct = idx == p["answer"]
@@ -715,6 +742,5 @@ def answer(
         fb["answer_text"] = p["answer_text"]
     if "due" in result:
         fb["next_review"] = humanize_interval(parse_iso(result["due"]) - now)
-    if result.get("unlocked"):
-        fb["unlocked"] = srs.FACET_JA[result["unlocked"]]
+    fb["auto_next"] = bool(row["correct"] and settings["vocab_auto_next"])
     return fb

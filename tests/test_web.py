@@ -49,9 +49,9 @@ def test_pages_render(client, path):
 
 def test_vocab_api_roundtrip(client):
     q = client.get("/api/vocab/next").json()
-    assert q["type"] == "intro"
-    fb = client.post("/api/vocab/answer", json={"token": q["token"], "ms": 3000}).json()
-    assert fb["correct"]
+    assert q["mode"] == "new" and "ja" not in q  # 意味を見せる前に出題する
+    fb = client.post("/api/vocab/answer", json={"token": q["token"], "choice": None, "ms": 3000}).json()
+    assert not fb["correct"] and fb["info"]["ja"]
     again = client.post("/api/vocab/answer", json={"token": q["token"]})
     assert again.status_code == 409
 
@@ -76,9 +76,7 @@ def test_pages_after_studying(client):
     # 少し学習してから、学習状況と単語の詳細を表示する
     for _ in range(6):
         q = client.get("/api/vocab/next?audio=1").json()
-        if q["type"] == "intro":
-            client.post("/api/vocab/answer", json={"token": q["token"], "ms": 3000})
-        elif q["type"] in ("mcq", "judge"):
+        if q["type"] in ("mcq", "judge"):
             client.post("/api/vocab/answer", json={"token": q["token"], "choice": 0, "ms": 3000})
         else:
             client.post("/api/vocab/answer", json={"token": q["token"], "text": "x", "ms": 3000})
@@ -125,6 +123,15 @@ def test_settings_vocab_formats(client):
     page = client.get("/settings").text
     on = re.findall(r'name="vocab_formats" value="(\w+)" checked', page)
     assert on == ["listen", "pick_en"]
+
+
+def test_settings_vocab_pace_and_listening_types(client):
+    base = {"desired_retention": "0.9", "session_size": "20", "grammar_session_size": "10", "vocab_decks": "tsl"}
+    client.post("/settings", data={**base, "vocab_new_every": "3", "listening_types": ["lc_short", "part2"]}, follow_redirects=False)
+    page = client.get("/settings").text
+    assert '<option value="3" selected>復習 3 問ごと' in page
+    assert re.findall(r'name="listening_types" value="(\w+)" checked', page) == ["lc_short", "part2"]
+    assert not re.search(r'name="vocab_auto_next"[^>]*checked', page)  # チェックを外して保存した
 
 
 def test_settings_grammar_target_and_mixed_decks(client):

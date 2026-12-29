@@ -238,7 +238,7 @@
   {% endif %}
   <div class="table-scroll">
   <table class="words">
-    <thead><tr><th>単語</th><th>品詞</th><th>意味</th><th>段階</th><th class="r">記憶率</th><th>次の復習</th><th class="r">正答率</th><th>解放済み</th></tr></thead>
+    <thead><tr><th>単語</th><th>品詞</th><th>意味</th><th>段階</th><th class="r">記憶率</th><th>次の復習</th><th class="r">正答率</th></tr></thead>
     <tbody>
     {% for r in p.words %}
     <tr>
@@ -247,10 +247,9 @@
       <td class="r">{{ r.recall_pct ~ '%' if r.recall_pct is not none else '—' }}</td>
       <td class="nowrap">{{ r.due }}</td>
       <td class="r nowrap">{{ (r.acc ~ '%') if r.acc is not none else '—' }}{% if r.n %} <span class="muted small">{{ r.n }} 回</span>{% endif %}</td>
-      <td>{{ r.facets | join('・') }}</td>
     </tr>
     {% else %}
-    <tr><td colspan="8" class="muted">{% if p.q %}見つかりませんでした{% elif p.status != 'all' %}この段階の語はありません{% else %}まだ単語を学習していません。<a href="/study/vocab">単語を始める</a>{% endif %}</td></tr>
+    <tr><td colspan="7" class="muted">{% if p.q %}見つかりませんでした{% elif p.status != 'all' %}この段階の語はありません{% else %}まだ単語を学習していません。<a href="/study/vocab">単語を始める</a>{% endif %}</td></tr>
     {% endfor %}
     </tbody>
   </table>

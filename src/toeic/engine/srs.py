@@ -47,13 +47,10 @@ def stage_of(state: int | None, stability: float | None) -> str:
         return "mid"
     return "mature"
 
-# 上の段階を解放する安定度（日）。4 択は勘でも当たるので、定着したら勘の効かない形式へ移す。
-UNLOCK_RECALL_STABILITY = 4.0
-UNLOCK_USE_STABILITY = 10.0
+# カードは 1 語義に 1 枚。記憶の持ち（安定度・日）がこれを超えたら、上の段階の形式も混ぜる。
+OPEN_RECALL_STABILITY = 4.0
+OPEN_USE_STABILITY = 10.0
 INTRO_DELAY = timedelta(seconds=60)
-# 英語・用法の段階は、下の段階で覚えた語。正解したら覚えたての短いステップ（1 分後・10 分後）を省き、
-# すぐ日単位の間隔にする（「もう知っている」語が翌日に何度も続けて出ないように）。不正解のときはステップを使う
-SKIP_STEPS_FACETS = ("recall", "use")
 
 
 def make_scheduler(desired_retention: float, learning_steps: bool = True) -> Scheduler:
@@ -77,8 +74,18 @@ def rating_for(kind: str, correct: bool, response_ms: int | None, hinted: bool, 
     return rating
 
 
-def vocab_card_id(sense_id: str, facet: str) -> str:
-    return f"{sense_id}|{facet}"
+def vocab_card_id(sense_id: str) -> str:
+    """単語のカード（1 語義に 1 枚）。以前は段階ごとに 1 枚で、末尾が段階の名前だった（ログにはその id も残っている）。"""
+    return f"{sense_id}|recognize"
+
+
+def open_facets(state: int | None, stability: float | None) -> list[str]:
+    """記憶の持ちに応じて出してよい段階。覚えたて・忘れた直後は「意味」だけ。"""
+    out = ["recognize"]
+    if state in (int(State.Review), int(State.Relearning)) and stability is not None:
+        out += ["recall"] if stability >= OPEN_RECALL_STABILITY else []
+        out += ["use"] if stability >= OPEN_USE_STABILITY else []
+    return out
 
 
 def kc_card_id(kc_id: str) -> str:
@@ -141,21 +148,21 @@ def retrievability(sched: Scheduler, fsrs_json: str, now: datetime) -> float | N
     return float(sched.get_card_retrievability(card, current_datetime=now))
 
 
-def maybe_unlock(conn: sqlite3.Connection, sense_id: str, facet: str, card: Card, has_use_items: bool, now: datetime) -> str | None:
-    """下の段階が定着したら上の段階のカードを作る。作ったカードの facet を返す。"""
-    if card.state != State.Review or card.stability is None:
-        return None
-    nxt = None
-    if facet == "recognize" and card.stability >= UNLOCK_RECALL_STABILITY:
-        nxt = "recall"
-    elif facet == "recall" and card.stability >= UNLOCK_USE_STABILITY and has_use_items:
-        nxt = "use"
-    if nxt is None:
-        return None
-    cid = vocab_card_id(sense_id, nxt)
-    if get_card(conn, cid) is not None:
-        return None
-    # 同じ語の別カードは同じ日に出さない：翌学習日から
+def first_answer(
+    conn: sqlite3.Connection, card_id: str, sense_id: str, rating: Rating, now: datetime, desired_retention: float
+) -> None:
+    """新しい語の最初の 1 問（意味を見せずに出す）を反映する。
+
+    正解した語は知っていたとみなして長い間隔から始めるが、勘で当たることもあるので翌学習日に 1 回だけ確かめる。
+    不正解の語は、答え合わせで意味を見たところ。覚えたかを 1 分後に確かめる。
+    """
+    if rating == Rating.Again:
+        create_card(conn, card_id, "vocab", sense_id, "recognize", now, due=now + INTRO_DELAY)
+        return
+    create_card(conn, card_id, "vocab", sense_id, "recognize", now)
+    sched = make_scheduler(desired_retention, learning_steps=False)
+    card = review(conn, sched, card_id, Rating.Good if rating == Rating.Hard else Rating.Easy, now)
     tomorrow = study_day_start(now) + timedelta(days=1)
-    create_card(conn, cid, "vocab", sense_id, nxt, now, due=tomorrow)
-    return nxt
+    if card.due > tomorrow:
+        card.due = tomorrow
+        conn.execute("UPDATE cards SET fsrs=?, due=? WHERE card_id=?", (card.to_json(), iso(tomorrow), card_id))

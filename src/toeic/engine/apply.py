@@ -25,31 +25,27 @@ def apply_attempt(conn: sqlite3.Connection, content: Content, settings: dict[str
     kind, mode = row["kind"], row["mode"]
 
     if kind == "vocab":
-        card_id, facet = row["card_id"], row["facet"]
-        sense_id = card_id.split("|")[0]
+        # 以前のログの card_id は段階ごと（"w.xxx.1|recall" など）。どれも同じ 1 枚のカードに反映する
+        sense_id, facet = row["card_id"].split("|")[0], row["facet"]
+        card_id = srs.vocab_card_id(sense_id)
+        exists = srs.get_card(conn, card_id) is not None
         if mode == "intro":
-            srs.create_card(conn, card_id, "vocab", sense_id, facet, at, due=at + srs.INTRO_DELAY)
+            srs.create_card(conn, card_id, "vocab", sense_id, "recognize", at, due=at + srs.INTRO_DELAY)
             return result
-        if srs.get_card(conn, card_id) is None:
-            srs.create_card(conn, card_id, "vocab", sense_id, facet, at)
         if mode == "intro_known":
             rating = Rating.Easy
         else:
             fmt = formats.format_of(payload, facet)
             letters = formats.letters(row["chosen"])  # 正解なら入力した文字 = 答え
             rating = srs.rating_for(fmt, bool(row["correct"]), row["response_ms"], bool(row["hinted"]), letters)
-        if facet in srs.SKIP_STEPS_FACETS and rating != Rating.Again:
-            card = srs.review(conn, srs.make_scheduler(settings["desired_retention"], learning_steps=False), card_id, rating, at)
+        if mode == "new" and not exists:
+            srs.first_answer(conn, card_id, sense_id, rating, at, settings["desired_retention"])
         else:
-            card = srs.review(conn, sched, card_id, rating, at)
+            if not exists:
+                srs.create_card(conn, card_id, "vocab", sense_id, "recognize", at)
+            srs.review(conn, sched, card_id, rating, at)
         result["rating"] = int(rating)
-        result["due"] = iso(card.due)
-        enabled = formats.enabled_formats(settings)
-        has_use = formats.use_available(content, sense_id, enabled)
-        has_recall = "recall" in formats.active_facets(enabled)
-        unlocked = srs.maybe_unlock(conn, sense_id, facet, card, has_use, at) if facet != "recognize" or has_recall else None
-        if unlocked:
-            result["unlocked"] = unlocked
+        result["due"] = srs.get_card(conn, card_id)["due"]
         item_id = row["item_id"]
         if item_id and not item_id.startswith("tpl:"):
             b, _ = mastery.get_item_b(conn, item_id)

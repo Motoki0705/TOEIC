@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS attempts (
     at          TEXT NOT NULL,          -- UTC ISO 8601
     study_day   TEXT NOT NULL,          -- ローカルの学習日 YYYY-MM-DD
     kind        TEXT NOT NULL,          -- vocab | grammar
-    mode        TEXT NOT NULL,          -- intro | intro_known | learn | review | practice | diagnostic | kc_review
+    mode        TEXT NOT NULL,          -- new（新しい語の最初の 1 問）| intro | intro_known（以前の「覚える」「もう知っている」）| learn | review | practice | diagnostic | kc_review
     card_id     TEXT,                   -- 語彙カード / KC 復習カード
     item_id     TEXT,                   -- 問題 id（テンプレート問題は tpl:...）
     facet       TEXT,                   -- recognize | recall | use（出題形式は payload.format）
@@ -34,7 +34,7 @@ CREATE INDEX IF NOT EXISTS attempts_card ON attempts(card_id);
 
 -- ---- 以下は派生データ ----
 CREATE TABLE IF NOT EXISTS cards (
-    card_id     TEXT PRIMARY KEY,       -- 語彙: <sense_id>|<facet>   KC: kc|<kc_id>
+    card_id     TEXT PRIMARY KEY,       -- 語彙: <sense_id>|recognize   KC: kc|<kc_id>
     kind        TEXT NOT NULL,          -- vocab | kc
     ref         TEXT NOT NULL,          -- sense_id または kc_id
     facet       TEXT,
@@ -113,7 +113,7 @@ CREATE TABLE IF NOT EXISTS meta (
 
 DERIVED_TABLES = ["cards", "kc_state", "item_state", "card_log", "kc_log"]
 # 派生データの作り方（テーブル・アルゴリズム）を変えたら上げる。起動時に自動で作り直す。
-DERIVED_VERSION = 3
+DERIVED_VERSION = 4
 
 # 1 日の上限は設けない（新出語・復習とも、続けたいだけ続けられる）
 DEFAULT_SETTINGS: dict[str, Any] = {
@@ -126,6 +126,8 @@ DEFAULT_SETTINGS: dict[str, Any] = {
         "pick_en", "scramble", "spell", "dictation",
         "cloze", "cloze_type", "family", "item",
     ],
+    "vocab_new_every": 2,  # 復習がたまっているとき、復習この数ごとに新しい語を 1 つ混ぜる
+    "vocab_auto_next": True,  # 正解したら自動で次の問題へ進む
     "session_size": 20,
     "grammar_session_size": 10,
     # 文法の問題を選ぶときに狙う正答率（高いほど易しい問題を出す）
