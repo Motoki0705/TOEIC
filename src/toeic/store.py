@@ -120,8 +120,12 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "desired_retention": 0.9,
     # 新出語を出すデッキ（優先順）。book:* は書籍すべて。
     "vocab_decks": ["book:*", "custom", "tsl"],
-    # 単語の出題形式。all: すべて / choice: 選択式だけ（入力・並べ替えを出さない）
-    "vocab_formats": "all",
+    # 単語の出題形式（engine/formats.py の id）。形式を 1 つも選んでいない段階は出題しない
+    "vocab_formats": [
+        "meaning", "judge", "listen", "context",
+        "pick_en", "scramble", "spell", "dictation",
+        "cloze", "cloze_type", "family", "item",
+    ],
     "session_size": 20,
     "grammar_session_size": 10,
     # 文法の問題を選ぶときに狙う正答率（高いほど易しい問題を出す）

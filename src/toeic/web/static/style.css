@@ -758,6 +758,7 @@ ol.transcript li.resp .who { font-weight: 700; color: var(--text-primary); }
 #audio-download p { margin: 0 0 8px; }
 fieldset.checks { border: 0; padding: 0; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 4px 16px; }
 fieldset.checks legend { font-weight: 600; margin-bottom: 4px; padding: 0; }
-fieldset.checks small { flex-basis: 100%; }
+fieldset.checks small, fieldset.checks p { flex-basis: 100%; }
+fieldset.checks p { margin: 6px 0 0; }
 @media (max-width: 520px) { ol.transcript li { grid-template-columns: minmax(0, 1fr) auto; } ol.transcript .who { grid-column: 1 / -1; } }
 fieldset.checks label { margin-bottom: 0; font-weight: 400; }

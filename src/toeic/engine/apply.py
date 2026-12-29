@@ -44,8 +44,10 @@ def apply_attempt(conn: sqlite3.Connection, content: Content, settings: dict[str
             card = srs.review(conn, sched, card_id, rating, at)
         result["rating"] = int(rating)
         result["due"] = iso(card.due)
-        has_use = formats.use_available(content, sense_id)
-        unlocked = srs.maybe_unlock(conn, sense_id, facet, card, has_use, at)
+        enabled = formats.enabled_formats(settings)
+        has_use = formats.use_available(content, sense_id, enabled)
+        has_recall = "recall" in formats.active_facets(enabled)
+        unlocked = srs.maybe_unlock(conn, sense_id, facet, card, has_use, at) if facet != "recognize" or has_recall else None
         if unlocked:
             result["unlocked"] = unlocked
         item_id = row["item_id"]

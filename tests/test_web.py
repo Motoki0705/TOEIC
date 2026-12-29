@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from types import SimpleNamespace
 
 import pytest
@@ -115,6 +116,15 @@ def test_settings_form(client):
     assert r.status_code == 303
     page = client.get("/settings").text
     assert 'value="25"' in page and "daily_new_words" not in page
+
+
+def test_settings_vocab_formats(client):
+    base = {"desired_retention": "0.9", "session_size": "20", "grammar_session_size": "10", "vocab_decks": "tsl"}
+    assert client.get("/settings").text.count('name="vocab_formats"') == 12
+    client.post("/settings", data={**base, "vocab_formats": ["listen", "pick_en", "unknown"]}, follow_redirects=False)
+    page = client.get("/settings").text
+    on = re.findall(r'name="vocab_formats" value="(\w+)" checked', page)
+    assert on == ["listen", "pick_en"]
 
 
 def test_settings_grammar_target_and_mixed_decks(client):

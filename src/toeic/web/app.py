@@ -20,7 +20,7 @@ from pydantic import BaseModel
 
 from toeic import audio, autostart, config, store
 from toeic.content.loader import Content, ContentCache
-from toeic.engine import grammar, listening, mastery, vocab
+from toeic.engine import formats, grammar, listening, mastery, srs, vocab
 from toeic.engine.apply import ensure_current
 from toeic.pipeline import generation_plan
 from toeic.web import views
@@ -192,10 +192,21 @@ def settings_page(
     except Exception as e:  # OS の登録を読めなくても設定画面は開く
         log.warning("PC の起動時の登録を読めませんでした: %s", e)
         auto = autostart.Status(False, reason=f"登録の状態を読めませんでした（{e}）")
+    s = store.get_settings(conn)
     return _render(
-        request, "settings.html", s=store.get_settings(conn), decks=content.decks(), books=content.books, saved=saved,
-        auto=auto, auto_result=autostart_result, port=srv["port"], can_stop=request.app.state.shutdown is not None,
+        request, "settings.html", s=s, decks=content.decks(), books=content.books, saved=saved,
+        vocab_formats=_format_choices(s), auto=auto, auto_result=autostart_result, port=srv["port"], can_stop=request.app.state.shutdown is not None,
     )
+
+
+def _format_choices(settings: dict) -> list[dict]:
+    """設定画面の「単語の出題形式」（段階ごと）。"""
+    on = formats.enabled_formats(settings)
+    return [
+        {"name": srs.FACET_JA[facet], "desc": srs.FACET_DESC[facet],
+         "formats": [{"id": f, "name": formats.FORMATS[f].name, "on": f in on} for f in ids]}
+        for facet, ids in formats.FACET_FORMATS.items()
+    ]
 
 
 @app.post("/settings")
@@ -204,7 +215,7 @@ def settings_post(
     session_size: int = Form(...),
     grammar_session_size: int = Form(...),
     vocab_decks: str = Form(...),
-    vocab_formats: str = Form("all"),
+    vocab_formats: list[str] = Form(list(formats.FORMATS)),
     grammar_target: float = Form(0.72),
     listening_session_size: int = Form(10),
     listening_target: float = Form(0.72),
@@ -222,7 +233,7 @@ def settings_post(
             "session_size": max(5, min(session_size, 200)),
             "grammar_session_size": max(5, min(grammar_session_size, 100)),
             "vocab_decks": decks or ["tsl"],
-            "vocab_formats": "choice" if vocab_formats == "choice" else "all",
+            "vocab_formats": [f for f in formats.FORMATS if f in vocab_formats] or ["meaning"],
             "grammar_target": max(0.5, min(grammar_target, 0.9)),
             "listening_session_size": max(3, min(listening_session_size, 50)),
             "listening_target": max(0.5, min(listening_target, 0.9)),
@@ -320,7 +331,7 @@ def api_vocab_next(audio: bool = False, conn=Depends(get_conn), content: Content
     now = config.utcnow()
     q = vocab.next_question(conn, content, settings, now, audio=audio)
     if q is None:
-        nxt = conn.execute("SELECT MIN(due) FROM cards WHERE kind='vocab'").fetchone()[0]
+        nxt = conn.execute(f"SELECT MIN(due) FROM cards WHERE {vocab.active_cards(settings)}").fetchone()[0]
         return {"done": True, "summary": vocab.day_summary(conn, content, settings, now), "next_due": nxt}
     return q
 

@@ -113,14 +113,14 @@ def x_labels(days: list[date], every: int = 7) -> list[dict[str, Any]]:
 # --------------------------------------------------------------------------- 共通の集計
 
 
-def _forecast(conn: sqlite3.Connection, now: datetime, days: int = 7) -> list[dict[str, Any]]:
+def _forecast(conn: sqlite3.Connection, settings: dict[str, Any], now: datetime, days: int = 7) -> list[dict[str, Any]]:
     start = study_day_start(now)
     out = []
     for i in range(days):
         end = start + timedelta(days=i + 1)
         lo = iso(start + timedelta(days=i)) if i > 0 else "0000"
         n = conn.execute(
-            "SELECT COUNT(*) FROM cards WHERE kind='vocab' AND due>=? AND due<?", (lo, iso(end))
+            f"SELECT COUNT(*) FROM cards WHERE {vocab.active_cards(settings)} AND due>=? AND due<?", (lo, iso(end))
         ).fetchone()[0]
         d = date.fromisoformat(study_day(start + timedelta(days=i, hours=1)))
         out.append({"label": "今日" if i == 0 else _label(d), "value": n})
@@ -230,7 +230,7 @@ def dashboard_data(conn: sqlite3.Connection, content: Content, settings: dict[st
     views = mastery.kc_views(content, states)
     frontier = sorted((v for v in views.values() if v.priority > 0), key=lambda v: -v.priority)[:5]
     kc_due = conn.execute("SELECT COUNT(*) FROM cards WHERE kind='kc' AND ref LIKE 'g.%' AND due<=?", (iso(now),)).fetchone()[0]
-    forecast = _forecast(conn, now)
+    forecast = _forecast(conn, settings, now)
     stage_counts = dict.fromkeys(srs.STAGE_JA, 0)
     for r in conn.execute("SELECT state, stability FROM cards WHERE kind='vocab' AND facet='recognize'"):
         stage_counts[srs.stage_of(r["state"], r["stability"])] += 1
@@ -409,7 +409,7 @@ def word_rows(
     """単語一覧。返り値は (行, 段階ごとの語数)。"""
     sched = srs.make_scheduler(settings["desired_retention"])
     by_sense: dict[str, dict[str, sqlite3.Row]] = {}
-    for r in conn.execute("SELECT * FROM cards WHERE kind='vocab'"):
+    for r in conn.execute(f"SELECT * FROM cards WHERE {vocab.active_cards(settings)}"):
         by_sense.setdefault(r["ref"], {})[r["facet"]] = r
     acc = {
         r["sense"]: (r["n"], r["c"])

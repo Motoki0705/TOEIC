@@ -128,33 +128,56 @@ def test_format_material(content):
     assert formats.material(content, "w.attend.1") == {"example", "family"}
     assert formats.material(content, "w.submit.1") == {"example"}  # 品詞のちがう派生語が 1 つだけ
     assert formats.material(content, "w.invoice.1") == set()
-    assert formats.use_available(content, "w.attend.1")
-    assert not formats.use_available(content, "w.invoice.1")
+    every = set(formats.FORMATS)
+    assert formats.use_available(content, "w.attend.1", every)
+    assert not formats.use_available(content, "w.invoice.1", every)
+    assert not formats.use_available(content, "w.attend.1", QUICK)
     span = formats.find_example(content.lexemes["w.attend"], content.lexemes["w.attend"].senses[0])
     assert span.surface == "attend" and span.before == "All staff are required to "
 
 
-def test_choice_only_never_asks_to_type(conn, content):
-    """選択式だけの設定では、どの段階でも入力・並べ替えの形式を出さない。"""
-    settings = store.get_settings(conn)
-    typed = {"scramble", "spell", "dictation", "cloze_type"}
-    assert {f.id for f in formats.FORMATS.values() if not f.choice} == typed
-    rng = random.Random(0)
-    everything = {"example", "family", "items", "audio"}
-    for facet in srs.FACETS:
-        for available in (set(), everything):
-            for settled in (False, True):
-                order = formats.choose_formats(facet, available, settled, rng, choice_only=True)
-                assert order and not typed & set(order), (facet, order)
+QUICK = {"meaning", "listen", "pick_en"}
 
-    # 設定が次の 1 問の選び方に効く（英語の段階は、既定では入力の形式も出る）
+
+def test_only_enabled_formats_are_asked(conn, content):
+    """設定で外した形式は、どの段階・どの教材でも出さない。"""
+    assert store.DEFAULT_SETTINGS["vocab_formats"] == list(formats.FORMATS)
+    settings = store.get_settings(conn)
+    rng = random.Random(0)
+    for facet in srs.FACETS:
+        for available in (set(), {"example", "family", "items", "audio"}):
+            order = formats.choose_formats(facet, available, True, rng, enabled=QUICK)
+            assert order and set(order) <= QUICK, (facet, order)
+
+    # 以前の設定（all / choice）も読める。「意味」の形式が無ければ補う
+    assert formats.enabled_formats({"vocab_formats": "all"}) == set(formats.FORMATS)
+    assert formats.enabled_formats({"vocab_formats": "choice"}) == {f.id for f in formats.FORMATS.values() if f.choice}
+    assert formats.enabled_formats({"vocab_formats": ["pick_en"]}) == {"meaning", "pick_en"}
+
     srs.create_card(conn, srs.vocab_card_id("w.invoice.1", "recall"), "vocab", "w.invoice.1", "recall", NOW)
-    for value, types in (("choice", {"mcq"}), ("all", {"mcq", "typing", "scramble"})):
+    for value, want in ((sorted(QUICK), {"pick_en"}), (settings["vocab_formats"], {"pick_en", "scramble", "spell", "dictation"})):
         got = {
-            vocab.next_question(conn, content, {**settings, "vocab_formats": value}, NOW, random.Random(seed), audio=True)["type"]
-            for seed in range(60)
+            vocab.next_question(conn, content, {**settings, "vocab_formats": value}, NOW, random.Random(seed), audio=True)["format"]
+            for seed in range(80)
         }
-        assert got == types, (value, got)
+        assert got == want
+
+
+def test_stage_without_formats_is_hidden_and_not_unlocked(conn, content):
+    """形式を 1 つも選んでいない段階は、出題・復習待ちの数・解放の対象にしない。"""
+    settings = {**store.get_settings(conn), "vocab_formats": sorted(QUICK)}
+    srs.create_card(conn, srs.vocab_card_id("w.invoice.1", "use"), "vocab", "w.invoice.1", "use", NOW)
+    assert vocab.day_summary(conn, content, settings, NOW)["due_now"] == 0
+    assert vocab.day_summary(conn, content, store.get_settings(conn), NOW)["due_now"] == 1
+    assert vocab.next_question(conn, content, settings, NOW, random.Random(0))["type"] == "intro"
+
+    known = {"kind": "vocab", "facet": "recognize", "mode": "intro_known", "correct": 1, "response_ms": 1000, "hinted": 0,
+             "item_id": None, "chosen": None, "payload": {}, "at": NOW.isoformat(), "card_id": "w.attend.1|recognize"}
+    from toeic.engine.apply import apply_attempt
+
+    assert "unlocked" not in apply_attempt(conn, content, {**settings, "vocab_formats": ["meaning"]}, known)
+    known["card_id"] = "w.submit.1|recognize"
+    assert apply_attempt(conn, content, settings, known).get("unlocked") == "recall"
 
 
 def test_choose_formats_respects_material(content):

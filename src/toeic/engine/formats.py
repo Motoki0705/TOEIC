@@ -75,12 +75,26 @@ FORMATS: dict[str, Format] = {
 DEFAULT_FORMAT = {"recognize": "meaning", "recall": "spell", "use": "item"}
 # どの形式も作れなかったときの最後の手段（教材がなくても必ず作れる）
 FALLBACK = {"recognize": "meaning", "recall": "spell", "use": "spell"}
-# 選択式だけにする設定（vocab_formats = "choice"）のとき
-FALLBACK_CHOICE = {"recognize": "meaning", "recall": "pick_en", "use": "pick_en"}
+# 設定で「スペルを書く」を外しているとき
+FALLBACK_NO_SPELL = {"recognize": "meaning", "recall": "pick_en", "use": "pick_en"}
 
 FACET_FORMATS: dict[str, list[str]] = {}
 for _f in FORMATS.values():
     FACET_FORMATS.setdefault(_f.facet, []).append(_f.id)
+
+
+def enabled_formats(settings: dict) -> set[str]:
+    """設定で選んだ出題形式。「意味」の段階は最初に必要なので、1 つも無ければ「意味を選ぶ」を足す。"""
+    value = settings["vocab_formats"]
+    if isinstance(value, str):  # 形式を 1 つずつ選べるようになる前の設定（all / choice）
+        value = [f.id for f in FORMATS.values() if f.choice or value != "choice"]
+    chosen = set(value) & set(FORMATS)
+    return chosen if chosen & set(FACET_FORMATS["recognize"]) else chosen | {"meaning"}
+
+
+def active_facets(enabled: set[str]) -> list[str]:
+    """出題する段階（形式を 1 つも選んでいない段階は使わない）。"""
+    return [facet for facet, ids in FACET_FORMATS.items() if enabled & set(ids)]
 
 
 def format_of(payload: dict | None, facet: str | None) -> str:
@@ -160,11 +174,12 @@ def material(content: Content, sense_id: str) -> set[str]:
     return have
 
 
-def use_available(content: Content, sense_id: str) -> bool:
-    """「用法」の段階を出せるか（例文か、作成済みの例文問題がある）。"""
+def use_available(content: Content, sense_id: str, enabled: set[str]) -> bool:
+    """「用法」の段階を出せるか（選んだ形式に要る例文・派生語・例文問題がある）。"""
     if sense_id not in content.senses:
         return False
-    return bool(material(content, sense_id) & {"example", "items"})
+    have = material(content, sense_id)
+    return any(set(FORMATS[f].needs) <= have for f in FACET_FORMATS["use"] if f in enabled)
 
 
 def choose_formats(
@@ -173,16 +188,14 @@ def choose_formats(
     settled: bool,
     rng: random.Random,
     avoid: tuple[str | None, ...] = (),
-    choice_only: bool = False,
+    enabled: set[str] | None = None,
 ) -> list[str]:
-    """出す形式の候補を、重み付きでランダムな順に並べて返す（先頭から作れたものを使う）。
-
-    choice_only=True は選択式だけ（1 問を短い時間で答えて、数をこなしたいとき）。
-    """
+    """出す形式の候補を、重み付きでランダムな順に並べて返す（先頭から作れたものを使う）。enabled は設定で選んだ形式。"""
+    enabled = set(FORMATS) if enabled is None else enabled
     cands = []
     for fid in FACET_FORMATS[facet]:
         f = FORMATS[fid]
-        if not set(f.needs) <= available or (choice_only and not f.choice):
+        if fid not in enabled or not set(f.needs) <= available:
             continue
         w = f.weight_old if settled else f.weight_new
         if avoid and fid == avoid[0]:
@@ -200,7 +213,7 @@ def choose_formats(
                 order.append(fid)
                 cands.pop(i)
                 break
-    fb = (FALLBACK_CHOICE if choice_only else FALLBACK)[facet]
+    fb = (FALLBACK if "spell" in enabled else FALLBACK_NO_SPELL)[facet]
     if fb not in order:
         order.append(fb)
     return order

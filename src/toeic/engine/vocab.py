@@ -204,13 +204,19 @@ def _today_rows(conn: sqlite3.Connection, day: str) -> list[sqlite3.Row]:
     ).fetchall()
 
 
+def active_cards(settings: dict[str, Any]) -> str:
+    """出題する単語カードの SQL の条件（設定で外した段階のカードを、復習待ちの数に入れない）。"""
+    facets = formats.active_facets(formats.enabled_formats(settings))
+    return "kind='vocab' AND facet IN ({})".format(", ".join(f"'{f}'" for f in facets))
+
+
 def day_summary(conn: sqlite3.Connection, content: Content, settings: dict[str, Any], now: datetime) -> dict[str, Any]:
     day = study_day(now)
     rows = _today_rows(conn, day)
     new_today = conn.execute(
         "SELECT COUNT(*) FROM cards WHERE kind='vocab' AND facet='recognize' AND created_day=?", (day,)
     ).fetchone()[0]
-    due_now = conn.execute("SELECT COUNT(*) FROM cards WHERE kind='vocab' AND due<=?", (iso(now),)).fetchone()[0]
+    due_now = conn.execute(f"SELECT COUNT(*) FROM cards WHERE {active_cards(settings)} AND due<=?", (iso(now),)).fetchone()[0]
     return {
         "day": day,
         "reviews_today": sum(1 for r in rows if r["mode"] in ("review", "learn")),
@@ -237,7 +243,8 @@ def next_question(
 ) -> dict[str, Any] | None:
     """次の 1 問。audio=True はブラウザが英語を読み上げられるとき（聞き取りの形式を使う）。"""
     rng = rng or random.Random()
-    choice_only = settings["vocab_formats"] == "choice"
+    enabled = formats.enabled_formats(settings)
+    facets = formats.active_facets(enabled)
     rows = _today_rows(conn, study_day(now))
     facets_today: dict[str, set[str]] = {}
     for r in rows:
@@ -254,7 +261,9 @@ def next_question(
             return False
         if facets_today.get(sense, set()) - {r["facet"]}:
             return False  # 同じ語の別の段階は同じ日に出さない（答えを見たばかりになるので）
-        return not (r["facet"] == "use" and not formats.use_available(content, sense))
+        if r["facet"] not in facets:
+            return False  # 設定で形式をすべて外した段階
+        return not (r["facet"] == "use" and not formats.use_available(content, sense, enabled))
 
     due = [
         r
@@ -267,7 +276,7 @@ def next_question(
     if new_sense and (not due or since_new >= NEW_EVERY):
         return _build_intro(conn, content, new_sense, now)
     if due:
-        return _build_review(conn, content, due[0], now, rng, audio, choice_only)
+        return _build_review(conn, content, due[0], now, rng, audio, enabled)
     ahead = [
         r
         for r in conn.execute(
@@ -276,7 +285,7 @@ def next_question(
         if eligible(r)
     ]
     if ahead:
-        return _build_review(conn, content, ahead[0], now, rng, audio, choice_only)
+        return _build_review(conn, content, ahead[0], now, rng, audio, enabled)
     return None
 
 
@@ -588,7 +597,7 @@ def _build_review(
     now: datetime,
     rng: random.Random,
     audio: bool = False,
-    choice_only: bool = False,
+    enabled: set[str] | None = None,
 ) -> dict[str, Any]:
     sense_id, facet = card["ref"], card["facet"]
     lx, sense = content.senses[sense_id]
@@ -600,12 +609,13 @@ def _build_review(
         _last_format(conn, "kind='vocab'", ()),
     )
     ctx = Ctx(conn, content, card, lx, sense, sense_id, rng)
-    built, fmt = None, "spell"
-    for fmt in [*formats.choose_formats(facet, available, settled, rng, avoid, choice_only=choice_only), "spell"]:
+    enabled = set(formats.FORMATS) if enabled is None else enabled
+    built, fmt = None, "meaning"
+    for fmt in [*formats.choose_formats(facet, available, settled, rng, avoid, enabled=enabled), "meaning"]:
         built = BUILDERS[fmt](ctx)
         if built:
             break
-    assert built is not None  # spell は必ず作れる
+    assert built is not None  # 最後の「意味を選ぶ」は必ず作れる
     public, pending = built
     pending.update(
         card_id=card["card_id"],
