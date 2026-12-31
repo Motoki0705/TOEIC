@@ -113,7 +113,28 @@ const speech = (() => {
     u.rate = 0.9;
     synth.speak(u);
   }
-  return { ready, say, get ok() { return !!voice; } };
+  // 1 文を読み上げる。最後まで読んだら true、途中で止めたら false
+  let stopRead = null;
+  function read(text, rate) {
+    stop();
+    return new Promise((resolve) => {
+      const u = new SpeechSynthesisUtterance(text);
+      if (voice) u.voice = voice;
+      u.lang = voice ? voice.lang : "en-US";
+      u.rate = rate;
+      const done = (ok) => { if (stopRead === cancel) stopRead = null; resolve(ok); };
+      const cancel = () => done(false);
+      stopRead = cancel;
+      u.onend = () => done(true);
+      u.onerror = () => done(false);
+      synth.speak(u);
+    });
+  }
+  function stop() {
+    if (stopRead) stopRead();
+    if (synth) synth.cancel();
+  }
+  return { ready, say, read, stop, get ok() { return !!voice; } };
 })();
 
 speech.ready.then((ok) => {
@@ -140,6 +161,33 @@ document.addEventListener("click", async (e) => {
     }
   }
 });
+
+// ------------------------------------------------------------------ 音声パックのダウンロード（リスニングの各画面）
+(() => {
+  const dl = document.getElementById("audio-download");
+  if (!dl) return;
+  const btn = dl.querySelector("button");
+  const msg = dl.querySelector(".dl-status");
+  const mb = (b) => (b / 1e6).toFixed(1);
+  const call = async (opt) => {
+    const res = await fetch("/api/listening/fetch", opt);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || data.detail || `エラー (${res.status})`);
+    return data;
+  };
+  const fail = (e) => { msg.textContent = e.message; btn.disabled = false; };
+  const poll = async () => {
+    const s = await call();
+    msg.textContent = s.error || (s.running ? `${s.message}（${mb(s.done_bytes)} / ${mb(s.total_bytes)} MB）` : s.message);
+    if (s.running) setTimeout(() => poll().catch(fail), 1000);
+    else if (!s.error) setTimeout(() => location.reload(), 800);
+    else btn.disabled = false;
+  };
+  btn.addEventListener("click", () => {
+    btn.disabled = true;
+    call({ method: "POST" }).then(poll).catch(fail);
+  });
+})();
 
 // ------------------------------------------------------------------ 出題
 const root = document.getElementById("study");

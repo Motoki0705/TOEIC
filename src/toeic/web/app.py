@@ -20,7 +20,7 @@ from pydantic import BaseModel
 
 from toeic import audio, autostart, config, store
 from toeic.content.loader import Content, ContentCache
-from toeic.engine import formats, grammar, listening, mastery, srs, vocab
+from toeic.engine import formats, grammar, listen, listening, mastery, srs, vocab
 from toeic.engine.apply import ensure_current
 from toeic.models import LISTENING_TYPE_JA
 from toeic.pipeline import generation_plan
@@ -116,6 +116,55 @@ def study(request: Request, kind: str, mode: str = "practice", conn=Depends(get_
         title = "文法の診断テスト"
         size = 40
     return _render(request, "study.html", kind=kind, mode=mode, size=size, title=title)
+
+
+@app.get("/listen", response_class=HTMLResponse)
+def listen_index(request: Request, conn=Depends(get_conn), content: Content = Depends(get_content)):
+    return _render(request, "listen.html", d=listen.index(conn, content))
+
+
+@app.post("/listen/texts", response_class=HTMLResponse)
+def listen_add_text(
+    request: Request, title: str = Form(""), body: str = Form(""),
+    conn=Depends(get_conn), content: Content = Depends(get_content),
+):
+    _same_origin(request)
+    try:
+        ref = listen.add_text(conn, title, body, config.utcnow())
+    except ValueError as e:
+        r = _render(request, "listen.html", d=listen.index(conn, content), error=str(e), title=title, body=body)
+        r.status_code = 400
+        return r
+    return RedirectResponse(f"/listen/{ref}", status_code=303)
+
+
+@app.post("/listen/{ref}/delete")
+def listen_delete_text(request: Request, ref: str, conn=Depends(get_conn)):
+    _same_origin(request)
+    try:
+        listen.delete_text(conn, ref)
+    except LookupError as e:
+        raise HTTPException(404, str(e)) from None
+    return RedirectResponse("/listen#mine", status_code=303)
+
+
+def _listen_page(request: Request, conn: Any, name: str, data: dict[str, Any]) -> HTMLResponse:
+    speed = listening.listening_speed(store.get_settings(conn))
+    return _render(request, name, d=data, speed=speed, speeds=listening.SPEEDS)
+
+
+@app.get("/listen/phrases", response_class=HTMLResponse)
+def listen_phrases(request: Request, conn=Depends(get_conn), content: Content = Depends(get_content)):
+    return _listen_page(request, conn, "phrases.html", listen.phrases(conn, content))
+
+
+@app.get("/listen/{ref}", response_class=HTMLResponse)
+def listen_passage(request: Request, ref: str, conn=Depends(get_conn), content: Content = Depends(get_content)):
+    try:
+        data = listen.passage(conn, content, ref)
+    except LookupError as e:
+        raise HTTPException(404, str(e)) from None
+    return _listen_page(request, conn, "passage.html", data)
 
 
 @app.get("/progress", response_class=HTMLResponse)
@@ -403,6 +452,19 @@ def api_listening_answer(body: ListeningAnswer, conn=Depends(get_conn), content:
         return JSONResponse({"error": str(e)}, status_code=409)
 
 
+class Played(BaseModel):
+    ref: str
+
+
+@app.post("/api/listen/played")
+def api_listen_played(body: Played, conn=Depends(get_conn), content: Content = Depends(get_content)):
+    """長文・言い回しを最後まで聞いた。"""
+    try:
+        return {"plays": listen.log_play(conn, content, body.ref, config.utcnow())}
+    except LookupError as e:
+        return JSONResponse({"error": str(e)}, status_code=404)
+
+
 @app.get("/api/listening/fetch")
 def api_listening_fetch_status():
     return audio.FETCH.snapshot()
@@ -416,8 +478,7 @@ def api_listening_fetch(request: Request, content: Content = Depends(get_content
     with state.lock:
         if state.running:
             return state.snapshot()
-        needed = {c.key for sid, r in content.lsets.items() if r.set.status == "approved" for c in content.lclips.get(sid, [])}
-        names = sorted(audio.missing_packs(needed, content.audio_manifest))
+        names = sorted(audio.missing_packs(set(audio.needed_clips(content)), content.audio_manifest))
         if not names:
             return {**state.snapshot(), "message": "ダウンロードする音声はありません"}
         state.running, state.error, state.message = True, "", "ダウンロードを始めます"

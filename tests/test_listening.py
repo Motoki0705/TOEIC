@@ -48,7 +48,7 @@ def test_type_rules_count_choices_and_questions():
 
 
 def test_question_ids_and_loader(content):
-    assert len(content.lsets) == 4
+    assert len(content.lsets) == 4 and len(content.passages) == 2 and len(content.phrases) == 2
     assert not validate_content(content)
     sid = next(iter(content.lsets))
     assert split_question_id(f"{sid}#2") == (sid, 1)

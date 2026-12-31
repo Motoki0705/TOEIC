@@ -571,3 +571,55 @@ def set_listening_status(content: Content, set_id: str, status: str) -> Path:
     lines[rec.line - 1] = json.dumps(data, ensure_ascii=False)
     rec.path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return rec.path
+
+
+# --------------------------------------------------------------------------- 聞く教材（長文・言い回し）
+
+
+def add_listen_material(content: Content, path: Path, batch: str, generator: str, content_dir: Path | None = None) -> dict[str, Any]:
+    """長文（Passage）・言い回し（Phrase。scene のある行）の下書きを確かめ、content/listening/ に追加する。
+
+    1 行でも誤りがあれば何も書かない。
+    """
+    from toeic.audio import UNSPEAKABLE
+    from toeic.models import Passage, Phrase
+
+    errors: list[dict] = []
+    new: list[Passage | Phrase] = []
+    seen = {**content.passages, **content.phrases}
+    for line, row, err in _draft_rows(path):
+        if err or row is None:
+            errors.append({"line": line, "msg": err})
+            continue
+        model = Phrase if "scene" in row else Passage
+        row = {k: v for k, v in row.items() if k not in ("status", "provenance")}
+        try:
+            x = model.model_validate({**row, "provenance": Provenance(generator=generator, batch=batch, created_at=date.today())})
+        except ValidationError as e:
+            errors.append({"line": line, "msg": "; ".join(f"{'.'.join(map(str, d['loc'])) or '-'}: {d['msg']}" for d in e.errors())})
+            continue
+        if isinstance(x, Phrase):
+            x.id = x.content_id()
+            spoken = [x.phrase_say or x.phrase, *(ex.spoken for ex in x.examples)]
+        else:
+            spoken = [ln.spoken for ln in x.lines]
+        errors += [{"line": line, "msg": f"読み上げに数字・記号があります。say に語で書いてください: {t}"} for t in spoken if UNSPEAKABLE.search(t)]
+        if x.id in seen:
+            errors.append({"line": line, "msg": f"{x.id} はもうあります"})
+        seen[x.id] = x
+        new.append(x)
+    report: dict[str, Any] = {"passages": 0, "phrases": 0, "errors": errors}
+    if errors:
+        return report
+    root = (content_dir or config.CONTENT_DIR) / "listening"
+    for x in new:
+        if isinstance(x, Phrase):
+            dest, kind = root / "phrases.jsonl", "phrases"
+        else:
+            name = re.sub(r"[^a-z0-9]+", "-", x.series.lower()).strip("-") if x.series else x.kind
+            dest, kind = root / "passages" / f"{name}.jsonl", "passages"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        with dest.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(x.model_dump(mode="json", exclude_none=True), ensure_ascii=False) + "\n")
+        report[kind] += 1
+    return report

@@ -386,31 +386,6 @@ function initListening(root) {
     if (n >= 1 && n <= count) { e.preventDefault(); choose(qi, n - 1, qs.length === 1); }
   });
 
-  // ---------------------------------------------------------------- 音声パックのダウンロード
-  const dl = document.getElementById("audio-download");
-  if (dl) {
-    const btn = dl.querySelector("button");
-    const msg = dl.querySelector(".dl-status");
-    const poll = async () => {
-      const s = await api("/api/listening/fetch");
-      const mb = (b) => (b / 1e6).toFixed(1);
-      msg.textContent = s.error || (s.running ? `${s.message}（${mb(s.done_bytes)} / ${mb(s.total_bytes)} MB）` : s.message);
-      if (s.running) setTimeout(poll, 1000);
-      else if (!s.error) setTimeout(() => location.reload(), 800);
-      else btn.disabled = false;
-    };
-    btn.addEventListener("click", async () => {
-      btn.disabled = true;
-      try {
-        await api("/api/listening/fetch", {});
-        poll();
-      } catch (e) {
-        msg.textContent = e.message;
-        btn.disabled = false;
-      }
-    });
-  }
-
   setProgress();
   next();
 }

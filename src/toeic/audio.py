@@ -25,10 +25,11 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field
 
 from toeic import config
-from toeic.models import ListeningSet
+from toeic.models import ListeningSet, Passage, Phrase
 
 AUDIO_EXT = ".mp3"
 KEY_RE = re.compile(r"[0-9a-f]{16}")
+UNSPEAKABLE = re.compile(r"[\d$%&~@#*_<>\[\]{}|/\\]")  # 読み方が決まらない文字（読み上げ用の英文には使わない）
 
 
 def audio_dir() -> Path:
@@ -46,10 +47,11 @@ class VoiceConfig(BaseModel):
     style: str
     accents: dict[str, str]
     pace: dict[str, str]
+    styles: dict[str, str] = Field(default_factory=dict)  # 種類ごとの指示（無ければ style）
     voices: dict[str, dict[str, list[str]]] = Field(default_factory=dict)
 
     def style_for(self, accent: str, set_type: str) -> str:
-        text = " ".join(self.style.split())
+        text = " ".join(self.styles.get(set_type, self.style).split())
         return text.format(accent=self.accents[accent], pace=self.pace[set_type])
 
     def problems(self) -> list[str]:
@@ -60,13 +62,14 @@ class VoiceConfig(BaseModel):
             for gender in ("female", "male"):
                 if not self.voices.get(accent, {}).get(gender):
                     out.append(f"voices.{accent}.{gender} に声がありません")
-        for t in ("lc_short", "lc_dictation", "part2", "part3", "part4"):
+        for t in ("lc_short", "lc_dictation", "part2", "part3", "part4", "story", "talk", "phrase"):
             if t not in self.pace:
                 out.append(f"pace に {t} がありません")
-        try:
-            self.style.format(accent="", pace="")
-        except (KeyError, IndexError) as e:
-            out.append(f"style に使えない置き換え {e} があります（使えるのは {{accent}} と {{pace}}）")
+        for name, style in {"style": self.style, **{f"styles.{k}": v for k, v in self.styles.items()}}.items():
+            try:
+                style.format(accent="", pace="")
+            except (KeyError, IndexError) as e:
+                out.append(f"{name} に使えない置き換え {e} があります（使えるのは {{accent}} と {{pace}}）")
         return out
 
 
@@ -118,6 +121,42 @@ def clips_for(ls: ListeningSet, cfg: VoiceConfig) -> list[Clip]:
             spoken = q.choices_say[i] if q.choices_say else c
             out.append(make("choice", i, ls.responder, c, spoken))
     return out
+
+
+def _pick_voice(cfg: VoiceConfig, accent: str, gender: str, seed: str) -> str:
+    pool = cfg.voices[accent][gender]
+    return pool[int(hashlib.sha1(seed.encode()).hexdigest()[:8], 16) % len(pool)]
+
+
+def clips_for_passage(p: Passage, cfg: VoiceConfig) -> list[Clip]:
+    """長文の行ごとのクリップ。連続ものでは、同じ登場人物はどの話でも同じ声。"""
+    voices = {n: _pick_voice(cfg, sp.accent, sp.gender, f"{p.series or p.id}|{n}") for n, sp in p.speakers.items()}
+    styles = {n: cfg.style_for(sp.accent, p.kind) for n, sp in p.speakers.items()}
+    return [
+        Clip(clip_key(cfg.model, voices[ln.speaker], styles[ln.speaker], ln.spoken), "line", i, ln.speaker, ln.text,
+             ln.spoken, voices[ln.speaker], styles[ln.speaker], cfg.model)
+        for i, ln in enumerate(p.lines)
+    ]
+
+
+# 言い回しは、例文ごとに訛りと性別を変えて聞かせる
+_PHRASE_CAST = [("us", "female"), ("uk", "male"), ("ca", "male"), ("au", "female"), ("us", "male"), ("uk", "female"),
+                ("ca", "female"), ("au", "male")]
+
+
+def clips_for_phrase(p: Phrase, cfg: VoiceConfig) -> list[Clip]:
+    """言い回し → 例文の順のクリップ。言い回しは最初の例文と同じ声。"""
+    pid = p.id or p.content_id()
+    start = int(hashlib.sha1(pid.encode()).hexdigest()[:8], 16) % len(_PHRASE_CAST)
+
+    def make(kind: str, index: int, cast: int, text: str, spoken: str) -> Clip:
+        accent, gender = _PHRASE_CAST[(start + cast) % len(_PHRASE_CAST)]
+        voice, style = _pick_voice(cfg, accent, gender, f"{pid}|{cast}"), cfg.style_for(accent, "phrase")
+        return Clip(clip_key(cfg.model, voice, style, spoken), kind, index, f"{accent}-{gender}", text, spoken, voice, style, cfg.model)
+
+    return [make("phrase", 0, 0, p.phrase, p.phrase_say or p.phrase)] + [
+        make("example", i, i, ex.text, ex.spoken) for i, ex in enumerate(p.examples)
+    ]
 
 
 def clip_path(key: str) -> Path:
@@ -302,12 +341,16 @@ def write_packs(packs: dict[str, PackInfo], content_dir: Path | None = None) -> 
 
 
 def needed_clips(content: Any, statuses: tuple[str, ...] = ("approved",)) -> dict[str, Clip]:
-    """出題する問題に必要なクリップ（key → Clip）。"""
+    """出題する問題と聞く教材（長文・言い回し）に必要なクリップ（key → Clip）。"""
     out: dict[str, Clip] = {}
     if content.voices is None:
         return out
     for rec in content.lsets.values():
         if rec.set.status in statuses:
             for c in clips_for(rec.set, content.voices):
+                out.setdefault(c.key, c)
+    for ref, clips in content.extra_clips.items():
+        if (content.passages.get(ref) or content.phrases[ref]).status in statuses:
+            for c in clips:
                 out.setdefault(c.key, c)
     return out

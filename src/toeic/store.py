@@ -101,6 +101,21 @@ CREATE TABLE IF NOT EXISTS item_flags (
     note        TEXT,
     resolved    INTEGER NOT NULL DEFAULT 0
 );
+-- 聞いた記録（長文・言い回し。採点しないので学習状態には使わない）
+CREATE TABLE IF NOT EXISTS plays (
+    id          INTEGER PRIMARY KEY,
+    at          TEXT NOT NULL,
+    study_day   TEXT NOT NULL,
+    ref         TEXT NOT NULL           -- 長文・言い回し・自分の英文（my-<id>）の id
+);
+CREATE INDEX IF NOT EXISTS plays_ref ON plays(ref);
+-- 自分で貼り付けた英文（ブラウザの音声で聞く）
+CREATE TABLE IF NOT EXISTS my_texts (
+    id          INTEGER PRIMARY KEY,
+    at          TEXT NOT NULL,
+    title       TEXT NOT NULL,
+    body        TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS settings (
     key         TEXT PRIMARY KEY,
     value       TEXT NOT NULL

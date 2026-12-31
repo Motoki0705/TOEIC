@@ -17,7 +17,7 @@ uv run ruff check src tests
 
 - 問題の追加: `/generate-items`（`cloze` で単語の例文穴埋め）
 - 単語の補強: `/enrich-lexicon`
-- リスニング: `/generate-listening`（問題の作成・検証・取り込みと、Gemini TTS での音声・音声パック）
+- リスニング: `/generate-listening`（聞くだけの長文・言い回しは `.claude/skills/generate-listening/material.md`。問題の作成・検証・取り込みと、Gemini TTS での音声・音声パック）
 - 報告された問題: `/fix-flagged`
 
 手順は `.claude/skills/*/SKILL.md`、各役割は `.claude/agents/*.md`。守ること:
@@ -39,7 +39,7 @@ uv run ruff check src tests
 
 ## コードの構成
 
-- `src/toeic/engine/`: `listening.py`（リスニングの出題と採点）、`vocab.py`（単語の出題と採点）、`formats.py`（単語の 12 の出題形式と、形式ごとの採点基準）、`grammar.py`（文法）、`srs.py`（FSRS）、`mastery.py`（Elo・習熟・優先度）、`apply.py`（解答 1 件を学習状態に反映。`rebuild` もこれを使う）
+- `src/toeic/engine/`: `listening.py`（リスニングの出題と採点）、`listen.py`（聞くだけの長文・言い回し・自分の英文。採点しない）、`vocab.py`（単語の出題と採点）、`formats.py`（単語の 12 の出題形式と、形式ごとの採点基準）、`grammar.py`（文法）、`srs.py`（FSRS）、`mastery.py`（Elo・習熟・優先度）、`apply.py`（解答 1 件を学習状態に反映。`rebuild` もこれを使う）
 - `src/toeic/pipeline.py`: 生成計画と、サブエージェントの出力のチェック・取り込み（リスニングも）
 - `src/toeic/audio.py`（クリップの割り当て・音声パック）、`src/toeic/tts.py`（Gemini TTS・ffmpeg・音声認識での確認）
 - `src/toeic/web/`: FastAPI（画面は Jinja2、出題は JSON API）。正解は `pending` テーブルに置き、ブラウザには送らない

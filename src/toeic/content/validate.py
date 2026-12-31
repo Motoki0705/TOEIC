@@ -64,6 +64,12 @@ def _check_listening(content: Content, errors: list[str]) -> None:
         for q in ls.questions:
             if q.skill not in content.lkcs:
                 errors.append(f"{where}: 未定義の技能 {q.skill}")
+    for ref, clips in content.extra_clips.items():
+        errors += [f"{ref}: 読み上げに数字・記号があります。say に語で書いてください: {c.spoken!r}"
+                   for c in clips if audio.UNSPEAKABLE.search(c.spoken)]
+    for p in content.phrases.values():
+        if p.id != p.content_id():
+            errors.append(f"{p.id}: id が言い回しから計算した {p.content_id()} と一致しません")
     for key, info in content.audio_manifest.items():
         if not audio.KEY_RE.fullmatch(key):
             errors.append(f"audio.jsonl: key {key!r} の形式が違います")

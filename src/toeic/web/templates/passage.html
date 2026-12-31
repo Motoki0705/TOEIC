@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ d.title }} | TOEIC Trainer{% endblock %}
+{% block main_class %}wrap narrow{% endblock %}
+{% block content %}
+{% include "_listen_tabs.html" %}
+<div id="passage">
+  <div class="study-head">
+    <div>
+      {% if d.series %}<p class="eyebrow">{{ d.series }}　第 {{ d.episode }} 話</p>{% endif %}
+      <h1>{{ d.title }}</h1>
+    </div>
+    <label class="speed">速さ
+      <select id="speed" aria-label="再生の速さ">
+        {% for v in speeds %}<option value="{{ v }}" {% if (speed - v) | abs < 0.01 %}selected{% endif %}>{{ v }}×</option>{% endfor %}
+      </select>
+    </label>
+  </div>
+  {% if d.blurb %}<p class="muted">{{ d.blurb }}</p>{% endif %}
+  {% if d.cast %}<p class="small muted">登場人物: {{ d.cast | join('、') }}</p>{% endif %}
+  <div class="listen-bar" role="group" aria-label="再生">
+    <button class="btn" type="button" data-act="prev" aria-label="前の文">⏮</button>
+    <button class="btn primary" type="button" data-act="play">▶ 再生</button>
+    <button class="btn" type="button" data-act="next" aria-label="次の文">⏭</button>
+    <button class="btn" type="button" data-act="loop" aria-pressed="false">🔁 この文だけ</button>
+    <span class="pos muted" aria-live="off"></span>
+    <span class="spacer"></span>
+    <button class="btn small" type="button" data-act="en" aria-pressed="false">英文</button>
+    <button class="btn small" type="button" data-act="ja" aria-pressed="false">訳</button>
+  </div>
+  <p class="listen-msg muted" role="status"></p>
+  <ol class="lines"></ol>
+  <section class="card listen-end" hidden></section>
+  <p class="keys muted">キー操作: <kbd>Space</kbd> 再生 / 止める ・ <kbd>←</kbd> <kbd>→</kbd> 前後の文 ・ <kbd>L</kbd> くり返す ・ <kbd>E</kbd> 英文 ・ <kbd>J</kbd> 訳</p>
+  {% if d.mine %}
+  <form method="post" action="/listen/{{ d.id }}/delete" onsubmit="return confirm('この英文を消しますか？')"><button class="btn small ghost">この英文を消す</button></form>
+  {% endif %}
+</div>
+<script type="application/json" id="listen-data">{{ d | tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ static('listen.js') }}" defer></script>{% endblock %}

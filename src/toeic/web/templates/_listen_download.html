@@ -1,0 +1,6 @@
+{% if d.download.packs %}
+<div class="notice" id="audio-download">
+  <p>音声パック（{{ (d.download.bytes / 1e6) | round(1) }} MB）をダウンロードすると、ナレーターの声で聞けます。それまではブラウザの音声で読み上げます。</p>
+  <button class="btn primary" type="button">音声をダウンロード</button> <span class="dl-status muted" aria-live="polite"></span>
+</div>
+{% endif %}

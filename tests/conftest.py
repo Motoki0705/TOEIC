@@ -101,6 +101,28 @@ LISTEN_SETS = [
      "translation_ja": "W: … M: …"},
 ]
 
+# 聞く教材（長文・言い回し）
+PASSAGES = [
+    {"id": f"lost-key-{n}", "kind": "story", "series": "The Lost Key", "series_ja": "消えた鍵", "episode": n,
+     "title": f"Part {n}", "title_ja": f"その{n}", "blurb_ja": "鍵がない。",
+     "speakers": {"Mia": {"accent": "us", "gender": "female"}, "Tom": {"accent": "uk", "gender": "male"}},
+     "lines": [
+         {"speaker": "Mia", "text": "The key was here at 9:15.", "say": "The key was here at nine fifteen.", "ja": "鍵は9時15分にはここにあった。"},
+         {"speaker": "Tom", "text": f"Did you check room {'one' if n == 1 else 'two'}?", "ja": "部屋は見た？"},
+         {"speaker": "Tom", "text": "It is always open.", "ja": "いつも開いてる。"},
+         {"speaker": "Mia", "text": "Not today, it isn't.", "ja": "今日は閉まってる。"},
+         {"speaker": "Tom", "text": "Then someone has the key.", "ja": "じゃあ誰かが持ってる。"},
+     ]}
+    for n in (1, 2)
+]
+PHRASES = [
+    {"scene": "trouble", "phrase": "be out of ~", "phrase_say": "be out of something", "ja": "〜を切らしている", "note_ja": "out of は「アウタ」とつながる。",
+     "examples": [{"text": "We're out of paper again.", "hit": "out of", "ja": "また紙が切れています。"},
+                  {"text": "The shop was out of milk.", "hit": "was out of", "ja": "店に牛乳がなかった。"}]},
+    {"scene": "request", "phrase": "Could you give me a hand?", "ja": "手伝ってもらえますか",
+     "examples": [{"text": "Could you give me a hand with these boxes?", "hit": "give me a hand", "ja": "この箱を手伝ってもらえますか。"}]},
+]
+
 # 補強済みの語（例文と派生語がある → 例文・派生語を使う出題形式が使える）
 ENRICH = [
     {
@@ -147,6 +169,16 @@ def content_dir(tmp_path: Path) -> Path:
         for row in LISTEN_SETS:
             ls = ListeningSet.model_validate({**row, "provenance": PROV, "status": "approved"})
             f.write(json.dumps({**row, "id": ls.content_id(), "provenance": PROV, "status": "approved"}, ensure_ascii=False) + "\n")
+    from toeic.models import Phrase
+
+    (ldir / "passages").mkdir()
+    with (ldir / "passages" / "test.jsonl").open("w", encoding="utf-8") as f:
+        for row in PASSAGES:
+            f.write(json.dumps({**row, "provenance": PROV}, ensure_ascii=False) + "\n")
+    with (ldir / "phrases.jsonl").open("w", encoding="utf-8") as f:
+        for row in PHRASES:
+            pid = Phrase.model_validate({**row, "provenance": PROV}).content_id()
+            f.write(json.dumps({**row, "id": pid, "provenance": PROV}, ensure_ascii=False) + "\n")
     (root / "lexicon" / "enrich").mkdir()
     with (root / "lexicon" / "enrich" / "test.jsonl").open("w", encoding="utf-8") as f:
         for row in ENRICH:

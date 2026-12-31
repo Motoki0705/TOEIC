@@ -339,3 +339,94 @@ def split_question_id(item_id: str) -> tuple[str, int] | None:
     """"l-xxxx#2" → ("l-xxxx", 1)。リスニングの設問 id でなければ None。"""
     m = re.fullmatch(r"(l-[0-9a-f]{10})#(\d+)", item_id or "")
     return (m.group(1), int(m.group(2)) - 1) if m else None
+
+
+# --------------------------------------------------------------------------- 聞く教材（長文・言い回し。採点しない）
+
+PassageKind = Literal["story", "talk"]
+PASSAGE_KIND_JA: dict[str, str] = {"story": "短い話", "talk": "ラジオ"}
+Scene = Literal["request", "suggest", "schedule", "phone", "meeting", "shopping", "travel", "trouble", "work", "reply"]
+SCENE_JA: dict[str, str] = {
+    "request": "依頼・許可",
+    "suggest": "提案・誘い",
+    "schedule": "予定・変更",
+    "phone": "電話・伝言",
+    "meeting": "会議・連絡",
+    "shopping": "買い物・注文",
+    "travel": "交通・旅行",
+    "trouble": "故障・トラブル",
+    "work": "人事・仕事の分担",
+    "reply": "遠回しな応答",
+}
+
+
+class PassageLine(Line):
+    """長文の 1 行（1〜2 文）。音声・和訳・くり返しの単位。"""
+
+    ja: str = Field(min_length=1)
+
+
+class Passage(Strict):
+    """通して聞く長文（連続ドラマ・短い話・ラジオ）。"""
+
+    id: str = Field(pattern=r"^[a-z0-9][a-z0-9-]{2,60}$")
+    kind: PassageKind
+    series: str | None = None  # 連続もののシリーズ名（同じシリーズの同じ登場人物は、いつも同じ声になる）
+    series_ja: str | None = None
+    episode: int | None = Field(default=None, ge=1)
+    title: str = Field(min_length=1)
+    title_ja: str = Field(min_length=1)
+    blurb_ja: str = Field(min_length=1)  # 一覧に出す紹介（結末は書かない）
+    speakers: dict[str, Speaker] = Field(min_length=1)
+    lines: list[PassageLine] = Field(min_length=5)
+    provenance: Provenance
+    status: ItemStatus = "approved"
+
+    @model_validator(mode="after")
+    def _check(self) -> Passage:
+        unknown = {ln.speaker for ln in self.lines} - set(self.speakers)
+        if unknown:
+            raise ValueError(f"speakers に無い話し手: {sorted(unknown)}")
+        kinds = [(sp.accent, sp.gender) for sp in self.speakers.values()]
+        if len(set(kinds)) != len(kinds):
+            raise ValueError("訛りと性別の両方が同じ話し手がいます（声で聞き分けられません）")
+        if bool(self.series) != bool(self.episode) or bool(self.series) != bool(self.series_ja):
+            raise ValueError("連続ものには series・series_ja・episode をすべて書きます")
+        return self
+
+
+class PhraseExample(Strict):
+    text: str = Field(min_length=1)
+    say: str | None = None
+    hit: str = Field(min_length=1)  # text の中の、言い回しに当たる部分
+    ja: str = Field(min_length=1)
+
+    @property
+    def spoken(self) -> str:
+        return self.say or self.text
+
+
+class Phrase(Strict):
+    """くり返し聞く言い回し。音声は「言い回し → 例文 1 → 例文 2」。"""
+
+    id: str | None = None
+    scene: Scene
+    phrase: str = Field(min_length=1)
+    phrase_say: str | None = None  # 「~」のところに短い語を入れた読み上げ用
+    ja: str = Field(min_length=1)
+    note_ja: str | None = None
+    examples: list[PhraseExample] = Field(min_length=1, max_length=3)
+    provenance: Provenance
+    status: ItemStatus = "approved"
+
+    @model_validator(mode="after")
+    def _check(self) -> Phrase:
+        if "~" in self.phrase and not self.phrase_say:
+            raise ValueError("「~」を含む言い回しには phrase_say が必要です")
+        for ex in self.examples:
+            if ex.hit not in ex.text:
+                raise ValueError(f"hit {ex.hit!r} が例文 {ex.text!r} にありません")
+        return self
+
+    def content_id(self) -> str:
+        return "ph-" + hashlib.sha1(normalize_stem(self.phrase).encode()).hexdigest()[:10]

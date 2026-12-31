@@ -34,6 +34,7 @@ PAGES = [
     "/", "/study/vocab", "/study/grammar", "/study/grammar?mode=diagnostic",
     "/progress", "/progress?q=invoice", "/progress?q=出席", "/progress?status=weak", "/progress?status=mature", "/progress?all=1",
     "/kcs/g.pos.adv_slot", "/words/w.attend.1", "/words/w.invoice.1", "/settings", "/generate", "/study/listening",
+    "/listen", "/listen/phrases", "/listen/lost-key-1",
 ]
 
 

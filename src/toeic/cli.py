@@ -332,6 +332,16 @@ def listening_set_status(set_id: str, status: str = typer.Argument(..., help="ap
     typer.echo(f"{set_id} → {status}（{path}）")
 
 
+@listening_app.command("add")
+def listening_add(path: Path, batch: str, generator: str = typer.Option("subagent", help="作った役（記録用）")) -> None:
+    """聞く教材（長文・言い回し）の下書き JSONL を確かめ、content/listening/ に追加する。"""
+    report = pipeline.add_listen_material(load_content(), path, batch, generator)
+    _print_json(report)
+    if report["errors"]:
+        typer.echo("誤りがあるので、何も追加していません", err=True)
+        raise typer.Exit(1)
+
+
 @listening_app.command("audio")
 def listening_audio(
     limit: int = typer.Option(0, help="作るクリップの上限（0 = すべて）"),

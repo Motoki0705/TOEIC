@@ -1,0 +1,5 @@
+<nav class="tabs" aria-label="リスニングの種類">
+  <a href="/study/listening" {% if nav == 'listening' %}aria-current="page"{% endif %}>問題を解く</a>
+  <a href="/listen" {% if nav in ('listen', 'passage') %}aria-current="page"{% endif %}>長文を聞く</a>
+  <a href="/listen/phrases" {% if nav == 'phrases' %}aria-current="page"{% endif %}>言い回し</a>
+</nav>

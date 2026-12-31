@@ -11,6 +11,15 @@ style: >-
   Read this line as a professional voice actor recording an official TOEIC listening test,
   with {accent}, at {pace}. Sound natural and clear. Read every word exactly as written.
 
+# 種類ごとの指示（ここに無い種類は style を使う）
+styles:
+  story: >-
+    Perform this line as a skilled audiobook actor in a light, funny story, with {accent}, at {pace}.
+    Be expressive and in character, but keep every word clear for language learners. Read every word exactly as written.
+  talk: >-
+    Say this line as a cheerful radio host chatting with a friend on air, with {accent}, at {pace}.
+    Sound warm and playful, but keep every word clear for language learners. Read every word exactly as written.
+
 accents:
   us: a clear, standard American English accent
   uk: a clear, standard British English accent from southern England
@@ -23,6 +32,9 @@ pace:
   part2: a natural conversational pace
   part3: a natural conversational pace
   part4: a natural pace, like an announcement or a recorded message
+  story: a relaxed storytelling pace
+  talk: a relaxed conversational pace
+  phrase: a natural conversational pace
 
 # 訛りごとに別の声を使う（同じ声が別の訛りで話さないように）
 voices:

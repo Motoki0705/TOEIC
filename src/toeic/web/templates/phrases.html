@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}言い回し | TOEIC Trainer{% endblock %}
+{% block main_class %}wrap narrow{% endblock %}
+{% block content %}
+{% include "_listen_tabs.html" %}
+<div id="phrases">
+  <div class="study-head">
+    <h1>言い回し</h1>
+    <label class="speed">速さ
+      <select id="speed" aria-label="再生の速さ">
+        {% for v in speeds %}<option value="{{ v }}" {% if (speed - v) | abs < 0.01 %}selected{% endif %}>{{ v }}×</option>{% endfor %}
+      </select>
+    </label>
+  </div>
+{% include "_listen_download.html" %}
+{% if d.phrases %}
+  <p class="muted">再生を押すと、言い回しと例文を決めた回数ずつ、止めるまで順に流します。</p>
+  <div class="chips" role="group" aria-label="場面"></div>
+  <div class="listen-opts">
+    <label>くり返し
+      <select id="reps">{% for n in [1, 2, 3, 5] %}<option value="{{ n }}">{{ n }} 回ずつ</option>{% endfor %}</select>
+    </label>
+    <label class="toggle"><input type="checkbox" id="echo"> まねして言う間をあける</label>
+  </div>
+  <div class="listen-bar" role="group" aria-label="再生">
+    <button class="btn" type="button" data-act="prev" aria-label="前の言い回し">⏮</button>
+    <button class="btn primary" type="button" data-act="play">▶ 再生</button>
+    <button class="btn" type="button" data-act="next" aria-label="次の言い回し">⏭</button>
+    <button class="btn" type="button" data-act="loop" aria-pressed="false">🔁 これだけ</button>
+    <span class="pos muted" aria-live="off"></span>
+    <span class="spacer"></span>
+    <button class="btn small" type="button" data-act="en" aria-pressed="false">英文</button>
+    <button class="btn small" type="button" data-act="ja" aria-pressed="false">訳</button>
+  </div>
+  <p class="listen-msg muted" role="status"></p>
+  <article class="qcard phrase-card"></article>
+  <p class="keys muted">キー操作: <kbd>Space</kbd> 再生 / 止める ・ <kbd>←</kbd> <kbd>→</kbd> 前後の言い回し ・ <kbd>L</kbd> くり返す ・ <kbd>E</kbd> 英文 ・ <kbd>J</kbd> 訳</p>
+  <h2 class="fb-head">この場面の言い回し</h2>
+  <ol class="phrase-list"></ol>
+{% else %}
+  <p class="notice">言い回しの教材がまだありません。</p>
+{% endif %}
+</div>
+<script type="application/json" id="listen-data">{{ d | tojson }}</script>
+{% endblock %}
+{% block scripts %}{% if d.phrases %}<script src="{{ static('listen.js') }}" defer></script>{% endif %}{% endblock %}

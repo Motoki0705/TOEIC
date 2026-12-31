@@ -83,10 +83,11 @@ TOEIC/
 │   ├── grammar/kc_graph.yaml
 │   ├── items/{grammar,vocab}/*.jsonl
 │   └── listening/                # skills.yaml（技能の KC）、voices.yaml（声）、sets/*.jsonl（台本と設問）、
+│                                 # passages/*.jsonl（長文）、phrases.jsonl（言い回し）、
 │                                 # audio.jsonl（音声のハッシュの一覧）、packs.json（音声パックの URL）
 ├── data/raw/                     # 公開データのダウンロード先（git 管理外）
 ├── var/                          # 自分だけのデータ（git 管理外。TOEIC_VAR で場所を変えられる）
-│   ├── toeic.db                  # 解答ログ・学習状態・設定・報告した問題
+│   ├── toeic.db                  # 解答ログ・学習状態・設定・報告した問題・聞いた記録・自分の英文
 │   ├── books/<id>/{book.yaml,words.tsv}  # 自分の本の語リスト
 │   ├── custom.yaml               # 自分で足す語（任意）
 │   ├── enrich/*.jsonl            # 自分の本・自分で足した語だけの補強
@@ -95,7 +96,7 @@ TOEIC/
 ├── src/toeic/
 │   ├── config.py  models.py  store.py  pipeline.py  cli.py  audio.py  tts.py
 │   ├── content/{loader,validate,opendata}.py
-│   ├── engine/{srs,mastery,vocab,grammar,listening,apply,common}.py
+│   ├── engine/{srs,mastery,vocab,grammar,listening,listen,apply,common}.py
 │   └── web/{app,views}.py, templates/, static/
 └── tests/
 ```
@@ -264,6 +265,16 @@ y = 1（20 秒以内の正解）… 0.6（遅い正解）, 0（不正解）
 - **配布**: 音声はリポジトリに入れない。`toeic listening pack` で zip（無圧縮）にまとめて GitHub Releases に置き、`packs.json` に URL・sha256・バイト数を記録する。学習者の画面（または `toeic listening fetch`）は、パックの sha256 と、中のファイルごとの sha256（`audio.jsonl`）が一致するものだけを `var/audio/<key>.mp3` に置く（パックの中のパスは使わない）。
 - **再生**: ブラウザが発話を順に再生する（話し手が替わるとき 0.5 秒、Part 2 の質問と応答の間 1.3 秒、応答の間 1 秒の間を入れる）。
 
+### 5.6 聞く教材（長文・言い回し）
+
+問題を解かずに、通して聞く・くり返し聞くための教材。採点も実力の推定もしない（`engine/listen.py`）。
+
+- **長文**（`Passage`）: 連続ドラマ・短い話（`story`）とラジオ（`talk`）。1 行 = 1〜2 文が、音声・和訳・くり返しの単位。最初は英文も訳も隠して聞く。連続ものは `series`・`episode` でつながり、同じ登場人物はどの話でも同じ声になる（声はシリーズ名と登場人物の名前から決める）。1 つの話の中で、訛りと性別の両方が同じ話し手は置かない（声で聞き分けるため）。
+- **言い回し**（`Phrase`）: よく出る表現を 10 の場面に分け、「言い回し → 例文 1 → 例文 2」を決めた回数ずつ、止めるまで順に流す。例文ごとに訛りと性別が変わる。「まねして言う間をあける」では、いま聞いた音声と同じくらいの長さだけ待つ。始める位置は、聞いた回数がいちばん少ない言い回し。
+- **自分の英文**: 貼り付けた英文を文ごとに分け（`split_sentences`）、ブラウザの音声合成で読む。`var/toeic.db` の `my_texts` にだけ保存する。
+- **記録**: 最後まで聞いたら（長文は 8 割以上の行を聞いたとき）`plays` に 1 行足す。学習状態には使わないので `rebuild` の対象ではない。
+- **音声**: 問題と同じ仕組み（5.5）。話し方の指示は `voices.yaml` の `styles.story` / `styles.talk`。音声が手元に無い行は、ブラウザの音声合成で読む。
+
 ## 6. Web 画面
 
 | パス | 内容 |
@@ -276,11 +287,13 @@ y = 1（20 秒以内の正解）… 0.6（遅い正解）, 0（不正解）
 | `/words/<語義 id>` | 単語の詳細（意味・例文・記憶率と次の復習・使える形式・解答の履歴） |
 | `/generate` | 教材の現状（項目ごとの問題数と不足、単語の補強状況、形式ごとに使える語の数、報告された問題）、次にやること、スキルの実行のしかた |
 | `/study/listening` | リスニングの出題（発話ごとの音声を順に再生。キー操作 R 再生 / 1〜4 / 0 / Enter） |
+| `/listen`、`/listen/<id>` | 長文の一覧と再生（自分の英文の追加も。キー操作 Space / ← → / L くり返す / E 英文 / J 訳） |
+| `/listen/phrases` | 言い回しのくり返し再生（場面・回数・まねする間） |
 | `/settings` | 目標記憶率、セッションの問題数、単語（デッキの順番・新しい語の割合・自動で次へ・出題形式）、リスニング（種類・難しさ・速さ・聞き直し・訛り） |
 
 旧 `/kcs` と `/words` は `/progress` にリダイレクトする。
 
-API: `GET /api/{vocab,grammar,listening}/next`, `POST /api/{vocab,grammar,listening}/answer`, `POST /api/listening/script`（答える前にスクリプトを見る）, `GET|POST /api/listening/fetch`（音声パックのダウンロード）, `GET /audio/<key>.mp3`, `POST /api/items/<id>/flag`。正解は `pending` テーブルに置き、ブラウザにはトークンだけを渡す。既定では `127.0.0.1` で待ち受ける（スマホから使うときは `--host 0.0.0.0` を同じ LAN か Tailscale 内で）。
+API: `GET /api/{vocab,grammar,listening}/next`, `POST /api/{vocab,grammar,listening}/answer`, `POST /api/listening/script`（答える前にスクリプトを見る）, `POST /api/listen/played`（最後まで聞いた）, `GET|POST /api/listening/fetch`（音声パックのダウンロード）, `GET /audio/<key>.mp3`, `POST /api/items/<id>/flag`。正解は `pending` テーブルに置き、ブラウザにはトークンだけを渡す。既定では `127.0.0.1` で待ち受ける（スマホから使うときは `--host 0.0.0.0` を同じ LAN か Tailscale 内で）。
 
 ## 7. CLI
 
@@ -295,6 +308,7 @@ toeic batch-id <slug>                # var/gen/<batch>/ を作る
 toeic items check|blind|reconcile|flagged|set-status
 toeic lexicon pending|check|apply
 toeic listening plan|check|blind|reconcile|set-status   # リスニングの問題
+toeic listening add                  # 聞く教材（長文・言い回し）を追加
 toeic listening audio|batch-submit|batch-collect|asr|pack|fetch   # 音声の生成・読み違いの確認・音声パック
 toeic rebuild                        # attempts から学習状態を作り直す
 toeic stats

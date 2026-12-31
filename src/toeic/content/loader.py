@@ -8,7 +8,8 @@
   5. var/enrich/*.jsonl             … 3・4 にしかない語の補強（git 管理外）
 
 リスニング（content/listening/）: skills.yaml（技能の KC）、sets/*.jsonl（音声の台本と設問）、
-voices.yaml（声の設定）、audio.jsonl と packs.json（音声ファイルの一覧と音声パック）。
+passages/*.jsonl（長文）、
+phrases.jsonl（言い回し）、voices.yaml（声の設定）、audio.jsonl と packs.json（音声ファイルの一覧と音声パック）。
 """
 
 from __future__ import annotations
@@ -23,7 +24,15 @@ import yaml
 from pydantic import ValidationError
 
 from toeic import config
-from toeic.audio import Clip, ClipInfo, PackInfo, VoiceConfig, clips_for
+from toeic.audio import (
+    Clip,
+    ClipInfo,
+    PackInfo,
+    VoiceConfig,
+    clips_for,
+    clips_for_passage,
+    clips_for_phrase,
+)
 from toeic.models import (
     KC,
     Item,
@@ -32,6 +41,8 @@ from toeic.models import (
     Lexeme,
     LexemeOverlay,
     ListeningSet,
+    Passage,
+    Phrase,
     Sense,
     lexeme_id,
 )
@@ -79,6 +90,10 @@ class Content:
     lquestions_by_skill: dict[str, list[str]] = field(default_factory=dict)
     voices: VoiceConfig | None = None
     lclips: dict[str, list[Clip]] = field(default_factory=dict)  # 問題 id → 再生する順のクリップ
+    # 聞く教材（採点しない）
+    passages: dict[str, Passage] = field(default_factory=dict)
+    phrases: dict[str, Phrase] = field(default_factory=dict)
+    extra_clips: dict[str, list[Clip]] = field(default_factory=dict)  # 長文・言い回しの id → 再生する順のクリップ
     audio_manifest: dict[str, ClipInfo] = field(default_factory=dict)
     audio_packs: dict[str, PackInfo] = field(default_factory=dict)
     errors: list[str] = field(default_factory=list)
@@ -337,6 +352,20 @@ def _load_listening(root: Path, content: Content) -> None:
                 errors.append(f"{path}:{line}: 問題 id {ls.id} が {other.path}:{other.line} と重複しています")
                 continue
             content.lsets[ls.id] = ListeningRecord(set=ls, path=path, line=line)
+    for path in [*sorted((ldir / "passages").glob("*.jsonl")), ldir / "phrases.jsonl"]:
+        model, dest = (Phrase, content.phrases) if path.name == "phrases.jsonl" else (Passage, content.passages)
+        for line, row in _read_jsonl(path, errors) if path.exists() else []:
+            try:
+                x = model.model_validate(row)
+            except ValidationError as e:
+                errors.append(_fmt_validation(path, line, e))
+                continue
+            if x.id is None:
+                x.id = x.content_id()
+            if x.id in dest:
+                errors.append(f"{path}:{line}: id {x.id} が重複しています")
+                continue
+            dest[x.id] = x
     path = ldir / "audio.jsonl"
     if path.exists():
         for line, row in _read_jsonl(path, errors):
@@ -366,6 +395,13 @@ def _index(content: Content) -> None:
             content.items_by_kc.setdefault(k, []).append(iid)
         for s in rec.item.senses:
             content.items_by_sense.setdefault(s, []).append(iid)
+    if content.voices is not None:
+        for make, group in ((clips_for_passage, content.passages), (clips_for_phrase, content.phrases)):
+            for ref, x in group.items():
+                try:
+                    content.extra_clips[ref] = make(x, content.voices)
+                except KeyError as e:
+                    content.errors.append(f"{ref}: 声を割り当てられません（voices.yaml に {e} がありません）")
     for sid, rec in content.lsets.items():
         if content.voices is not None:
             try:
